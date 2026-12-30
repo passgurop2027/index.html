@@ -2,9 +2,10 @@
 <html lang="hi" dir="ltr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>#PassG - ऐतिहासिक व क्राइम स्टोरीटेलिंग</title>
   <style>
+    /* ========= DESIGN TOKENS & THEMES ========= */
     :root {
       --bg: #0b0d14;
       --surface: #141724;
@@ -43,7 +44,11 @@
       --shadow: 0 8px 22px rgba(15, 23, 42, 0.1);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
@@ -54,18 +59,22 @@
       overflow-x: hidden;
       transition: background 0.2s ease, color 0.2s ease;
     }
-    body { padding-bottom: 92px; }
 
-    /* Top Header */
+    body {
+      padding-bottom: 92px;
+    }
+
+    /* ========= HEADER ========= */
     .app-header {
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 60;
       background: var(--surface);
       border-bottom: 1.5px solid var(--border);
       padding: 10px 12px;
       box-shadow: var(--shadow);
     }
+
     .header-row {
       max-width: 980px;
       margin: 0 auto;
@@ -75,6 +84,7 @@
       gap: 8px;
       flex-wrap: wrap;
     }
+
     .brand {
       display: flex;
       align-items: center;
@@ -82,9 +92,10 @@
       cursor: pointer;
       user-select: none;
     }
+
     .brand-logo {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
       background: linear-gradient(135deg, #fbbf24, #f97316, #dc2626);
       color: #fff;
@@ -98,8 +109,20 @@
       border: 2px solid rgba(255, 255, 255, 0.28);
       flex-shrink: 0;
     }
-    .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
     .brand-name {
       font-weight: 900;
       font-size: 18px;
@@ -107,7 +130,12 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .brand-sub { font-size: 10px; color: var(--muted); font-weight: 700; }
+
+    .brand-sub {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 700;
+    }
 
     .header-controls {
       display: flex;
@@ -115,27 +143,41 @@
       gap: 6px;
       flex-wrap: wrap;
     }
+
     .theme-pills {
       display: flex;
       background: var(--surface-2);
       border: 1.5px solid var(--border);
       border-radius: 999px;
       padding: 3px;
-      gap: 3px;
+      gap: 2px;
     }
+
     .theme-btn {
       border: none;
       background: transparent;
       color: var(--muted);
       font-size: 11px;
       font-weight: 800;
-      padding: 5px 10px;
+      padding: 5px 9px;
       border-radius: 999px;
       cursor: pointer;
     }
-    .theme-btn[data-theme="noir"].active { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; }
-    .theme-btn[data-theme="sepia"].active { background: linear-gradient(135deg, #f59e0b, #b45309); color: #fff; }
-    .theme-btn[data-theme="light"].active { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; }
+
+    .theme-btn[data-theme="noir"].active {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+    }
+
+    .theme-btn[data-theme="sepia"].active {
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      color: #fff;
+    }
+
+    .theme-btn[data-theme="light"].active {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+    }
 
     .lang-select {
       background: var(--surface-2);
@@ -147,11 +189,12 @@
       font-weight: 700;
       outline: none;
       cursor: pointer;
-      max-width: 118px;
+      max-width: 124px;
     }
+
     .avatar-btn {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       border: 2px solid #f59e0b;
       background: linear-gradient(135deg, #3b82f6, #8b5cf6);
@@ -163,24 +206,70 @@
       align-items: center;
       justify-content: center;
       font-size: 16px;
-      font-weight: 800;
+      font-weight: 900;
       flex-shrink: 0;
     }
-    .avatar-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    /* Admin Status Banner */
+    .avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ========= STATUS & ADMIN BANNERS ========= */
+    .ai-status-bar {
+      max-width: 980px;
+      margin: 6px auto 0;
+      padding: 0 12px;
+      display: none;
+    }
+
+    .ai-status-bar.show {
+      display: block;
+    }
+
+    .ai-status-inner {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.22), rgba(59, 130, 246, 0.22));
+      border: 1.5px solid var(--purple);
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2.5px solid rgba(255, 255, 255, 0.3);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
     .admin-bar {
       max-width: 980px;
       margin: 8px auto 0;
       padding: 0 12px;
       display: none;
     }
-    .admin-bar.active { display: block; }
+
+    .admin-bar.active {
+      display: block;
+    }
+
     .admin-bar-inner {
       background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(236, 72, 153, 0.18));
       border: 1.5px solid var(--gold);
       border-radius: 14px;
-      padding: 8px 12px;
+      padding: 9px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -190,48 +279,53 @@
       font-weight: 800;
     }
 
-    /* Live Search */
+    /* ========= LIVE SEARCH BAR ========= */
     .search-wrap {
       max-width: 980px;
       margin: 10px auto 0;
       position: relative;
       padding: 0 12px;
+      z-index: 45;
     }
+
     .search-box {
       display: flex;
       align-items: center;
       background: var(--surface);
-      border: 2px solid var(--border);
+      border: 2px solid var(--gold);
       border-radius: 14px;
       padding: 0 12px;
       gap: 8px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
     }
-    .search-box:focus-within { border-color: var(--gold); }
+
     .search-input {
       width: 100%;
       border: none;
       background: transparent;
       color: var(--text);
-      padding: 11px 0;
+      padding: 12px 0;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       outline: none;
     }
+
     .search-clear {
       border: none;
       background: rgba(239, 68, 68, 0.2);
       color: var(--danger);
       border-radius: 50%;
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       font-size: 13px;
       font-weight: 900;
       cursor: pointer;
       display: none;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
+
     .search-dropdown {
       position: absolute;
       left: 12px;
@@ -241,11 +335,12 @@
       border: 2px solid var(--gold);
       border-radius: 14px;
       box-shadow: var(--shadow);
-      max-height: 310px;
+      max-height: 330px;
       overflow-y: auto;
-      z-index: 70;
+      z-index: 95;
       display: none;
     }
+
     .search-item {
       padding: 11px 13px;
       border-bottom: 1px solid var(--border);
@@ -257,24 +352,60 @@
       font-weight: 700;
       font-size: 13px;
     }
-    .search-item:last-child { border-bottom: none; }
-    .search-item:hover { background: rgba(245, 158, 11, 0.16); }
+
+    .search-item:last-child {
+      border-bottom: none;
+    }
+
+    .search-item:hover {
+      background: rgba(245, 158, 11, 0.16);
+    }
+
+    .search-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .search-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
     .search-badge {
       font-size: 10px;
       font-weight: 800;
       padding: 3px 8px;
       border-radius: 999px;
-      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
       color: #fff;
       white-space: nowrap;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
     }
 
-    /* Main Container */
-    .container { max-width: 980px; margin: 0 auto; padding: 12px; }
-    .view { display: none; }
-    .view.active { display: block; }
+    .search-badge.country { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+    .search-badge.region { background: linear-gradient(135deg, #06b6d4, #2563eb); }
+    .search-badge.story { background: linear-gradient(135deg, #8b5cf6, #ec4899); }
+    .search-badge.chap { background: linear-gradient(135deg, #10b981, #059669); }
 
-    /* Two Separate Horizontal Bars */
+    /* ========= MAIN CONTAINER & VIEWS ========= */
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* ========= TWO HORIZONTAL RIBBONS ========= */
     .bar-label {
       font-size: 11px;
       font-weight: 800;
@@ -284,6 +415,7 @@
       align-items: center;
       justify-content: space-between;
     }
+
     .pill-row {
       display: flex;
       gap: 8px;
@@ -293,25 +425,31 @@
       scrollbar-width: none;
       align-items: center;
     }
-    .pill-row::-webkit-scrollbar { display: none; }
+
+    .pill-row::-webkit-scrollbar {
+      display: none;
+    }
+
     .pill-wrap {
       display: inline-flex;
       align-items: center;
       border-radius: 999px;
       background: var(--surface);
       border: 1.5px solid var(--border);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
       flex-shrink: 0;
       overflow: hidden;
     }
+
     .pill-wrap.active-country {
       background: linear-gradient(135deg, #f59e0b, #ea580c);
       border-color: #fde68a;
     }
+
     .pill-wrap.active-region {
       background: linear-gradient(135deg, #3b82f6, #8b5cf6);
       border-color: #bfdbfe;
     }
+
     .pill-btn {
       border: none;
       background: transparent;
@@ -322,26 +460,28 @@
       cursor: pointer;
       white-space: nowrap;
     }
+
     .pill-wrap.active-country .pill-btn,
-    .pill-wrap.active-region .pill-btn { color: #fff; }
+    .pill-wrap.active-region .pill-btn {
+      color: #fff;
+    }
+
     .pill-del {
       border: none;
-      background: rgba(239, 68, 68, 0.85);
+      background: rgba(239, 68, 68, 0.9);
       color: #fff;
       font-weight: 900;
-      font-size: 12px;
-      padding: 0 9px;
-      height: 100%;
+      font-size: 13px;
+      padding: 0 10px;
       align-self: stretch;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
     }
+
     .pill-add {
       border: 1.5px dashed var(--gold);
       background: rgba(245, 158, 11, 0.14);
       color: var(--gold);
-      padding: 7px 13px;
+      padding: 7px 12px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 900;
@@ -350,27 +490,39 @@
       flex-shrink: 0;
     }
 
-    /* Section Head */
+    /* ========= STORY CARDS GRID ========= */
     .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 10px 0 10px;
+      margin: 10px 0;
       gap: 8px;
       flex-wrap: wrap;
     }
-    .section-title { font-size: 17px; font-weight: 900; margin: 0; }
-    .muted { color: var(--muted); font-size: 13px; }
 
-    /* Live 2-Column Story Card Grid */
+    .section-title {
+      font-size: 17px;
+      font-weight: 900;
+      margin: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 11px;
     }
+
     @media (max-width: 360px) {
-      .cards-grid { grid-template-columns: 1fr; }
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
     }
+
     .story-card {
       background: var(--surface);
       border: 1.5px solid var(--border);
@@ -379,18 +531,35 @@
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      transition: border-color 0.2s ease, transform 0.12s ease;
     }
-    .story-card:hover { border-color: var(--gold); }
-    .card-click-area { cursor: pointer; display: flex; flex-direction: column; flex: 1; }
+
+    .story-card:hover {
+      border-color: var(--gold);
+    }
+
+    .card-click-area {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
     .card-cover-wrap {
       position: relative;
       width: 100%;
-      height: 128px;
+      height: 126px;
       background: #1e293b;
       overflow: hidden;
     }
-    .card-cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .card-cover-wrap svg,
+    .card-cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
     .card-tag-overlay {
       position: absolute;
       top: 7px;
@@ -402,6 +571,7 @@
       padding: 3px 8px;
       border-radius: 999px;
     }
+
     .card-body {
       padding: 10px;
       display: flex;
@@ -410,7 +580,14 @@
       justify-content: space-between;
       gap: 6px;
     }
-    .card-title { font-size: 14px; font-weight: 900; margin: 0 0 3px; line-height: 1.3; }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 900;
+      margin: 0 0 3px;
+      line-height: 1.3;
+    }
+
     .card-summary {
       font-size: 11px;
       color: var(--muted);
@@ -421,6 +598,7 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+
     .card-footer {
       display: flex;
       justify-content: space-between;
@@ -431,14 +609,15 @@
       border-top: 1px solid var(--border);
       padding-top: 6px;
     }
+
     .card-admin-strip {
       display: flex;
       gap: 4px;
       padding: 6px 8px;
       background: var(--surface-2);
       border-top: 1px solid var(--border);
-      flex-wrap: wrap;
     }
+
     .card-admin-strip button {
       flex: 1;
       border: none;
@@ -451,7 +630,7 @@
       white-space: nowrap;
     }
 
-    /* Buttons */
+    /* ========= BUTTONS ========= */
     .btn {
       border: 1.5px solid var(--border);
       background: var(--surface-2);
@@ -465,9 +644,8 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     }
-    .btn:active { transform: scale(0.96); }
+
     .btn-primary { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; border-color: #fde68a; }
     .btn-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; border-color: #93c5fd; }
     .btn-purple { background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; border-color: #e9d5ff; }
@@ -475,7 +653,7 @@
     .btn-danger { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; border-color: #fca5a5; }
     .btn-sm { padding: 6px 10px; font-size: 12px; }
 
-    /* Panels & Reader */
+    /* ========= PANELS & READER ========= */
     .panel {
       background: var(--surface);
       border: 1.5px solid var(--border);
@@ -484,15 +662,18 @@
       box-shadow: var(--shadow);
       margin-bottom: 14px;
     }
+
     .story-hero-cover {
       width: 100%;
-      max-height: 230px;
+      max-height: 220px;
       object-fit: cover;
       border-radius: 12px;
       margin-bottom: 12px;
       border: 1.5px solid var(--border);
       display: block;
+      overflow: hidden;
     }
+
     .chapter-item {
       background: var(--surface-2);
       border: 1.5px solid var(--border);
@@ -505,7 +686,10 @@
       gap: 10px;
       cursor: pointer;
     }
-    .chapter-item:hover { border-color: var(--gold); }
+
+    .chapter-item:hover {
+      border-color: var(--gold);
+    }
 
     .reader-toolbar {
       display: flex;
@@ -519,7 +703,14 @@
       border-radius: 12px;
       margin-bottom: 12px;
     }
-    .tool-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     .tool-btn {
       border: 1.5px solid var(--border);
       background: var(--surface);
@@ -529,30 +720,47 @@
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
+
     .tool-btn.active {
       background: linear-gradient(135deg, #f59e0b, #ea580c);
       color: #fff;
       border-color: #fde68a;
     }
+
     .reader-content {
       padding: 18px;
       border-radius: 14px;
       border: 1.5px solid var(--border);
       line-height: 1.85;
       white-space: pre-wrap;
-      font-size: 20px;
-      font-weight: 700;
+      font-size: 19px;
+      font-weight: 600;
       background: var(--surface-2);
       color: var(--text);
     }
+
     .reader-content.paper-mode {
       background: #ffffff !important;
       color: #000000 !important;
       border-color: #94a3b8 !important;
     }
 
-    /* Comments */
+    .voice-select {
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    /* ========= COMMENTS ========= */
     .comment-card {
       display: flex;
       gap: 10px;
@@ -563,9 +771,10 @@
       margin-top: 8px;
       align-items: flex-start;
     }
+
     .comment-avatar {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       background: linear-gradient(135deg, #f59e0b, #ec4899);
       color: #fff;
@@ -576,11 +785,26 @@
       overflow: hidden;
       flex-shrink: 0;
     }
-    .comment-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* Forms */
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; font-weight: 800; margin-bottom: 4px; color: var(--muted); }
+    .comment-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ========= FORMS & INPUTS ========= */
+    .field {
+      margin-bottom: 11px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+
     .input, .textarea, .select {
       width: 100%;
       background: var(--surface-2);
@@ -592,10 +816,18 @@
       outline: none;
       font-family: inherit;
     }
-    .textarea { min-height: 95px; resize: vertical; }
-    .input:focus, .textarea:focus, .select:focus { border-color: var(--gold); }
 
-    .pwd-wrap { display: flex; gap: 6px; align-items: center; }
+    .textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .pwd-wrap {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
     .pwd-toggle {
       border: 1.5px solid var(--border);
       background: var(--surface-2);
@@ -606,36 +838,24 @@
       cursor: pointer;
     }
 
-    .photo-preview-box {
-      width: 100%;
-      height: 120px;
-      border-radius: 12px;
-      border: 2px dashed var(--border);
-      background: var(--surface-2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      margin-bottom: 8px;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .photo-preview-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-    /* Storage Meter */
+    /* ========= STORAGE METER ========= */
     .meter-bar {
       width: 100%;
-      height: 13px;
+      height: 12px;
       border-radius: 999px;
       background: var(--surface-2);
       border: 1.5px solid var(--border);
       overflow: hidden;
       margin: 8px 0;
     }
-    .meter-fill { height: 100%; background: linear-gradient(90deg, #10b981, #3b82f6, #f59e0b); width: 2%; }
 
-    /* Fixed Bottom Navigation */
+    .meter-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #3b82f6, #f59e0b);
+      width: 4%;
+    }
+
+    /* ========= FIXED BOTTOM NAVIGATION ========= */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -650,6 +870,7 @@
       padding: 7px 8px;
       box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
     }
+
     .bnav-btn {
       border: 1px solid transparent;
       background: transparent;
@@ -665,13 +886,18 @@
       cursor: pointer;
       border-radius: 12px;
     }
-    .bnav-btn .bnav-icon { font-size: 19px; line-height: 1; }
+
+    .bnav-btn .bnav-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
     .bnav-btn#navHomeBtn.active { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
     .bnav-btn#navSearchBtn.active { background: linear-gradient(135deg, #3b82f6, #06b6d4); color: #fff; }
     .bnav-btn#navProfileBtn.active { background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; }
     .bnav-btn#navPrivacyBtn.active { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
 
-    /* Modals */
+    /* ========= MODALS ========= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -682,7 +908,11 @@
       justify-content: center;
       padding: 14px;
     }
-    .modal-backdrop.open { display: flex; }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
     .modal {
       width: 100%;
       max-width: 480px;
@@ -701,9 +931,13 @@
       gap: 9px;
       margin-top: 14px;
     }
+
     @media (min-width: 440px) {
-      .lang-grid { grid-template-columns: repeat(3, 1fr); }
+      .lang-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
     }
+
     .lang-card-btn {
       border: 2px solid rgba(255, 255, 255, 0.25);
       border-radius: 14px;
@@ -712,17 +946,18 @@
       font-weight: 800;
       cursor: pointer;
       text-align: center;
-      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.28);
     }
-    .lang-card-btn .l-native { display: block; font-size: 15px; font-weight: 900; margin-bottom: 2px; }
-    .lang-card-btn .l-eng { display: block; font-size: 11px; opacity: 0.92; font-weight: 700; }
 
+    .lang-card-btn .l-native { display: block; font-size: 15px; font-weight: 900; }
+    .lang-card-btn .l-eng { display: block; font-size: 11px; opacity: 0.92; }
+
+    /* ========= TOAST NOTIFICATION ========= */
     .toast {
       position: fixed;
-      bottom: 88px;
+      bottom: 86px;
       left: 50%;
       transform: translateX(-50%);
-      background: #0f172a;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
       color: #fff;
       border: 1.5px solid var(--gold);
       padding: 10px 18px;
@@ -730,359 +965,316 @@
       font-size: 13px;
       font-weight: 800;
       z-index: 200;
-      display: none;
-      box-shadow: var(--shadow);
-      max-width: 90%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      max-width: 92vw;
       text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
     }
   </style>
 </head>
 <body>
-
-  <!-- Top Header -->
+  <!-- STICKY HEADER -->
   <header class="app-header">
     <div class="header-row">
-      <div class="brand" id="pgLogoTap" title="#PassG">
+      <div class="brand" id="brandTapBtn" title="5 बार टैप करके एडमिन लॉगिन खोलें">
         <div class="brand-logo" id="brandLogoBox">PG</div>
         <div class="brand-text">
           <span class="brand-name">#PassG</span>
-          <span class="brand-sub" id="hdrSub">ऐतिहासिक व क्राइम स्टोरीटेलिंग</span>
+          <span class="brand-sub" id="uiSubtitle">ऐतिहासिक व क्राइम स्टोरीटेलिंग</span>
         </div>
       </div>
       <div class="header-controls">
-        <div class="theme-pills" role="group" aria-label="Theme">
+        <div class="theme-pills">
           <button type="button" class="theme-btn active" data-theme="noir">Noir</button>
           <button type="button" class="theme-btn" data-theme="sepia">Sepia</button>
           <button type="button" class="theme-btn" data-theme="light">Light</button>
         </div>
-        <select id="langSelect" class="lang-select" aria-label="Language"></select>
-        <button type="button" class="avatar-btn" id="openProfileBtn" aria-label="Profile">👤</button>
+        <select class="lang-select" id="headerLangSelect" aria-label="Language"></select>
+        <button type="button" class="avatar-btn" id="headerAvatarBtn" title="Profile">U</button>
       </div>
     </div>
   </header>
 
-  <!-- Persistent Admin Status Bar (only visible when Admin is logged in) -->
-  <div class="admin-bar" id="adminStatusBar">
+  <!-- GEMINI TRANSLATION STATUS -->
+  <div class="ai-status-bar" id="aiStatusBar">
+    <div class="ai-status-inner">
+      <div class="spinner"></div>
+      <span id="aiStatusText">Gemini अनुवाद कर रहा है...</span>
+    </div>
+  </div>
+
+  <!-- ADMIN CONTROL BAR -->
+  <div class="admin-bar" id="adminBar">
     <div class="admin-bar-inner">
-      <span id="adminModeLbl">👑 एडमिन मोड चालू है</span>
+      <span>🛡️ एडमिन मोड चालू है</span>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <label class="btn btn-purple btn-sm" style="cursor:pointer;">
-          <span id="adminLogoLbl">🖼️ लोगो बदलें</span>
-          <input type="file" id="adminLogoUpload" accept="image/*" style="display:none;" />
-        </label>
+        <button type="button" class="btn btn-primary btn-sm" id="adminAddStoryBtn">+ नया कार्ड जोड़ें</button>
+        <button type="button" class="btn btn-blue btn-sm" id="adminLogoBtn">🖼️ लोगो बदलें</button>
+        <button type="button" class="btn btn-emerald btn-sm" id="adminBackupBtn">💾 बैकअप</button>
         <button type="button" class="btn btn-danger btn-sm" id="adminLogoutBtn">लॉगआउट</button>
       </div>
     </div>
   </div>
 
-  <!-- Live Single-Letter Cross-Language Search -->
-  <div class="search-wrap">
+  <!-- LIVE SEARCH BAR (ALWAYS VISIBLE) -->
+  <div class="search-wrap" id="searchWrap">
     <div class="search-box">
-      <span>🔍</span>
-      <input type="text" id="searchInput" class="search-input" autocomplete="off" placeholder="खोजें: F, A, अ, म, ह, मुंबई, न्यूयॉर्क..." />
-      <button type="button" id="searchClearBtn" class="search-clear">✕</button>
+      <span style="font-size:17px;">🔍</span>
+      <input type="text" id="searchInput" class="search-input" placeholder="A, अ, H, D या कोई देश/शहर/कहानी खोजें..." autocomplete="off" />
+      <button type="button" class="search-clear" id="searchClearBtn" title="Clear">✕</button>
     </div>
-    <div id="searchDropdown" class="search-dropdown"></div>
+    <div class="search-dropdown" id="searchDropdown"></div>
   </div>
 
-  <!-- Main Content -->
   <main class="container">
-
     <!-- HOME VIEW -->
-    <section id="homeView" class="view active">
-      <!-- Bar 1: Countries -->
+    <section class="view active" id="viewHome">
       <div class="bar-label">
-        <span id="countryBarLbl">🌍 देश चुनें</span>
+        <span id="uiCountryBarLabel">🌍 देश (Country)</span>
+        <span class="muted" id="activeCountryBadge">भारत (India)</span>
       </div>
-      <div class="pill-row" id="countryBar"></div>
+      <div class="pill-row" id="countryRibbon"></div>
 
-      <!-- Bar 2: Regions / Cities -->
       <div class="bar-label">
-        <span id="regionBarLbl">📍 क्षेत्र / शहर</span>
+        <span id="uiRegionBarLabel">📍 शहर / क्षेत्र (Region)</span>
+        <span class="muted" id="activeRegionBadge">मुंबई</span>
       </div>
-      <div class="pill-row" id="regionBar"></div>
+      <div class="pill-row" id="regionRibbon"></div>
 
-      <!-- Stories Header + Inline Admin Add Card Button -->
       <div class="section-head">
-        <h2 class="section-title" id="storiesHeading">प्रमुख कहानियाँ</h2>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <button type="button" class="btn btn-primary btn-sm" id="inlineAddCardBtn" style="display:none;">+ नया कार्ड जोड़ें</button>
-          <span class="muted" id="locationBadge" style="font-weight:800; font-size:12px;"></span>
-        </div>
+        <h2 class="section-title" id="uiStoriesHeading">प्रमुख कहानियाँ</h2>
+        <button type="button" class="btn btn-primary btn-sm" id="homeAddCardBtn" style="display:none;">+ नया कार्ड जोड़ें</button>
       </div>
 
-      <!-- 2-Column Live Story Cards Grid -->
-      <div class="cards-grid" id="cardsGrid"></div>
+      <div class="cards-grid" id="storiesGrid"></div>
+    </section>
+
+    <!-- SEARCH TAB VIEW -->
+    <section class="view" id="viewSearch">
+      <div class="section-head">
+        <h2 class="section-title" id="uiSearchTabTitle">🔎 सभी देश, शहर, कहानियाँ व अध्याय</h2>
+        <span class="muted" id="searchResultCount"></span>
+      </div>
+      <div id="searchTabResults"></div>
     </section>
 
     <!-- STORY DETAIL VIEW -->
-    <section id="storyView" class="view">
-      <div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <button type="button" class="btn btn-blue btn-sm" id="backToHomeFromStory">← वापस</button>
-        <div style="display:flex; gap:6px;">
-          <button type="button" class="btn btn-purple btn-sm" id="shareStoryBtn">📤 शेयर करें</button>
-          <button type="button" class="btn btn-emerald btn-sm" id="storyAddChBtn" style="display:none;">+ चैप्टर जोड़ें</button>
+    <section class="view" id="viewStory">
+      <div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" id="backToHomeBtn">← होम</button>
+        <div id="storyDetailAdminBtns" style="display:none; gap:6px;">
+          <button type="button" class="btn btn-emerald btn-sm" id="detailAddChapterBtn">+ चैप्टर</button>
+          <button type="button" class="btn btn-blue btn-sm" id="detailEditStoryBtn">✏️ एडिट</button>
         </div>
       </div>
-      <div class="panel">
-        <img id="storyHeroCover" class="story-hero-cover" src="" alt="cover" />
-        <span class="card-tag-overlay" style="position:static; display:inline-block; margin-bottom:6px;" id="storyTag"></span>
-        <h1 style="margin:6px 0 8px; font-size:21px;" id="storyTitle"></h1>
-        <p class="muted" id="storySummary" style="margin:0 0 12px; line-height:1.6;"></p>
-        <div style="display:flex; gap:14px; font-size:13px; font-weight:800; color:var(--muted);">
-          <span id="storyViewsMeta"></span>
-          <span id="storyLikesMeta"></span>
-        </div>
-      </div>
-      <div class="panel">
-        <h3 style="margin:0 0 10px; font-size:16px;" id="chaptersHeading">अध्याय सूची</h3>
-        <div id="chaptersList"></div>
-      </div>
+      <div class="panel" id="storyDetailPanel"></div>
     </section>
 
-    <!-- READER VIEW -->
-    <section id="readerView" class="view">
-      <div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <button type="button" class="btn btn-blue btn-sm" id="backToStoryFromReader">← अध्याय सूची</button>
-        <button type="button" class="btn btn-purple btn-sm" id="shareChapterBtn">📤 शेयर करें</button>
+    <!-- CHAPTER READER VIEW -->
+    <section class="view" id="viewReader">
+      <div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" id="backToStoryBtn">← कहानी</button>
+        <button type="button" class="btn btn-purple btn-sm" id="readerLangToggleBtn">🌐 मूल भाषा</button>
       </div>
-
       <div class="panel">
-        <div class="muted" id="readerMeta" style="font-size:12px; font-weight:800; margin-bottom:4px;"></div>
-        <h2 id="readerTitle" style="margin:0 0 10px; font-size:20px;"></h2>
+        <h2 id="readerTitle" style="margin:0 0 6px; font-size:20px;"></h2>
+        <div class="muted" id="readerMeta" style="margin-bottom:10px;"></div>
 
         <div class="reader-toolbar">
           <div class="tool-group">
-            <button type="button" class="tool-btn" id="fontDecBtn">A-</button>
-            <span id="fontSizeLabel" style="font-size:12px; font-weight:900; color:var(--gold); min-width:38px; text-align:center;">20px</span>
-            <button type="button" class="tool-btn" id="fontIncBtn">A+</button>
+            <button type="button" class="tool-btn" id="fontMinusBtn">A-</button>
+            <button type="button" class="tool-btn" id="fontPlusBtn">A+</button>
+            <button type="button" class="tool-btn" id="paperModeBtn">📄 Paper</button>
           </div>
           <div class="tool-group">
-            <button type="button" class="tool-btn active" id="boldToggleBtn">B गाढ़ा</button>
-            <button type="button" class="tool-btn active" id="paperToggleBtn">काला/सफ़ेद</button>
-            <button type="button" class="tool-btn" id="transToggleBtn">🌐 अनुवादित</button>
-            <button type="button" class="tool-btn" id="ttsToggleBtn">🔊 सुनें</button>
+            <select id="geminiVoiceSelect" class="voice-select" title="Gemini Voice">
+              <option value="Kore">🎙️ Kore (Clear)</option>
+              <option value="Zephyr">🎙️ Zephyr (Bright)</option>
+              <option value="Puck">🎙️ Puck (Upbeat)</option>
+              <option value="Charon">🎙️ Charon (Deep)</option>
+              <option value="Aoede">🎙️ Aoede (Warm)</option>
+            </select>
+            <button type="button" class="tool-btn" id="ttsPlayBtn">🔊 सुनें</button>
+            <button type="button" class="tool-btn" id="likeBtn">❤️ 0</button>
+            <button type="button" class="tool-btn" id="shareBtn">📤 शेयर</button>
           </div>
         </div>
 
-        <div id="readerContent" class="reader-content paper-mode"></div>
-
-        <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="btn btn-purple btn-sm" id="likeChapterBtn">🤍 पसंद करें (0)</button>
-            <span class="btn btn-sm" style="cursor:default;" id="readerViewsBadge">👁️ 0</span>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="btn btn-blue btn-sm" id="prevChapterBtn">← पिछला</button>
-            <button type="button" class="btn btn-primary btn-sm" id="nextChapterBtn">अगला →</button>
-          </div>
-        </div>
+        <div class="reader-content" id="readerContent"></div>
       </div>
 
       <div class="panel">
-        <h3 style="margin:0 0 10px; font-size:15px;" id="commentsHeading">कमेंट्स</h3>
-        <div style="display:flex; gap:8px; margin-bottom:10px;">
-          <input type="text" id="commentInput" class="input" placeholder="अपनी टिप्पणी लिखें..." />
-          <button type="button" class="btn btn-emerald" id="postCommentBtn">भेजें</button>
+        <h3 style="margin:0 0 8px; font-size:15px;" id="uiCommentsTitle">💬 टिप्पणियाँ (Comments)</h3>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="commentInput" class="input" placeholder="अपनी राय लिखें..." />
+          <button type="button" class="btn btn-primary btn-sm" id="postCommentBtn">भेजें</button>
         </div>
         <div id="commentsList"></div>
       </div>
     </section>
 
-    <!-- PROFILE VIEW (One-Tap Name Login + Photo + Storage Backup) -->
-    <section id="profileView" class="view">
-      <div style="margin-bottom:10px;">
-        <button type="button" class="btn btn-blue btn-sm" id="backToHomeFromProfile">← वापस</button>
-      </div>
+    <!-- PROFILE & SIMPLE LOGIN VIEW -->
+    <section class="view" id="viewProfile">
       <div class="panel">
-        <h2 style="margin:0 0 12px;" id="profileHeading">मेरी प्रोफ़ाइल</h2>
+        <h2 style="margin:0 0 12px;" id="uiProfileHeading">👤 मेरी प्रोफ़ाइल (लॉगिन)</h2>
         <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap;">
-          <div class="avatar-btn" style="width:76px; height:76px; font-size:30px;" id="profilePreviewAvatar">👤</div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <label class="btn btn-purple btn-sm" style="cursor:pointer;">
-              <span id="uploadPhotoLbl">📷 फ़ोटो चुनें</span>
+          <div class="avatar-btn" id="profileAvatarPreview" style="width:74px; height:74px; font-size:28px;">U</div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <label class="btn btn-blue btn-sm" style="cursor:pointer;">
+              📷 गैलरी से फ़ोटो चुनें
               <input type="file" id="profilePhotoInput" accept="image/*" style="display:none;" />
             </label>
-            <button type="button" class="btn btn-danger btn-sm" id="removePhotoBtn">🗑️ हटाएँ</button>
+            <span class="muted">नाम और फ़ोटो डालते ही आपका सिंपल लॉगिन सेव हो जाएगा।</span>
           </div>
         </div>
         <div class="field">
-          <label id="profNameLbl">सिर्फ़ अपना नाम लिखकर लॉगिन करें</label>
-          <input type="text" id="profNameInput" class="input" placeholder="आपका नाम (जैसे: राहुल, सुमन)" />
+          <label for="profileNameInput">आपका नाम (Name)</label>
+          <input type="text" id="profileNameInput" class="input" placeholder="अपना नाम लिखें..." />
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" id="saveProfileBtn">लॉगिन / सेव करें</button>
-          <button type="button" class="btn btn-purple" id="openLangFromProfBtn">🌐 भाषा बदलें</button>
+          <button type="button" class="btn btn-primary" id="saveProfileBtn">💾 Save / Login Profile</button>
+          <button type="button" class="btn btn-danger btn-sm" id="logoutProfileBtn">🚪 Logout / Clear Profile</button>
         </div>
       </div>
 
-      <!-- Storage Meter & Backup (Always Accessible) -->
       <div class="panel">
-        <h3 style="margin:0 0 6px; font-size:15px;">💾 बैकअप व स्टोरेज (PassG_DB_V10)</h3>
-        <div id="storageStatsText" class="muted" style="font-weight:800;">मापा जा रहा है...</div>
+        <h3 style="margin:0 0 6px;">💾 डेटा स्टोरेज (PassG_DB_V11)</h3>
+        <div class="muted" id="storageStatsText">लोड हो रहा है...</div>
         <div class="meter-bar"><div class="meter-fill" id="storageMeterFill"></div></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-          <button type="button" class="btn btn-primary btn-sm" id="downloadBackupBtn">⬇️ .json बैकअप डाउनलोड</button>
-          <label class="btn btn-emerald btn-sm" style="cursor:pointer;">
-            <span>⬆️ .json बैकअप रीस्टोर</span>
-            <input type="file" id="restoreBackupInput" accept=".json,application/json" style="display:none;" />
+          <button type="button" class="btn btn-emerald btn-sm" id="exportBackupBtn">⬇️ बैकअप डाउनलोड (.json)</button>
+          <label class="btn btn-blue btn-sm" style="cursor:pointer;">
+            ⬆️ रीस्टोर (.json)
+            <input type="file" id="importBackupInput" accept=".json,application/json" style="display:none;" />
           </label>
         </div>
       </div>
     </section>
 
+    <!-- PRIVACY POLICY VIEW -->
+    <section class="view" id="viewPrivacy">
+      <div class="panel">
+        <h2 style="margin:0 0 10px;" id="uiPrivacyHeading">🔒 प्राइवेसी पॉलिसी (Privacy Policy)</h2>
+        <p style="line-height:1.7; font-size:14px;">
+          <strong>#PassG - ऐतिहासिक व क्राइम स्टोरीटेलिंग</strong> आपकी निजता का पूरा सम्मान करता है।
+          इस ऐप में आपकी प्रोफ़ाइल फ़ोटो, नाम, पसंद की भाषा, कस्टम लोगो, लाइक्स, कमेंट्स और आपके द्वारा जोड़ी गई सभी कहानियाँ
+          सीधे आपके डिवाइस के लोकल <strong>IndexedDB (PassG_DB_V11)</strong> में सुरक्षित रहती हैं।
+        </p>
+        <p style="line-height:1.7; font-size:14px;">
+          Google Gemini API का उपयोग केवल तभी होता है जब आप भाषा बदलते हैं या AI वॉइसओवर (सुनें) बटन दबाते हैं।
+          अधिक जानकारी, सुझाव या किसी भी सहायता के लिए संपर्क करें:
+        </p>
+        <div style="padding:12px; background:var(--surface-2); border:1.5px solid var(--gold); border-radius:12px; font-weight:800; text-align:center;">
+          📧 <a href="mailto:passgurop@gmail.com" style="color:var(--gold); text-decoration:none;">passgurop@gmail.com</a>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- Fixed Bottom Navigation Bar -->
-  <nav class="bottom-nav" aria-label="Bottom Navigation">
+  <!-- FIXED BOTTOM NAVIGATION (4 BUTTONS) -->
+  <nav class="bottom-nav">
     <button type="button" class="bnav-btn active" id="navHomeBtn">
-      <span class="bnav-icon">🏠</span>
-      <span id="navHomeLbl">होम</span>
+      <span class="bnav-icon">🏠</span><span id="navHomeLabel">होम</span>
     </button>
     <button type="button" class="bnav-btn" id="navSearchBtn">
-      <span class="bnav-icon">🔍</span>
-      <span id="navSearchLbl">खोजें</span>
+      <span class="bnav-icon">🔍</span><span id="navSearchLabel">खोजें</span>
     </button>
     <button type="button" class="bnav-btn" id="navProfileBtn">
-      <span class="bnav-icon">👤</span>
-      <span id="navProfileLbl">प्रोफ़ाइल</span>
+      <span class="bnav-icon">👤</span><span id="navProfileLabel">प्रोफ़ाइल</span>
     </button>
     <button type="button" class="bnav-btn" id="navPrivacyBtn">
-      <span class="bnav-icon">🔒</span>
-      <span id="navPrivacyLbl">प्राइवेसी</span>
+      <span class="bnav-icon">🔒</span><span id="navPrivacyLabel">प्राइवेसी</span>
     </button>
   </nav>
 
-  <!-- Welcome Modal: ONLY Colorful 12-Language Grid -->
+  <!-- WELCOME LANGUAGE MODAL -->
   <div class="modal-backdrop" id="welcomeModal">
     <div class="modal">
-      <div style="text-align:center;">
-        <div class="brand-logo" style="margin:0 auto 10px; width:50px; height:50px; font-size:21px;">PG</div>
-        <h2 style="margin:0 0 4px; color:var(--gold); font-size:22px;">#PassG</h2>
-        <p class="muted" style="margin:0; font-weight:700;">अपनी भाषा चुनें • Select Language</p>
-      </div>
+      <h2 style="margin:0 0 6px; text-align:center;">#PassG में आपका स्वागत है</h2>
+      <div class="muted" style="text-align:center;">अपनी पसंदीदा भाषा चुनें (Choose Language)</div>
       <div class="lang-grid" id="welcomeLangGrid"></div>
     </div>
   </div>
 
-  <!-- Admin Password Modal (with Show/Hide Eye Toggle) -->
-  <div class="modal-backdrop" id="adminAuthModal">
+  <!-- ADMIN LOGIN MODAL -->
+  <div class="modal-backdrop" id="adminLoginModal">
     <div class="modal">
-      <h3 style="margin:0 0 10px; color:var(--gold);">🔐 एडमिन लॉगिन</h3>
+      <h2 style="margin:0 0 6px;">🛡️ एडमिन लॉगिन</h2>
+      <div class="muted" style="margin-bottom:12px;">यह static app है। कहानियाँ केवल इसी browser में सेव होंगी और दूसरों को नहीं दिखेंगी।</div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn" id="closeAdminLoginBtn">रद्द करें</button>
+        <button type="button" class="btn btn-primary" id="verifyAdminLoginBtn">एडमिन मोड चालू करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD/EDIT COUNTRY OR REGION MODAL -->
+  <div class="modal-backdrop" id="itemPromptModal">
+    <div class="modal">
+      <h2 id="itemPromptTitle" style="margin:0 0 10px;">नया नाम जोड़ें</h2>
       <div class="field">
-        <label>पासवर्ड दर्ज करें</label>
-        <div class="pwd-wrap">
-          <input type="password" id="adminPwdInput" class="input" placeholder="पासवर्ड लिखें..." />
-          <button type="button" class="pwd-toggle" id="togglePwdBtn" title="दिखाएँ / छिपाएँ">👁️</button>
-        </div>
+        <input type="text" id="itemPromptInput" class="input" placeholder="यहाँ नाम लिखें..." />
       </div>
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
-        <button type="button" class="btn" id="cancelAdminAuth">रद्द करें</button>
-        <button type="button" class="btn btn-primary" id="submitAdminAuth">लॉगिन करें</button>
+        <button type="button" class="btn" id="cancelItemPromptBtn">रद्द करें</button>
+        <button type="button" class="btn btn-primary" id="saveItemPromptBtn">जोड़ें</button>
       </div>
     </div>
   </div>
 
-  <!-- Add Country Modal -->
-  <div class="modal-backdrop" id="addCountryModal">
+  <!-- STORY ADD/EDIT MODAL -->
+  <div class="modal-backdrop" id="storyModal">
     <div class="modal">
-      <h3 style="margin:0 0 10px; color:var(--gold);">🌍 नया देश जोड़ें</h3>
+      <h2 id="storyModalTitle" style="margin:0 0 12px;">नया कहानी कार्ड</h2>
+      <input type="hidden" id="editStoryId" />
+      <div class="field"><label>शीर्षक (Title)</label><input type="text" id="storyTitleInput" class="input" /></div>
       <div class="field">
-        <label>देश का नाम (हिंदी में)</label>
-        <input type="text" id="newCountryHi" class="input" placeholder="जैसे: जापान" />
+        <label>टैग / श्रेणी</label>
+        <select id="storyTagInput" class="select">
+          <option value="Crime History">Crime History</option>
+          <option value="History">History</option>
+        </select>
       </div>
-      <div class="field">
-        <label>Country Name (English)</label>
-        <input type="text" id="newCountryEn" class="input" placeholder="e.g., Japan" />
-      </div>
-      <div style="display:flex; gap:8px; justify-content:flex-end;">
-        <button type="button" class="btn" id="cancelCountryBtn">रद्द करें</button>
-        <button type="button" class="btn btn-primary" id="saveCountryBtn">जोड़ें</button>
+      <div class="field"><label>सारांश (Summary)</label><textarea id="storySummaryInput" class="textarea"></textarea></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn" id="cancelStoryBtn">रद्द करें</button>
+        <button type="button" class="btn btn-primary" id="saveStoryBtn">सेव करें</button>
       </div>
     </div>
   </div>
 
-  <!-- Add Region Modal -->
-  <div class="modal-backdrop" id="addRegionModal">
-    <div class="modal">
-      <h3 style="margin:0 0 10px; color:var(--gold);">📍 नया क्षेत्र / शहर जोड़ें</h3>
-      <div class="field">
-        <label>क्षेत्र / शहर का नाम</label>
-        <input type="text" id="newRegionName" class="input" placeholder="जैसे: दिल्ली, पुणे, लॉस एंजेलिस" />
-      </div>
-      <div style="display:flex; gap:8px; justify-content:flex-end;">
-        <button type="button" class="btn" id="cancelRegionBtn">रद्द करें</button>
-        <button type="button" class="btn btn-primary" id="saveRegionBtn">जोड़ें</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Add / Edit Card Modal -->
-  <div class="modal-backdrop" id="cardModal">
-    <div class="modal">
-      <h3 style="margin:0 0 10px; color:var(--gold);" id="cardModalHeading">+ नया कार्ड जोड़ें</h3>
-      <input type="hidden" id="editCardId" value="" />
-      <div class="field">
-        <label>देश चुनें</label>
-        <select id="cardCountrySelect" class="select"></select>
-      </div>
-      <div class="field">
-        <label>क्षेत्र / शहर चुनें</label>
-        <select id="cardRegionSelect" class="select"></select>
-      </div>
-      <div class="field">
-        <label>कवर फ़ोटो अपलोड करें</label>
-        <div class="photo-preview-box" id="cardPhotoPreview">कोई फ़ोटो चुनी नहीं गई (ऑटो-कवर लगेगी)</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <label class="btn btn-purple btn-sm" style="cursor:pointer;">
-            <span>🖼️ फ़ोटो चुनें</span>
-            <input type="file" id="cardPhotoInput" accept="image/*" style="display:none;" />
-          </label>
-          <button type="button" class="btn btn-danger btn-sm" id="clearCardPhotoBtn">फ़ोटो हटाएँ</button>
-        </div>
-      </div>
-      <div class="field">
-        <label>कार्ड का शीर्षक (हिंदी)</label>
-        <input type="text" id="cardTitleHi" class="input" placeholder="जैसे: हाजी मस्तान" />
-      </div>
-      <div class="field">
-        <label>सारांश (हिंदी)</label>
-        <textarea id="cardSummaryHi" class="textarea" style="min-height:68px;" placeholder="संक्षिप्त विवरण..."></textarea>
-      </div>
-      <div style="display:flex; gap:8px; justify-content:flex-end;">
-        <button type="button" class="btn" id="cancelCardBtn">रद्द करें</button>
-        <button type="button" class="btn btn-primary" id="saveCardBtn">सेव करें</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Add Chapter Modal -->
+  <!-- CHAPTER ADD MODAL -->
   <div class="modal-backdrop" id="chapterModal">
     <div class="modal">
-      <h3 style="margin:0 0 10px; color:var(--gold);">📖 नया चैप्टर जोड़ें</h3>
-      <input type="hidden" id="targetCardForCh" value="" />
-      <div class="field">
-        <label>अध्याय का शीर्षक</label>
-        <input type="text" id="newChTitle" class="input" placeholder="अध्याय 1: ..." />
-      </div>
-      <div class="field">
-        <label>पूरी कहानी लिखें</label>
-        <textarea id="newChContent" class="textarea" placeholder="यहाँ अध्याय की पूरी कहानी लिखें..."></textarea>
-      </div>
-      <div style="display:flex; gap:8px; justify-content:flex-end;">
-        <button type="button" class="btn" id="cancelChBtn">रद्द करें</button>
-        <button type="button" class="btn btn-emerald" id="saveChBtn">चैप्टर सेव करें</button>
+      <h2 style="margin:0 0 12px;">+ नया अध्याय (Chapter)</h2>
+      <input type="hidden" id="chapterStoryId" />
+      <div class="field"><label>अध्याय का नाम</label><input type="text" id="chapterTitleInput" class="input" /></div>
+      <div class="field"><label>कहानी लिखें</label><textarea id="chapterBodyInput" class="textarea" style="min-height:160px;"></textarea></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn" id="cancelChapterBtn">रद्द करें</button>
+        <button type="button" class="btn btn-emerald" id="saveChapterBtn">चैप्टर जोड़ें</button>
       </div>
     </div>
   </div>
 
-  <!-- Privacy Policy Modal -->
-  <div class="modal-backdrop" id="privacyModal">
+  <!-- LOGO UPLOAD MODAL -->
+  <div class="modal-backdrop" id="logoUploadModal">
     <div class="modal">
-      <h3 style="margin:0 0 10px; color:var(--gold);" id="privTitle">🔒 प्राइवेसी पॉलिसी</h3>
-      <div id="privBody" style="font-size:14px; line-height:1.75; color:var(--text);"></div>
-      <div style="margin-top:16px; text-align:right;">
-        <button type="button" class="btn btn-emerald" id="closePrivacyBtn">बंद करें</button>
+      <h2 style="margin:0 0 10px;">🖼️ कस्टम PG लोगो बदलें</h2>
+      <div class="muted" style="margin-bottom:10px;">अपनी पसंद की फ़ोटो अपलोड करें — यह हेडर में "PG" की जगह दिखेगी।</div>
+      <div class="field">
+        <label>नई लोगो इमेज चुनें</label>
+        <input type="file" id="logoFileInput" accept="image/*" class="input" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:space-between; margin-top:12px;">
+        <button type="button" class="btn btn-danger btn-sm" id="resetLogoBtn">डिफ़ॉल्ट PG</button>
+        <button type="button" class="btn" id="closeLogoModalBtn">बंद करें</button>
       </div>
     </div>
   </div>
@@ -1091,1698 +1283,1289 @@
 
   <script>
     (function () {
-      'use strict';
+      "use strict";
 
-      /* Inline SVG Cover Generator (100% Offline) */
-      function makeCover(label, c1, c2, emoji) {
-        var svg =
-          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280">' +
-          '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
-          '<stop offset="0%" stop-color="' + c1 + '"/>' +
-          '<stop offset="100%" stop-color="' + c2 + '"/>' +
-          '</linearGradient></defs>' +
-          '<rect width="480" height="280" fill="url(#g)"/>' +
-          '<circle cx="420" cy="50" r="80" fill="rgba(255,255,255,0.08)"/>' +
-          '<text x="50%" y="44%" text-anchor="middle" font-size="56">' + emoji + '</text>' +
-          '<text x="50%" y="76%" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold" font-size="26">' + label + '</text>' +
-          '</svg>';
-        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-      }
+      /* ========= GEMINI API CONFIGURATION ========= */
+      var apiKey = ""; // Canvas runtime automatically injects the API key
+      var GEMINI_TEXT_MODEL = "gemini-3-flash-preview";
+      var GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts";
 
-      var FALLBACK_COVER = makeCover('#PassG', '#1e293b', '#0f172a', '📜');
-
+      /* ========= 12 SUPPORTED LANGUAGES ========= */
       var LANGUAGES = [
-        { code: 'hi', native: 'हिंदी', name: 'Hindi', dir: 'ltr', grad: 'linear-gradient(135deg, #f59e0b, #ea580c)' },
-        { code: 'en', native: 'English', name: 'English', dir: 'ltr', grad: 'linear-gradient(135deg, #3b82f6, #1d4ed8)' },
-        { code: 'ur', native: 'اردو', name: 'Urdu', dir: 'rtl', grad: 'linear-gradient(135deg, #10b981, #047857)' },
-        { code: 'mr', native: 'मराठी', name: 'Marathi', dir: 'ltr', grad: 'linear-gradient(135deg, #ec4899, #be185d)' },
-        { code: 'gu', native: 'ગુજરાતી', name: 'Gujarati', dir: 'ltr', grad: 'linear-gradient(135deg, #8b5cf6, #6d28d9)' },
-        { code: 'bn', native: 'বাংলা', name: 'Bengali', dir: 'ltr', grad: 'linear-gradient(135deg, #06b6d4, #0e7490)' },
-        { code: 'ta', native: 'தமிழ்', name: 'Tamil', dir: 'ltr', grad: 'linear-gradient(135deg, #ef4444, #b91c1c)' },
-        { code: 'te', native: 'తెలుగు', name: 'Telugu', dir: 'ltr', grad: 'linear-gradient(135deg, #14b8a6, #0f766e)' },
-        { code: 'pa', native: 'ਪੰਜਾਬੀ', name: 'Punjabi', dir: 'ltr', grad: 'linear-gradient(135deg, #f97316, #c2410c)' },
-        { code: 'ar', native: 'العربية', name: 'Arabic', dir: 'rtl', grad: 'linear-gradient(135deg, #6366f1, #4338ca)' },
-        { code: 'fr', native: 'Français', name: 'French', dir: 'ltr', grad: 'linear-gradient(135deg, #0ea5e9, #0369a1)' },
-        { code: 'es', native: 'Español', name: 'Spanish', dir: 'ltr', grad: 'linear-gradient(135deg, #d946ef, #a21caf)' }
+        { code: "hi", native: "हिन्दी", eng: "Hindi", dir: "ltr", grad: "linear-gradient(135deg,#f59e0b,#ea580c)" },
+        { code: "en", native: "English", eng: "English", dir: "ltr", grad: "linear-gradient(135deg,#3b82f6,#1d4ed8)" },
+        { code: "ur", native: "اردو", eng: "Urdu", dir: "rtl", grad: "linear-gradient(135deg,#10b981,#047857)" },
+        { code: "ar", native: "العربية", eng: "Arabic", dir: "rtl", grad: "linear-gradient(135deg,#22c55e,#15803d)" },
+        { code: "mr", native: "मराठी", eng: "Marathi", dir: "ltr", grad: "linear-gradient(135deg,#f97316,#c2410c)" },
+        { code: "gu", native: "ગુજરાતી", eng: "Gujarati", dir: "ltr", grad: "linear-gradient(135deg,#eab308,#ca8a04)" },
+        { code: "bn", native: "বাংলা", eng: "Bengali", dir: "ltr", grad: "linear-gradient(135deg,#06b6d4,#0e7490)" },
+        { code: "pa", native: "ਪੰਜਾਬੀ", eng: "Punjabi", dir: "ltr", grad: "linear-gradient(135deg,#ec4899,#be185d)" },
+        { code: "ta", native: "தமிழ்", eng: "Tamil", dir: "ltr", grad: "linear-gradient(135deg,#8b5cf6,#6d28d9)" },
+        { code: "te", native: "తెలుగు", eng: "Telugu", dir: "ltr", grad: "linear-gradient(135deg,#14b8a6,#0f766e)" },
+        { code: "es", native: "Español", eng: "Spanish", dir: "ltr", grad: "linear-gradient(135deg,#ef4444,#b91c1c)" },
+        { code: "fr", native: "Français", eng: "French", dir: "ltr", grad: "linear-gradient(135deg,#6366f1,#4338ca)" }
       ];
 
       var UI_TEXT = {
-        hi: {
-          hdrSub: 'ऐतिहासिक व क्राइम स्टोरीटेलिंग',
-          searchPh: 'खोजें: F, A, अ, म, ह, मुंबई, न्यूयॉर्क...',
-          countryBarLbl: '🌍 देश चुनें',
-          regionBarLbl: '📍 क्षेत्र / शहर',
-          storiesHeading: 'प्रमुख कहानियाँ',
-          back: '← वापस',
-          chaptersHeading: 'अध्याय सूची',
-          backToChapters: '← अध्याय सूची',
-          boldBtn: 'B गाढ़ा',
-          paperBtn: 'काला/सफ़ेद',
-          transOn: '🌐 अनुवादित',
-          transOff: 'मूल भाषा',
-          listen: '🔊 सुनें',
-          stop: '⏹️ रोकें',
-          like: 'पसंद करें',
-          liked: 'पसंद किया',
-          prev: '← पिछला',
-          next: 'अगला →',
-          comments: 'कमेंट्स',
-          commentPh: 'अपनी टिप्पणी लिखें...',
-          send: 'भेजें',
-          noComments: 'अभी कोई कमेंट नहीं है। पहले कमेंट करें!',
-          emptyStories: 'इस क्षेत्र में अभी कोई कहानी नहीं है।',
-          profile: 'मेरी प्रोफ़ाइल',
-          uploadPhoto: '📷 फ़ोटो चुनें',
-          removePhoto: '🗑️ हटाएँ',
-          profNameLbl: 'सिर्फ़ अपना नाम लिखकर लॉगिन करें',
-          saveProfile: 'लॉगिन / सेव करें',
-          privTitle: '🔒 प्राइवेसी पॉलिसी',
-          privBody: '#PassG एक ऐतिहासिक स्टोरीटेलिंग प्लेटफ़ॉर्म है जहाँ अमेरिका, इंग्लैंड, भारत और अन्य देशों की क्राइम हिस्ट्री, इतिहास, तथा बॉलीवुड व हॉलीवुड के किस्से प्रकाशित होते हैं। आपका प्रोफ़ाइल डेटा व फ़ोटो केवल आपके डिवाइस में सुरक्षित रहते हैं। संपर्क करें: passgurop@gmail.com',
-          close: 'बंद करें',
-          views: 'व्यूज़',
-          share: '📤 शेयर करें',
-          navHome: 'होम',
-          navSearch: 'खोजें',
-          navProfile: 'प्रोफ़ाइल',
-          navPrivacy: 'प्राइवेसी',
-          adminMode: '👑 एडमिन मोड चालू है',
-          adminLogo: '🖼️ लोगो बदलें',
-          adminLogout: 'लॉगआउट',
-          addCountry: '+ देश जोड़ें',
-          addRegion: '+ क्षेत्र जोड़ें',
-          addCard: '+ नया कार्ड जोड़ें',
-          addChapter: '+ चैप्टर',
-          addChapterLong: '+ चैप्टर जोड़ें',
-          editBtn: '✏️ एडिट',
-          delBtn: '🗑️ डिलीट'
-        },
-        en: {
-          hdrSub: 'Historical & Crime Storytelling',
-          searchPh: 'Search: F, A, Mumbai, New York...',
-          countryBarLbl: '🌍 Select Country',
-          regionBarLbl: '📍 Region / City',
-          storiesHeading: 'Featured Stories',
-          back: '← Back',
-          chaptersHeading: 'Chapters',
-          backToChapters: '← Chapters',
-          boldBtn: 'B Bold',
-          paperBtn: 'Paper Mode',
-          transOn: '🌐 Translated',
-          transOff: 'Original',
-          listen: '🔊 Listen',
-          stop: '⏹️ Stop',
-          like: 'Like',
-          liked: 'Liked',
-          prev: '← Prev',
-          next: 'Next →',
-          comments: 'Comments',
-          commentPh: 'Write a comment...',
-          send: 'Post',
-          noComments: 'No comments yet. Be the first to comment!',
-          emptyStories: 'No stories available in this region yet.',
-          profile: 'My Profile',
-          uploadPhoto: '📷 Choose Photo',
-          removePhoto: '🗑️ Remove',
-          profNameLbl: 'Enter your name to log in instantly',
-          saveProfile: 'Login / Save',
-          privTitle: '🔒 Privacy Policy',
-          privBody: '#PassG is a historical storytelling platform covering crime history, history, and Bollywood & Hollywood anecdotes from America, England, India, and other countries. Your profile data and photo stay safely on your device. Contact: passgurop@gmail.com',
-          close: 'Close',
-          views: 'Views',
-          share: '📤 Share',
-          navHome: 'Home',
-          navSearch: 'Search',
-          navProfile: 'Profile',
-          navPrivacy: 'Privacy',
-          adminMode: '👑 Admin Mode Active',
-          adminLogo: '🖼️ Change Logo',
-          adminLogout: 'Logout',
-          addCountry: '+ Add Country',
-          addRegion: '+ Add Region',
-          addCard: '+ Add Card',
-          addChapter: '+ Chapter',
-          addChapterLong: '+ Add Chapter',
-          editBtn: '✏️ Edit',
-          delBtn: '🗑️ Delete'
-        },
-        gu: {
-          hdrSub: 'ઐતિહાસિક અને ક્રાઇમ સ્ટોરીટેલિંગ',
-          searchPh: 'શોધો: F, A, મુંબઈ, અમદાવાદ...',
-          countryBarLbl: '🌍 દેશ પસંદ કરો',
-          regionBarLbl: '📍 વિસ્તાર / શહેર',
-          storiesHeading: 'મુખ્ય વાર્તાઓ',
-          back: '← પાછા',
-          chaptersHeading: 'પ્રકરણ સૂચિ',
-          backToChapters: '← પ્રકરણ સૂચિ',
-          boldBtn: 'B ઘાટું',
-          paperBtn: 'કાગળ મોડ',
-          transOn: '🌐 અનુવાદિત',
-          transOff: 'મૂળ ભાષા',
-          listen: '🔊 સાંભળો',
-          stop: '⏹️ રોકો',
-          like: 'ગમ્યું',
-          liked: 'પસંદ કર્યું',
-          prev: '← પાછલું',
-          next: 'આગલું →',
-          comments: 'ટિપ્પણીઓ',
-          commentPh: 'તમારી ટિપ્પણી લખો...',
-          send: 'મોકલો',
-          noComments: 'હજી કોઈ ટિપ્પણી નથી.',
-          emptyStories: 'આ વિસ્તારમાં હજી કોઈ વાર્તા નથી.',
-          profile: 'મારી પ્રોફાઇલ',
-          uploadPhoto: '📷 ફોટો પસંદ કરો',
-          removePhoto: '🗑️ દૂર કરો',
-          profNameLbl: 'ફક્ત તમારું નામ લખીને લોગિન કરો',
-          saveProfile: 'લોગિન / સેવ',
-          privTitle: '🔒 પ્રાઇવસી પોલિસી',
-          privBody: '#PassG પર અમેરિકા, ઇંગ્લેન્ડ, ભારત અને અન્ય દેશોની ક્રાઇમ હિસ્ટ્રી, ઇતિહાસ અને બોલિવૂડ-હોલિવૂડના કિસ્સા પ્રકાશિત થાય છે. સંપર્ક: passgurop@gmail.com',
-          close: 'બંધ કરો',
-          views: 'વ્યૂઝ',
-          share: '📤 શેર કરો',
-          navHome: 'હોમ',
-          navSearch: 'શોધો',
-          navProfile: 'પ્રોફાઇલ',
-          navPrivacy: 'પ્રાઇવસી',
-          adminMode: '👑 એડમિન મોડ ચાલુ છે',
-          adminLogo: '🖼️ લોગો બદલો',
-          adminLogout: 'લોગઆઉટ',
-          addCountry: '+ દેશ ઉમેરો',
-          addRegion: '+ વિસ્તાર ઉમેરો',
-          addCard: '+ નવું કાર્ડ ઉમેરો',
-          addChapter: '+ પ્રકરણ',
-          addChapterLong: '+ પ્રકરણ ઉમેરો',
-          editBtn: '✏️ એડિટ',
-          delBtn: '🗑️ ડિલીટ'
-        }
+        hi: { sub: "ऐतिहासिक व क्राइम स्टोरीटेलिंग", stories: "प्रमुख कहानियाँ", home: "होम", search: "खोजें", profile: "प्रोफ़ाइल", privacy: "प्राइवेसी", country: "🌍 देश (Country)", region: "📍 शहर / क्षेत्र (Region)", comments: "💬 टिप्पणियाँ", original: "मूल भाषा", translated: "अनुवादित", searchPh: "A, अ, H, D या कोई देश/शहर/कहानी खोजें...", listen: "सुनें", stop: "रोकें" },
+        en: { sub: "Historical & Crime Storytelling", stories: "Featured Stories", home: "Home", search: "Search", profile: "Profile", privacy: "Privacy", country: "🌍 Country", region: "📍 Region / City", comments: "💬 Comments", original: "Original", translated: "Translated", searchPh: "Search country, city, story or chapter...", listen: "Listen", stop: "Stop" },
+        ur: { sub: "تاریخی اور کرائم کہانیاں", stories: "اہم کہانیاں", home: "ہوم", search: "تلاش", profile: "پروفائل", privacy: "پرائیویسی", country: "🌍 ملک", region: "📍 شہر", comments: "💬 تبصرے", original: "اصل زبان", translated: "ترجمہ شدہ", searchPh: "ملک، شہر یا کہانی تلاش کریں...", listen: "سنیں", stop: "روکیں" },
+        ar: { sub: "قصص تاريخية وجريمة", stories: "القصص المميزة", home: "الرئيسية", search: "بحث", profile: "الملف الشخصي", privacy: "الخصوصية", country: "🌍 الدولة", region: "📍 المدينة", comments: "💬 التعليقات", original: "الأصلية", translated: "مترجم", searchPh: "ابحث عن دولة أو قصة...", listen: "استمع", stop: "إيقاف" },
+        mr: { sub: "ऐतिहासिक व गुन्हेगारी कथा", stories: "प्रमुख कथा", home: "होम", search: "शोधा", profile: "प्रोफाइल", privacy: "गोपनीयता", country: "🌍 देश", region: "📍 शहर", comments: "💬 प्रतिक्रिया", original: "मूळ भाषा", translated: "अनुवादित", searchPh: "देश, शहर किंवा कथा शोधा...", listen: "ऐका", stop: "थांबवा" },
+        gu: { sub: "ઐતિહાસિક અને ક્રાઈમ વાર્તાઓ", stories: "મુખ્ય વાર્તાઓ", home: "હોમ", search: "શોધો", profile: "પ્રોફાઇલ", privacy: "પ્રાઇવસી", country: "🌍 દેશ", region: "📍 શહેર", comments: "💬 ટિપ્પણીઓ", original: "મૂળ ભાષા", translated: "અનુવાદિત", searchPh: "દેશ, શહેર અથવા વાર્તા શોધો...", listen: "સાંભળો", stop: "રોકો" },
+        bn: { sub: "ঐতিহাসিক ও ক্রাইম গল্প", stories: "প্রধান গল্প", home: "হোম", search: "খুঁজুন", profile: "প্রোফাইল", privacy: "গোপনীয়তা", country: "🌍 দেশ", region: "📍 শহর", comments: "💬 মন্তব্য", original: "মূল ভাষা", translated: "অনূদিত", searchPh: "দেশ, শহর বা গল্প খুঁজুন...", listen: "শুনুন", stop: "থামুন" },
+        pa: { sub: "ਇਤਿਹਾਸਕ ਅਤੇ ਕ੍ਰਾਈਮ ਕਹਾਣੀਆਂ", stories: "ਪ੍ਰਮੁੱਖ ਕਹਾਣੀਆਂ", home: "ਹੋਮ", search: "ਖੋਜੋ", profile: "ਪ੍ਰੋਫਾਈਲ", privacy: "ਪ੍ਰਾਈਵੇਸੀ", country: "🌍 ਦੇਸ਼", region: "📍 ਸ਼ਹਿਰ", comments: "💬 ਟਿੱਪਣੀਆਂ", original: "ਮੂਲ ਭਾਸ਼ਾ", translated: "ਅਨੁਵਾਦਿਤ", searchPh: "ਦੇਸ਼, ਸ਼ਹਿਰ ਜਾਂ ਕਹਾਣੀ ਖੋਜੋ...", listen: "ਸੁਣੋ", stop: "ਰੋਕੋ" },
+        ta: { sub: "வரலாறு மற்றும் குற்றக் கதைகள்", stories: "முக்கிய கதைகள்", home: "முகப்பு", search: "தேடு", profile: "சுயவிவரம்", privacy: "தனியுரிமை", country: "🌍 நாடு", region: "📍 நகரம்", comments: "💬 கருத்துக்கள்", original: "மூல மொழி", translated: "மொழிபெயர்ப்பு", searchPh: "நாடு, நகரம் அல்லது கதை தேடுங்கள்...", listen: "கேளுங்கள்", stop: "நிறுத்து" },
+        te: { sub: "చారిత్రక మరియు క్రైమ్ కథలు", stories: "ప్రధాన కథలు", home: "హోమ్", search: "వెతుకు", profile: "ప్రొఫైల్", privacy: "గోప్యత", country: "🌍 దేశం", region: "📍 నగరం", comments: "💬 వ్యాఖ్యలు", original: "అసలు భాష", translated: "అనువాదం", searchPh: "దేశం, నగరం లేదా కథ వెతకండి...", listen: "వినండి", stop: "ఆపండి" },
+        es: { sub: "Historias Históricas y Crimen", stories: "Historias Destacadas", home: "Inicio", search: "Buscar", profile: "Perfil", privacy: "Privacidad", country: "🌍 País", region: "📍 Región", comments: "💬 Comentarios", original: "Original", translated: "Traducido", searchPh: "Buscar país, ciudad o historia...", listen: "Escuchar", stop: "Detener" },
+        fr: { sub: "Histoires Historiques & Crime", stories: "Histoires à la Une", home: "Accueil", search: "Rechercher", profile: "Profil", privacy: "Confidentialité", country: "🌍 Pays", region: "📍 Région", comments: "💬 Commentaires", original: "Original", translated: "Traduit", searchPh: "Rechercher pays, ville ou histoire...", listen: "Écouter", stop: "Arrêter" }
       };
 
-      /* Built-in offline story translation dictionary for instant Hindi -> English / Gujarati translation */
-      var WORD_MAP = {
-        gu: {
-          'हाजी मस्तान': 'હાજી મસ્તાન',
-          'दाऊद इब्राहिम': 'દાઉદ ઇબ્રાहिમ',
-          'वरदराजन मुदलियार': 'વરદરાજન મુદલિયાર',
-          'करीम लाला': 'કરીમ લાલા',
-          'क्राइम हिस्ट्री': 'ક્રાઇમ હિસ્ટ્રી',
-          'हॉलीवुड व क्राइम': 'હોલિવૂડ અને ક્રાઇમ',
-          'नई कहानी': 'નવી વાર્તા',
-          'मुंबई': 'મુંબઈ',
-          'बंबई': 'બોમ્બે',
-          'अहमदाबाद': 'અમદાવાદ',
-          'न्यूयॉर्क': 'ન્યૂયોર્ક',
-          'शिकागो': 'શિકાગો',
-          'अध्याय': 'પ્રકરણ',
-          'कहानी': 'વાર્તા',
-          'बंदरगाह': 'બંદરગાહ',
-          'इतिहास': 'ઇતિહાસ',
-          'ऐतिहासिक': 'ઐતિહાસિક',
-          'बॉलीवुड': 'બોલિવૂડ',
-          'हॉलीवुड': 'હોલિવૂડ',
-          'दशक': 'દાયકો',
-          'शहर': 'શહેર'
-        },
-        en: {
-          'हाजी मस्तान': 'Haji Mastan',
-          'दाऊद इब्राहिम': 'Dawood Ibrahim',
-          'वरदराजन मुदलियार': 'Varadarajan Mudaliar',
-          'करीम लाला': 'Karim Lala',
-          'क्राइम हिस्ट्री': 'Crime History',
-          'हॉलीवुड व क्राइम': 'Hollywood & Crime',
-          'नई कहानी': 'New Story',
-          'मुंबई': 'Mumbai',
-          'बंबई': 'Bombay',
-          'अहमदाबाद': 'Ahmedabad',
-          'न्यूयॉर्क': 'New York',
-          'शिकागो': 'Chicago',
-          'लंदन': 'London',
-          'दुबई': 'Dubai',
-          'सिडनी': 'Sydney',
-          'अध्याय': 'Chapter',
-          'कहानी': 'Story',
-          'बंदरगाह': 'Dockyard',
-          'इतिहास': 'History',
-          'ऐतिहासिक': 'historical',
-          'बॉलीवुड': 'Bollywood',
-          'हॉलीवुड': 'Hollywood',
-          'डोंगरी': 'Dongri',
-          'माटुंगा': 'Matunga',
-          'धारावी': 'Dharavi',
-          'पायधुनी': 'Pydhonie',
-          'साबरमती': 'Sabarmati',
-          'दशक': 'decade',
-          'शहर': 'city'
-        }
+      /* ========= DEFAULT DATA ========= */
+      var DEFAULT_DATA = {
+        countries: [
+          { id: "in", name: "भारत (India)", regions: ["मुंबई", "अहमदाबाद"] },
+          { id: "us", name: "अमेरिका (USA)", regions: ["न्यूयॉर्क", "शिकागो"] },
+          { id: "ar", name: "अरब देश (Arab)", regions: ["दुबई"] },
+          { id: "uk", name: "यूके (UK)", regions: ["लंदन"] },
+          { id: "au", name: "ऑस्ट्रेलिया (Australia)", regions: ["सिडनी"] }
+        ],
+        stories: [],
+        profile: { name: "PassG Reader", photo: "" },
+        customLogo: "",
+        transCache: {},
+        settings: { lang: "hi", theme: "noir", countryId: "in", region: "मुंबई", fontSize: 19, paperMode: false }
       };
 
-      function translateTextOffline(text, targetLang) {
-        if (!text || targetLang === 'hi') return text;
-        var map = WORD_MAP[targetLang] || WORD_MAP.en;
-        var out = text;
-        Object.keys(map).forEach(function (k) {
-          out = out.split(k).join(map[k]);
-        });
-        return out;
+      /* ========= APP STATE & VARIABLES ========= */
+      var DB_NAME = "PassG_DB_V11";
+      var STORE_NAME = "app_state";
+      var db = null;
+      var state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      var isAdmin = localStorage.getItem("passg_admin_session") === "1";
+      var currentStoryId = null;
+      var currentChapterId = null;
+      var readerTranslated = true;
+      var pendingPromptType = null; // "country" or "region"
+      var brandTapCount = 0;
+      var brandTapTimer = null;
+      var activeAudio = null;
+      var isSpeaking = false;
+
+      /* ========= HELPER: SVG COVER GENERATOR ========= */
+      function makeCoverSVG(label, c1, c2) {
+        var safe = String(label || "PassG").replace(/[<>&'"]/g, "").slice(0, 26);
+        var gid = "g_" + Math.floor(Math.random() * 100000);
+        return '<svg viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="' + c1 + '"/><stop offset="100%" stop-color="' + c2 + '"/>' +
+          '</linearGradient></defs>' +
+          '<rect width="400" height="240" fill="url(#' + gid + ')"/>' +
+          '<circle cx="340" cy="40" r="70" fill="rgba(255,255,255,0.08)"/>' +
+          '<circle cx="60" cy="200" r="85" fill="rgba(0,0,0,0.18)"/>' +
+          '<text x="200" y="132" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="24" font-weight="900">' + safe + '</text>' +
+          '</svg>';
       }
 
-      /* Full story translations for built-in stories so Reader page switches cleanly */
-      var STORY_I18N = {
-        c_haji_mastan: {
-          en: {
-            tag: 'Crime History',
-            title: 'Haji Mastan',
-            summary: 'The story of a famous historical era that stretched from the Bombay docks to the corridors of Bollywood.',
-            cover: makeCover('Haji Mastan', '#7c2d12', '#1e1b4b', '🚢'),
-            chapters: {
-              ch_hm_1: {
-                title: 'Chapter 1: Beginning at the Docks',
-                content: 'In the 1950s, a story that began with an ordinary porter at the Bombay dockyard gradually turned into the city’s most talked-about historical era. The white suits and late nights at the harbor are still remembered in tales of old Mumbai.'
-              },
-              ch_hm_2: {
-                title: 'Chapter 2: Bollywood and Bombay',
-                content: 'In the 1970s, the deep influence of this era was also seen in the Bombay film industry and city politics. The plots of many classic films are believed to be inspired by this historical period.'
-              }
-            }
-          },
-          gu: {
-            tag: 'ક્રાઇમ હિસ્ટ્રી',
-            title: 'હાજી મસ્તાન',
-            summary: 'બોમ્બે બંદરગાહથી બોલિવૂડના ગલિયારાઓ સુધી પહોંચેલા એક ચર્ચિત ઐતિહાસિક દૌરની વાર્તા.',
-            cover: makeCover('હાજી મસ્તાન', '#7c2d12', '#1e1b4b', '🚢'),
-            chapters: {
-              ch_hm_1: {
-                title: 'પ્રકરણ 1: બંદરગાહથી શરૂઆત',
-                content: '1950ના દાયકામાં બોમ્બેના બંદરગાહ પર એક સામાન્ય કુલીથી શરૂ થયેલી વાર્તા ધીમે ધીમે શહેરના સૌથી ચર્ચિત ઐતિહાસિક દૌરમાં બદલાઈ ગઈ. સફેદ સૂટ અને બંદરગાહની રાતો આજે પણ જૂના મુંબઈના કિસ્સાઓમાં સંભળાય છે.'
-              },
-              ch_hm_2: {
-                title: 'પ્રકરણ 2: બોલિવૂડ અને બોમ્બે',
-                content: '1970ના દાયકામાં બોમ્બે ફિલ્મ ઉદ્યોગ અને શહેરની રાજનીતિમાં પણ આ દૌરની ઊંડી ઝલક જોવા મળી હતી. અનેક જૂની ફિલ્મોની વાર્તાઓ આ ઐતિહાસિક સમયથી પ્રેરિત માનવામાં આવે છે.'
-              }
-            }
-          }
-        },
-        c_dawood: {
-          en: {
-            tag: 'Crime History',
-            title: 'Dawood Ibrahim',
-            summary: 'A much-discussed chapter of 1980s Bombay history that began in the lanes of Dongri.',
-            cover: makeCover('Dawood Ibrahim', '#1e293b', '#7f1d1d', '🕵️'),
-            chapters: {
-              ch_dw_1: {
-                title: 'Chapter 1: Lanes of Dongri',
-                content: 'Events that began in the Dongri area of South Mumbai in the late 1970s changed the course of the city’s crime history throughout the 1980s.'
-              }
-            }
-          },
-          gu: {
-            tag: 'ક્રાઇમ હિસ્ટ્રી',
-            title: 'દાઉદ ઇબ્રાહિમ',
-            summary: 'ડોંગરીની ગલીઓથી શરૂ થઈને 1980ના દાયકાની બોમ્બેના ઇતિહાસનું એક બહુચર્ચિત પ્રકરણ.',
-            cover: makeCover('દાઉદ ઇબ્રાહિમ', '#1e293b', '#7f1d1d', '🕵️'),
-            chapters: {
-              ch_dw_1: {
-                title: 'પ્રકરણ 1: ડોંગરીની ગલીઓ',
-                content: 'દક્ષિણ મુંબઈના ડોંગરી વિસ્તારથી 1970ના અંતમાં શરૂ થયેલા ઘટનાક્રમે 1980ના દાયકામાં આખા શહેરના ક્રાઇમ ઇતિહાસની દિશા બદલી નાખી.'
-              }
-            }
-          }
-        },
-        c_varadarajan: {
-          en: {
-            tag: 'History',
-            title: 'Varadarajan Mudaliar',
-            summary: 'A historical glimpse of the old dockyard era connected to Dharavi and Matunga.',
-            cover: makeCover('Varadarajan', '#312e81', '#0f172a', '⚓'),
-            chapters: {
-              ch_vm_1: {
-                title: 'Chapter 1: Matunga and the Dockyard',
-                content: 'Coming to Bombay from Tamil Nadu, Varadarajan Mudaliar’s name appears prominently in the 1960s and 1970s history of Matunga and the harbor.'
-              }
-            }
-          },
-          gu: {
-            tag: 'ઇતિહાસ',
-            title: 'વરદરાજન મુદલિયાર',
-            summary: 'ધારાવી અને માટુંગા સાથે જોડાયેલા બંદરગાહના એ જૂના દૌરની ઐતિહાસિક ઝલક.',
-            cover: makeCover('વરદરાજન', '#312e81', '#0f172a', '⚓'),
-            chapters: {
-              ch_vm_1: {
-                title: 'પ્રકરણ 1: માટુંગા અને ડોકયાર્ડ',
-                content: 'તમિલનાડુથી બોમ્બે આવેલા વરદરાજન મુદલિયારનું નામ 1960 અને 70ના દાયકાના માટુંગા તથા બંદરગાહના ઇતિહાસમાં મુખ્ય રીતે લેવામાં આવે છે.'
-              }
-            }
-          }
-        },
-        c_karim_lala: {
-          en: {
-            tag: 'History',
-            title: 'Karim Lala',
-            summary: 'A tale connected to the old assemblies and historical anecdotes of Pydhonie and old Bombay.',
-            cover: makeCover('Karim Lala', '#451a03', '#1c1917', '📜'),
-            chapters: {
-              ch_kl_1: {
-                title: 'Chapter 1: Assembly at Pydhonie',
-                content: 'Karim Lala’s name is still recorded in the old gatherings of Pydhonie and historical stories of the Pathan community in Bombay.'
-              }
-            }
-          },
-          gu: {
-            tag: 'ઇતિહાસ',
-            title: 'કરીમ લાલા',
-            summary: 'પાયધૂની અને જૂના બોમ્બેના દરબારો તથા ઐતિહાસિક કિસ્સાઓ સાથે જોડાયેલી એક દાસ્તાન.',
-            cover: makeCover('કરીમ લાલા', '#451a03', '#1c1917', '📜'),
-            chapters: {
-              ch_kl_1: {
-                title: 'પ્રકરણ 1: પાયધૂનીની બેઠક',
-                content: 'બોમ્બેના પાયધૂની વિસ્તારમાં લાગતી જૂની બેઠકો અને પઠાણ સમુદાય સાથે જોડાયેલા ઐતિહાસિક કિસ્સાઓમાં કરીમ લાલાનું નામ આજે પણ નોંધાયેલું છે.'
-              }
-            }
-          }
-        },
-        c_ahmedabad_1: {
-          en: {
-            tag: 'History',
-            title: 'Mystery of Ahmedabad’s Old Pols',
-            summary: 'An intriguing tale of the historic pols and secret passages along the banks of the Sabarmati.',
-            cover: makeCover('Ahmedabad Pol', '#9a3412', '#451a03', '🏰'),
-            chapters: {
-              ch_ahm_1: {
-                title: 'Chapter 1: Morning at Khadia Gate',
-                content: 'The pols of Ahmedabad were like miniature fortresses. One morning before independence, a postman arrived carrying a letter with no name on it.'
-              }
-            }
-          },
-          gu: {
-            tag: 'ઇતિહાસ',
-            title: 'અમદાવાદની જૂની પોળોનું રહસ્ય',
-            summary: 'સાબરમતીના કિનારે વસેલી ઐતિહાસિક પોળો અને ગુપ્ત રસ્તાઓની રસપ્રદ દાસ્તાન.',
-            cover: makeCover('અમદાવાદ પોળ', '#9a3412', '#451a03', '🏰'),
-            chapters: {
-              ch_ahm_1: {
-                title: 'પ્રકરણ 1: ખાડિયા ગેટની સવાર',
-                content: 'અમદાવાદની પોળો પોતે એક નાનો કિલ્લો હતી. આઝાદી પહેલાની એક સવારે એક ટપાલી એવો પત્ર લઈને આવ્યો જેના પર કોઈ નામ નહોતું.'
-              }
-            }
-          }
-        },
-        c_nyc_1: {
-          en: {
-            tag: 'Hollywood & Crime',
-            title: 'New York 1932: Night on Wall Street',
-            summary: 'A secret Hollywood film reel and historical investigation during America’s Great Depression.',
-            cover: makeCover('New York 1932', '#1d4ed8', '#312e81', '🎬'),
-            chapters: {
-              ch_nyc_1: {
-                title: 'Chapter 1: The Midnight Train',
-                content: 'In 1932, a priceless film reel vanished from the locked vault of a midnight train traveling from Los Angeles to New York.'
-              }
-            }
-          }
-        },
-        c_chicago_1: {
-          en: {
-            tag: 'Crime History',
-            title: 'Chicago 1929: Secret of the Old File',
-            summary: 'A widely discussed historical incident from Chicago’s bygone era.',
-            cover: makeCover('Chicago 1929', '#334155', '#0f172a', '🕵️'),
-            chapters: {
-              ch_chi_1: {
-                title: 'Chapter 1: The Snowy Evening',
-                content: 'On a snowy evening in 1929, a secret file discovered inside an old Chicago hotel stirred headlines across America.'
-              }
-            }
-          }
-        }
-      };
-
-      function getCardField(card, field) {
-        if (!card) return '';
-        if (!state.showOriginal && state.prefs.lang !== 'hi') {
-          var langKey = STORY_I18N[card.id] && STORY_I18N[card.id][state.prefs.lang]
-            ? state.prefs.lang
-            : (STORY_I18N[card.id] && STORY_I18N[card.id].en ? 'en' : null);
-          if (langKey && STORY_I18N[card.id][langKey][field]) {
-            return STORY_I18N[card.id][langKey][field];
-          }
-          if (field === 'cover') return card.cover || FALLBACK_COVER;
-          return translateTextOffline(card[field] || '', state.prefs.lang);
-        }
-        return card[field] || '';
-      }
-
-      function getChapterField(cardId, ch, field) {
-        if (!ch) return '';
-        if (!state.showOriginal && state.prefs.lang !== 'hi') {
-          var entry = STORY_I18N[cardId];
-          var langKey = entry && entry[state.prefs.lang] ? state.prefs.lang : (entry && entry.en ? 'en' : null);
-          if (langKey && entry[langKey].chapters && entry[langKey].chapters[ch.id] && entry[langKey].chapters[ch.id][field]) {
-            return entry[langKey].chapters[ch.id][field];
-          }
-          return translateTextOffline(ch[field] || '', state.prefs.lang);
-        }
-        return ch[field] || '';
-      }
-
-      function getLangPack(lang) {
-        if (UI_TEXT[lang]) return UI_TEXT[lang];
-        if (lang === 'ur' || lang === 'ar' || lang === 'fr' || lang === 'es') return UI_TEXT.en;
-        return UI_TEXT.hi;
-      }
-
-      var DEFAULT_COUNTRIES = [
-        { id: 'India', name: 'India', labelHi: 'भारत', regions: ['मुंबई', 'अहमदाबाद'] },
-        { id: 'USA', name: 'USA', labelHi: 'अमेरिका', regions: ['न्यूयॉर्क', 'शिकागो'] },
-        { id: 'UK/London', name: 'UK/London', labelHi: 'इंग्लैंड', regions: ['लंदन'] },
-        { id: 'Arab/Gulf', name: 'Arab/Gulf', labelHi: 'अरब देश', regions: ['दुबई'] },
-        { id: 'Australia', name: 'Australia', labelHi: 'ऑस्ट्रेलिया', regions: ['सिडनी'] }
-      ];
-
-      function detectUserCountry() {
-        var tz = '';
-        var lang = '';
-        try { tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').toLowerCase(); } catch (e) {}
-        try { lang = (navigator.language || '').toLowerCase(); } catch (e) {}
-        if (tz.indexOf('asia/kolkata') !== -1 || tz.indexOf('asia/calcutta') !== -1 || /^(hi|mr|gu|bn|ta|te|pa)/.test(lang)) return 'India';
-        if (tz.indexOf('america/') === 0) return 'USA';
-        if (tz.indexOf('europe/london') !== -1) return 'UK/London';
-        if (tz.indexOf('asia/dubai') !== -1 || tz.indexOf('asia/riyadh') !== -1 || /^ar/.test(lang)) return 'Arab/Gulf';
-        if (tz.indexOf('australia/') === 0) return 'Australia';
-        return 'India';
-      }
-
-      var DEFAULT_CARDS = [
-        {
-          id: 'c_haji_mastan',
-          country: 'India',
-          region: 'मुंबई',
-          cover: makeCover('हाजी मस्तान', '#7c2d12', '#1e1b4b', '🚢'),
-          tag: 'क्राइम हिस्ट्री',
-          title: 'हाजी मस्तान',
-          summary: 'बंबई बंदरगाह से लेकर बॉलीवुड के गलियारों तक पहुँचे एक चर्चित ऐतिहासिक दौर की कहानी।',
-          chapters: [
-            {
-              id: 'ch_hm_1',
-              title: 'अध्याय 1: बंदरगाह से शुरुआत',
-              content: '1950 के दशक में बंबई के बंदरगाह पर एक साधारण कुली से शुरू हुई कहानी धीरे-धीरे शहर के सबसे चर्चित ऐतिहासिक दौर में बदल गई। सफेद सूट और बंदरगाह की रातें आज भी पुराने मुंबई के किस्सों में सुनी जाती हैं।'
-            },
-            {
-              id: 'ch_hm_2',
-              title: 'अध्याय 2: बॉलीवुड और बंबई',
-              content: '1970 के दशक में बंबई फ़िल्म उद्योग और शहर की राजनीति में भी इस दौर की गहरी झलक देखने को मिली। कई पुरानी फ़िल्मों की कहानियाँ इसी ऐतिहासिक समय से प्रेरित मानी जाती हैं।'
-            }
-          ]
-        },
-        {
-          id: 'c_dawood',
-          country: 'India',
-          region: 'मुंबई',
-          cover: makeCover('दाऊद इब्राहिम', '#1e293b', '#7f1d1d', '🕵️'),
-          tag: 'क्राइम हिस्ट्री',
-          title: 'दाऊद इब्राहिम',
-          summary: 'डोंगरी की गलियों से शुरू होकर 1980 के दशक की बंबई के इतिहास का एक बहुचर्चित अध्याय।',
-          chapters: [
-            {
-              id: 'ch_dw_1',
-              title: 'अध्याय 1: डोंगरी की गलियाँ',
-              content: 'दक्षिण मुंबई के डोंगरी इलाके से 1970 के अंत में शुरू हुए घटनाक्रम ने 1980 के दशक में पूरे शहर के क्राइम इतिहास का रुख बदल दिया।'
-            }
-          ]
-        },
-        {
-          id: 'c_varadarajan',
-          country: 'India',
-          region: 'मुंबई',
-          cover: makeCover('वरदराजन मुदलियार', '#312e81', '#0f172a', '⚓'),
-          tag: 'इतिहास',
-          title: 'वरदराजन मुदलियार',
-          summary: 'धारावी और माटुंगा से जुड़े बंदरगाह के उस पुराने दौर की ऐतिहासिक झलक।',
-          chapters: [
-            {
-              id: 'ch_vm_1',
-              title: 'अध्याय 1: माटुंगा और डॉकयार्ड',
-              content: 'तमिलनाडु से बंबई आए वरदराजन मुदलियार का नाम 1960 और 70 के दशक के माटुंगा तथा बंदरगाह के इतिहास में प्रमुखता से लिया जाता है।'
-            }
-          ]
-        },
-        {
-          id: 'c_karim_lala',
-          country: 'India',
-          region: 'मुंबई',
-          cover: makeCover('करीम लाला', '#451a03', '#1c1917', '📜'),
-          tag: 'इतिहास',
-          title: 'करीम लाला',
-          summary: 'पायधुनी और पुराने बंबई के दरबारों तथा ऐतिहासिक किस्सों से जुड़ी एक दास्तान।',
-          chapters: [
-            {
-              id: 'ch_kl_1',
-              title: 'अध्याय 1: पायधुनी की बैठक',
-              content: 'बंबई के पायधुनी इलाके में लगने वाली पुरानी बैठकों और पठान समुदाय से जुड़े ऐतिहासिक किस्सों में करीम लाला का नाम आज भी दर्ज है।'
-            }
-          ]
-        },
-        {
-          id: 'c_ahmedabad_1',
-          country: 'India',
-          region: 'अहमदाबाद',
-          cover: makeCover('अहमदाबाद पोल', '#9a3412', '#451a03', '🏰'),
-          tag: 'इतिहास',
-          title: 'अहमदाबाद की पुरानी पोलों का रहस्य',
-          summary: 'साबरमती के किनारे बसी ऐतिहासिक पोलों और गुप्त रास्तों की दिलचस्प दास्तान।',
-          chapters: [
-            {
-              id: 'ch_ahm_1',
-              title: 'अध्याय 1: खड़िया गेट की सुबह',
-              content: 'अहमदाबाद की पोलें अपने आप में एक छोटा किला थीं। आज़ादी से पहले की एक सुबह एक डाकिया ऐसी चिट्ठी लेकर पहुँचा जिस पर कोई नाम नहीं था।'
-            }
-          ]
-        },
-        {
-          id: 'c_nyc_1',
-          country: 'USA',
-          region: 'न्यूयॉर्क',
-          cover: makeCover('न्यूयॉर्क 1932', '#1d4ed8', '#312e81', '🎬'),
-          tag: 'हॉलीवुड व क्राइम',
-          title: 'न्यूयॉर्क 1932: वॉल स्ट्रीट की रात',
-          summary: 'अमेरिका के महामंदी दौर में हॉलीवुड की एक गोपनीय फ़िल्म रील और ऐतिहासिक जाँच।',
-          chapters: [
-            {
-              id: 'ch_nyc_1',
-              title: 'अध्याय 1: मिडनाइट ट्रेन',
-              content: '1932 में लॉस एंजेलिस से न्यूयॉर्क जा रही मिडनाइट ट्रेन के सुरक्षित डिब्बे से एक अनमोल फ़िल्म रील गायब हो गई।'
-            }
-          ]
-        },
-        {
-          id: 'c_chicago_1',
-          country: 'USA',
-          region: 'शिकागो',
-          cover: makeCover('शिकागो 1929', '#334155', '#0f172a', '🕵️'),
-          tag: 'क्राइम हिस्ट्री',
-          title: 'शिकागो 1929: पुरानी फ़ाइल का राज़',
-          summary: 'शिकागो के पुराने दौर की एक बहुचर्चित ऐतिहासिक घटना।',
-          chapters: [
-            {
-              id: 'ch_chi_1',
-              title: 'अध्याय 1: बर्फीली शाम',
-              content: '1929 की एक बर्फीली शाम को शिकागो के एक पुराने होटल में मिली गुप्त फ़ाइल ने पूरे अमेरिका के अख़बारों में हलचल मचा दी।'
-            }
-          ]
-        }
-      ];
-
-      /* IndexedDB Wrapper (PassG_DB_V10) */
-      var DB_NAME = 'PassG_DB_V10';
-      var DB_STORE = 'kv';
-      var dbPromise = null;
-
+      /* ========= INDEXEDDB HELPERS ========= */
       function openDB() {
-        if (dbPromise) return dbPromise;
-        dbPromise = new Promise(function (resolve) {
+        return new Promise(function (resolve) {
           if (!window.indexedDB) { resolve(null); return; }
           try {
             var req = indexedDB.open(DB_NAME, 1);
             req.onupgradeneeded = function (e) {
-              var db = e.target.result;
-              if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+              var idb = e.target.result;
+              if (!idb.objectStoreNames.contains(STORE_NAME)) idb.createObjectStore(STORE_NAME);
             };
             req.onsuccess = function (e) { resolve(e.target.result); };
             req.onerror = function () { resolve(null); };
           } catch (err) { resolve(null); }
         });
-        return dbPromise;
       }
 
-      function dbSet(key, val) {
-        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
-        return openDB().then(function (db) {
-          if (!db) return;
-          return new Promise(function (resolve) {
-            try {
-              var tx = db.transaction(DB_STORE, 'readwrite');
-              tx.objectStore(DB_STORE).put(val, key);
-              tx.oncomplete = function () { resolve(); };
-              tx.onerror = function () { resolve(); };
-            } catch (e) { resolve(); }
-          });
-        });
+      function saveState() {
+        try { localStorage.setItem("passg_fallback_v11", JSON.stringify(state)); } catch (e) {}
+        if (db) {
+          try {
+            var tx = db.transaction(STORE_NAME, "readwrite");
+            tx.objectStore(STORE_NAME).put(state, "main");
+          } catch (e) {}
+        }
+        updateStorageMeter();
       }
 
-      function dbGet(key, fallback) {
-        return openDB().then(function (db) {
-          if (!db) {
-            try { var r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch (e) { return fallback; }
-          }
-          return new Promise(function (resolve) {
+      function loadState() {
+        return new Promise(function (resolve) {
+          if (db) {
             try {
-              var tx = db.transaction(DB_STORE, 'readonly');
-              var req = tx.objectStore(DB_STORE).get(key);
+              var tx = db.transaction(STORE_NAME, "readonly");
+              var req = tx.objectStore(STORE_NAME).get("main");
               req.onsuccess = function () {
-                if (req.result !== undefined) resolve(req.result);
-                else {
-                  try { var r2 = localStorage.getItem(key); resolve(r2 ? JSON.parse(r2) : fallback); } catch (e) { resolve(fallback); }
-                }
+                if (req.result) { resolve(req.result); return; }
+                var fb = localStorage.getItem("passg_fallback_v11");
+                resolve(fb ? JSON.parse(fb) : null);
               };
-              req.onerror = function () { resolve(fallback); };
-            } catch (e) { resolve(fallback); }
-          });
+              req.onerror = function () { resolve(null); };
+              return;
+            } catch (e) {}
+          }
+          var fb2 = localStorage.getItem("passg_fallback_v11");
+          resolve(fb2 ? JSON.parse(fb2) : null);
         });
       }
 
-      var KEYS = {
-        countries: 'passg_countries_v10',
-        cards: 'passg_cards_v10',
-        views: 'passg_views_v10',
-        likes: 'passg_likes_v10',
-        comments: 'passg_comments_v10',
-        prefs: 'passg_prefs_v10',
-        profile: 'passg_profile_v10',
-        onboarded: 'passg_onboarded_v10',
-        logo: 'passg_brand_logo_v10'
-      };
+      function updateStorageMeter() {
+        var bytes = 0;
+        try { bytes = JSON.stringify(state).length; } catch (e) {}
+        var kb = (bytes / 1024).toFixed(1);
+        var pct = Math.min(100, Math.max(4, Math.round((bytes / (5 * 1024 * 1024)) * 100)));
+        var txt = document.getElementById("storageStatsText");
+        var fill = document.getElementById("storageMeterFill");
+        if (txt) txt.textContent = "उपयोग किया गया डेटा: " + kb + " KB (कहानियाँ: " + state.stories.length + ")";
+        if (fill) fill.style.width = pct + "%";
+      }
 
-      var autoCountry = detectUserCountry();
-
-      var state = {
-        isAdmin: localStorage.getItem('passg_isAdmin') === 'true',
-        countries: JSON.parse(JSON.stringify(DEFAULT_COUNTRIES)),
-        cards: JSON.parse(JSON.stringify(DEFAULT_CARDS)),
-        views: {},
-        likes: {},
-        comments: {},
-        prefs: { theme: 'noir', lang: 'hi', fontSize: 20, bold: true, paper: true, country: autoCountry, region: '' },
-        profile: { name: '', photo: '' },
-        brandLogo: '',
-        onboarded: false,
-        activeCountry: autoCountry,
-        activeRegion: '',
-        currentCardId: null,
-        currentChapterId: null,
-        showOriginal: false,
-        tempCardPhoto: '',
-        logoTaps: 0,
-        logoTimer: null,
-        ttsSpeaking: false
-      };
-
+      /* ========= TOAST & MODALS ========= */
       function showToast(msg) {
-        var t = document.getElementById('toast');
-        if (!t) return;
-        t.textContent = msg;
-        t.style.display = 'block';
-        clearTimeout(t._tm);
-        t._tm = setTimeout(function () { t.style.display = 'none'; }, 2400);
+        var el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(function () { el.classList.remove("show"); }, 2600);
       }
 
-      function tr(k) {
-        var p = getLangPack(state.prefs.lang);
-        return p[k] || UI_TEXT.hi[k] || k;
+      function openModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add("open");
       }
 
-      function escapeHTML(str) {
-        return String(str || '').replace(/[&<>"']/g, function (s) {
-          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s];
+      function closeModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove("open");
+      }
+
+      /* ========= GEMINI TRANSLATION ========= */
+      function setAIStatus(show, text) {
+        var bar = document.getElementById("aiStatusBar");
+        var txt = document.getElementById("aiStatusText");
+        if (!bar || !txt) return;
+        if (show) {
+          txt.textContent = text || "Gemini अनुवाद कर रहा है...";
+          bar.classList.add("show");
+        } else {
+          bar.classList.remove("show");
+        }
+      }
+
+      function getCachedTranslation(text, lang) {
+        if (!text || !lang || lang === "hi") return text;
+        if (!state.transCache) state.transCache = {};
+        return state.transCache[lang + "::" + text] || null;
+      }
+
+      function tText(text) {
+        var lang = state.settings.lang || "hi";
+        if (!text || lang === "hi") return text || "";
+        return getCachedTranslation(text, lang) || text;
+      }
+
+      async function callGeminiTranslateBatch(texts, targetLangCode) {
+        if (!texts.length || targetLangCode === "hi") return texts;
+        var langObj = LANGUAGES.find(function (l) { return l.code === targetLangCode; });
+        var targetName = langObj ? langObj.eng : targetLangCode;
+        var url = "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_TEXT_MODEL + ":generateContent?key=" + apiKey;
+        var payload = {
+          contents: [{
+            parts: [{
+              text: "Translate every string in this JSON array into " + targetName + ". Return ONLY a valid JSON array of strings in the exact same order.\n" + JSON.stringify(texts)
+            }]
+          }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: { type: "ARRAY", items: { type: "STRING" } }
+          }
+        };
+        for (var attempt = 0; attempt < 2; attempt++) {
+          try {
+            var res = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            var data = await res.json();
+            var raw = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0].text;
+            if (raw) {
+              var arr = JSON.parse(raw);
+              if (Array.isArray(arr) && arr.length === texts.length) return arr;
+            }
+          } catch (err) {
+            await new Promise(function (r) { setTimeout(r, 700 * (attempt + 1)); });
+          }
+        }
+        return texts;
+      }
+
+      async function ensureTranslationsForTexts(texts, lang) {
+        if (!lang || lang === "hi") return;
+        if (!state.transCache) state.transCache = {};
+        var missing = [];
+        var seen = {};
+        texts.forEach(function (t) {
+          if (!t) return;
+          var key = lang + "::" + t;
+          if (!state.transCache[key] && !seen[t]) {
+            seen[t] = true;
+            missing.push(t);
+          }
+        });
+        if (!missing.length) return;
+        var langObj = LANGUAGES.find(function (l) { return l.code === lang; });
+        setAIStatus(true, "Gemini " + (langObj ? langObj.native : lang) + " में अनुवाद कर रहा है...");
+        var translated = await callGeminiTranslateBatch(missing, lang);
+        for (var i = 0; i < missing.length; i++) {
+          state.transCache[lang + "::" + missing[i]] = translated[i] || missing[i];
+        }
+        saveState();
+        setAIStatus(false);
+      }
+
+      async function translateActiveChapter(lang) {
+        if (!lang || lang === "hi") return;
+        var s = state.stories.find(function (x) { return x.id === currentStoryId; });
+        if (!s) return;
+        var ch = (s.chapters || []).find(function (x) { return x.id === currentChapterId; }) || s.chapters[0];
+        if (!ch) return;
+        await ensureTranslationsForTexts([ch.title, ch.body], lang);
+        renderChapterReader();
+      }
+
+      /* ========= GEMINI VOICEOVER TTS ========= */
+      function stopVoiceover() {
+        isSpeaking = false;
+        if (activeAudio) {
+          try { activeAudio.pause(); activeAudio = null; } catch (e) {}
+        }
+        if (window.speechSynthesis) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        var btn = document.getElementById("ttsPlayBtn");
+        var ui = UI_TEXT[state.settings.lang || "hi"] || UI_TEXT.hi;
+        if (btn) btn.textContent = "🔊 " + ui.listen;
+      }
+
+      function base64ToArrayBuffer(b64) {
+        var binary = atob(b64);
+        var len = binary.length;
+        var bytes = new Uint8Array(len);
+        for (var i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+        return bytes.buffer;
+      }
+
+      function pcmToWavBlob(pcm16, sampleRate) {
+        var buffer = new ArrayBuffer(44 + pcm16.length * 2);
+        var view = new DataView(buffer);
+        function writeStr(off, str) {
+          for (var i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+        }
+        writeStr(0, "RIFF");
+        view.setUint32(4, 36 + pcm16.length * 2, true);
+        writeStr(8, "WAVE");
+        writeStr(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, "data");
+        view.setUint32(40, pcm16.length * 2, true);
+        for (var i = 0; i < pcm16.length; i++) view.setInt16(44 + i * 2, pcm16[i], true);
+        return new Blob([buffer], { type: "audio/wav" });
+      }
+
+      async function toggleGeminiVoiceover() {
+        if (isSpeaking) { stopVoiceover(); return; }
+        var text = document.getElementById("readerContent").textContent.trim();
+        if (!text) return;
+        var ui = UI_TEXT[state.settings.lang || "hi"] || UI_TEXT.hi;
+        var btn = document.getElementById("ttsPlayBtn");
+        var voice = document.getElementById("geminiVoiceSelect").value || "Kore";
+        isSpeaking = true;
+        btn.textContent = "⏳ " + ui.stop;
+
+        try {
+          var url = "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_TTS_MODEL + ":generateContent?key=" + apiKey;
+          var payload = {
+            contents: [{ parts: [{ text: text.slice(0, 1200) }] }],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } }
+            },
+            model: GEMINI_TTS_MODEL
+          };
+          var res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("TTS API error");
+          var data = await res.json();
+          var part = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0];
+          if (part && part.inlineData && part.inlineData.data) {
+            var rateMatch = String(part.inlineData.mimeType || "").match(/rate=(\d+)/);
+            var rate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+            var pcmBuf = base64ToArrayBuffer(part.inlineData.data);
+            var wavBlob = pcmToWavBlob(new Int16Array(pcmBuf), rate);
+            activeAudio = new Audio(URL.createObjectURL(wavBlob));
+            btn.textContent = "⏹️ " + ui.stop;
+            activeAudio.onended = stopVoiceover;
+            activeAudio.onerror = stopVoiceover;
+            await activeAudio.play();
+            return;
+          }
+          throw new Error("No audio data");
+        } catch (err) {
+          // Graceful fallback to browser speechSynthesis
+          if (window.speechSynthesis) {
+            var utter = new SpeechSynthesisUtterance(text);
+            utter.lang = state.settings.lang || "hi-IN";
+            utter.onend = stopVoiceover;
+            btn.textContent = "⏹️ " + ui.stop;
+            window.speechSynthesis.speak(utter);
+          } else {
+            stopVoiceover();
+            showToast("वॉइसओवर उपलब्ध नहीं है");
+          }
+        }
+      }
+
+      /* ========= THEME & LANGUAGE ========= */
+      function setTheme(theme) {
+        state.settings.theme = theme;
+        document.body.classList.remove("theme-sepia", "theme-light");
+        if (theme === "sepia") document.body.classList.add("theme-sepia");
+        if (theme === "light") document.body.classList.add("theme-light");
+        document.querySelectorAll(".theme-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-theme") === theme);
+        });
+        saveState();
+      }
+
+      async function changeLanguage(code) {
+        state.settings.lang = code;
+        var sel = document.getElementById("headerLangSelect");
+        if (sel) sel.value = code;
+        var langObj = LANGUAGES.find(function (l) { return l.code === code; }) || LANGUAGES[0];
+        document.documentElement.lang = langObj.code;
+        document.documentElement.dir = langObj.dir;
+        var ui = UI_TEXT[code] || UI_TEXT.hi;
+        document.getElementById("uiSubtitle").textContent = ui.sub;
+        document.getElementById("uiStoriesHeading").textContent = ui.stories;
+        document.getElementById("navHomeLabel").textContent = ui.home;
+        document.getElementById("navSearchLabel").textContent = ui.search;
+        document.getElementById("navProfileLabel").textContent = ui.profile;
+        document.getElementById("navPrivacyLabel").textContent = ui.privacy;
+        document.getElementById("uiCountryBarLabel").textContent = ui.country;
+        document.getElementById("uiRegionBarLabel").textContent = ui.region;
+        document.getElementById("uiCommentsTitle").textContent = ui.comments;
+        document.getElementById("searchInput").placeholder = ui.searchPh;
+        saveState();
+        renderAll();
+
+        if (code !== "hi") {
+          var batch = [];
+          state.countries.forEach(function (c) {
+            batch.push(c.name);
+            (c.regions || []).forEach(function (r) { batch.push(r); });
+          });
+          state.stories.forEach(function (s) {
+            batch.push(s.title, s.summary, s.tag || "History");
+            (s.chapters || []).forEach(function (ch) { batch.push(ch.title); });
+          });
+          await ensureTranslationsForTexts(batch, code);
+          renderAll();
+          if (document.getElementById("viewReader").classList.contains("active") && currentStoryId) {
+            await translateActiveChapter(code);
+          }
+        }
+      }
+
+      function buildLanguageSelectors() {
+        var sel = document.getElementById("headerLangSelect");
+        var grid = document.getElementById("welcomeLangGrid");
+        sel.innerHTML = "";
+        grid.innerHTML = "";
+        LANGUAGES.forEach(function (l) {
+          var opt = document.createElement("option");
+          opt.value = l.code;
+          opt.textContent = l.native + " (" + l.eng + ")";
+          sel.appendChild(opt);
+
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "lang-card-btn";
+          btn.style.background = l.grad;
+          btn.innerHTML = '<span class="l-native">' + l.native + '</span><span class="l-eng">' + l.eng + '</span>';
+          btn.addEventListener("click", function () {
+            closeModal("welcomeModal");
+            changeLanguage(l.code);
+            showToast("भाषा सेट: " + l.native);
+          });
+          grid.appendChild(btn);
         });
       }
 
-      function getContentText(txt) {
-        if (state.showOriginal || state.prefs.lang === 'hi') return txt || '';
-        return translateTextOffline(txt || '', state.prefs.lang);
-      }
-
-      function setBottomActive(btnId) {
-        document.querySelectorAll('.bnav-btn').forEach(function (b) { b.classList.remove('active'); });
-        var el = document.getElementById(btnId);
-        if (el) el.classList.add('active');
-      }
-
-      function showView(id) {
-        stopTTS();
-        document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
-        var el = document.getElementById(id);
-        if (el) el.classList.add('active');
-        if (id === 'homeView') setBottomActive('navHomeBtn');
-        else if (id === 'profileView') setBottomActive('navProfileBtn');
+      /* ========= NAVIGATION ========= */
+      function showView(viewId) {
+        document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
+        var target = document.getElementById(viewId);
+        if (target) target.classList.add("active");
         window.scrollTo(0, 0);
       }
 
-      function applyTheme() {
-        document.body.className = '';
-        if (state.prefs.theme === 'sepia') document.body.classList.add('theme-sepia');
-        if (state.prefs.theme === 'light') document.body.classList.add('theme-light');
-        document.querySelectorAll('.theme-btn').forEach(function (b) {
-          b.classList.toggle('active', b.getAttribute('data-theme') === state.prefs.theme);
-        });
-      }
-
-      function applyBrandLogo() {
-        var box = document.getElementById('brandLogoBox');
-        if (state.brandLogo) box.innerHTML = '<img src="' + state.brandLogo + '" alt="Logo" />';
-        else box.textContent = 'PG';
-      }
-
-      function applyAdminUI() {
-        document.getElementById('adminStatusBar').classList.toggle('active', !!state.isAdmin);
-        document.getElementById('inlineAddCardBtn').style.display = state.isAdmin ? 'inline-flex' : 'none';
-        document.getElementById('storyAddChBtn').style.display = state.isAdmin ? 'inline-flex' : 'none';
-      }
-
-      function applyLanguage() {
-        var lObj = LANGUAGES.find(function (l) { return l.code === state.prefs.lang; }) || LANGUAGES[0];
-        document.documentElement.lang = lObj.code;
-        document.documentElement.dir = lObj.dir;
-        document.getElementById('langSelect').value = lObj.code;
-        document.getElementById('hdrSub').textContent = tr('hdrSub');
-        document.getElementById('adminModeLbl').textContent = tr('adminMode');
-        document.getElementById('adminLogoLbl').textContent = tr('adminLogo');
-        document.getElementById('adminLogoutBtn').textContent = tr('adminLogout');
-        document.getElementById('inlineAddCardBtn').textContent = tr('addCard');
-        document.getElementById('storyAddChBtn').textContent = tr('addChapterLong');
-        document.getElementById('searchInput').placeholder = tr('searchPh');
-        document.getElementById('countryBarLbl').textContent = tr('countryBarLbl');
-        document.getElementById('regionBarLbl').textContent = tr('regionBarLbl');
-        document.getElementById('storiesHeading').textContent = tr('storiesHeading');
-        document.getElementById('backToHomeFromStory').textContent = tr('back');
-        document.getElementById('chaptersHeading').textContent = tr('chaptersHeading');
-        document.getElementById('backToStoryFromReader').textContent = tr('backToChapters');
-        document.getElementById('shareStoryBtn').textContent = tr('share');
-        document.getElementById('shareChapterBtn').textContent = tr('share');
-        document.getElementById('boldToggleBtn').textContent = tr('boldBtn');
-        document.getElementById('paperToggleBtn').textContent = tr('paperBtn');
-        document.getElementById('prevChapterBtn').textContent = tr('prev');
-        document.getElementById('nextChapterBtn').textContent = tr('next');
-        document.getElementById('commentsHeading').textContent = tr('comments');
-        document.getElementById('commentInput').placeholder = tr('commentPh');
-        document.getElementById('postCommentBtn').textContent = tr('send');
-        document.getElementById('backToHomeFromProfile').textContent = tr('back');
-        document.getElementById('profileHeading').textContent = tr('profile');
-        document.getElementById('uploadPhotoLbl').textContent = tr('uploadPhoto');
-        document.getElementById('removePhotoBtn').textContent = tr('removePhoto');
-        document.getElementById('profNameLbl').textContent = tr('profNameLbl');
-        document.getElementById('saveProfileBtn').textContent = tr('saveProfile');
-        document.getElementById('privTitle').textContent = tr('privTitle');
-        document.getElementById('privBody').textContent = tr('privBody');
-        document.getElementById('closePrivacyBtn').textContent = tr('close');
-        document.getElementById('navHomeLbl').textContent = tr('navHome');
-        document.getElementById('navSearchLbl').textContent = tr('navSearch');
-        document.getElementById('navProfileLbl').textContent = tr('navProfile');
-        document.getElementById('navPrivacyLbl').textContent = tr('navPrivacy');
-        updateTransBtn();
-        renderAll();
-      }
-
-      function renderWelcomeGrid() {
-        var grid = document.getElementById('welcomeLangGrid');
-        grid.innerHTML = '';
-        LANGUAGES.forEach(function (l) {
-          var b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'lang-card-btn';
-          b.style.background = l.grad;
-          b.innerHTML = '<span class="l-native">' + escapeHTML(l.native) + '</span><span class="l-eng">' + escapeHTML(l.name) + '</span>';
-          b.onclick = function () {
-            state.prefs.lang = l.code;
-            state.showOriginal = false;
-            state.onboarded = true;
-            dbSet(KEYS.prefs, state.prefs);
-            dbSet(KEYS.onboarded, true);
-            document.getElementById('welcomeModal').classList.remove('open');
-            applyLanguage();
-            showToast(l.native);
-          };
-          grid.appendChild(b);
-        });
-      }
-
-      function renderAvatars() {
-        var hdr = document.getElementById('openProfileBtn');
-        var prv = document.getElementById('profilePreviewAvatar');
-        if (state.profile.photo) {
-          hdr.innerHTML = '<img src="' + state.profile.photo + '" alt="avatar" />';
-          prv.innerHTML = '<img src="' + state.profile.photo + '" alt="avatar" />';
-        } else {
-          var ch = state.profile.name ? state.profile.name.charAt(0).toUpperCase() : '👤';
-          hdr.textContent = ch;
-          prv.textContent = ch;
+      function switchTab(tab) {
+        stopVoiceover();
+        document.querySelectorAll(".bnav-btn").forEach(function (b) { b.classList.remove("active"); });
+        document.getElementById("searchDropdown").style.display = "none";
+        if (tab === "home") {
+          document.getElementById("navHomeBtn").classList.add("active");
+          showView("viewHome");
+        } else if (tab === "search") {
+          document.getElementById("navSearchBtn").classList.add("active");
+          showView("viewSearch");
+          renderSearchTabResults(document.getElementById("searchInput").value);
+          document.getElementById("searchInput").focus();
+        } else if (tab === "profile") {
+          document.getElementById("navProfileBtn").classList.add("active");
+          showView("viewProfile");
+          renderLogoAndAvatar();
+          updateStorageMeter();
+        } else if (tab === "privacy") {
+          document.getElementById("navPrivacyBtn").classList.add("active");
+          showView("viewPrivacy");
         }
       }
 
-      function ensureValidSelection() {
-        if (!state.countries.length) return;
-        var c = state.countries.find(function (x) { return x.id === state.activeCountry; });
-        if (!c) { c = state.countries[0]; state.activeCountry = c.id; }
-        if (!state.activeRegion || (c.regions || []).indexOf(state.activeRegion) === -1) {
-          state.activeRegion = (c.regions && c.regions[0]) ? c.regions[0] : '';
-        }
-      }
-
+      /* ========= RENDER FUNCTIONS ========= */
       function renderAll() {
-        ensureValidSelection();
-        applyAdminUI();
-        renderCountryBar();
-        renderRegionBar();
-        renderCards();
-        renderAvatars();
+        document.getElementById("adminBar").classList.toggle("active", isAdmin);
+        document.getElementById("homeAddCardBtn").style.display = isAdmin ? "inline-flex" : "none";
+        document.getElementById("storyDetailAdminBtns").style.display = isAdmin ? "flex" : "none";
+        renderLogoAndAvatar();
+        renderCountryRibbon();
+        renderRegionRibbon();
+        renderStoriesGrid();
+        if (document.getElementById("viewSearch").classList.contains("active")) {
+          renderSearchTabResults(document.getElementById("searchInput").value);
+        }
+        if (document.getElementById("viewStory").classList.contains("active") && currentStoryId) {
+          renderStoryDetail(currentStoryId);
+        }
+        if (document.getElementById("viewReader").classList.contains("active") && currentChapterId) {
+          renderChapterReader();
+        }
+        updateStorageMeter();
       }
 
-      function renderCountryBar() {
-        var bar = document.getElementById('countryBar');
-        bar.innerHTML = '';
+      function renderLogoAndAvatar() {
+        var logoBox = document.getElementById("brandLogoBox");
+        logoBox.innerHTML = state.customLogo ? '<img src="' + state.customLogo + '" alt="Logo"/>' : "PG";
+
+        var av = document.getElementById("headerAvatarBtn");
+        var pv = document.getElementById("profileAvatarPreview");
+        var nameStr = (state.profile && state.profile.name) ? state.profile.name : "U";
+        var initial = nameStr.charAt(0).toUpperCase();
+        var html = (state.profile && state.profile.photo)
+          ? '<img src="' + state.profile.photo + '" alt="Profile"/>'
+          : initial;
+        av.innerHTML = html;
+        if (pv) pv.innerHTML = html;
+        var nameInp = document.getElementById("profileNameInput");
+        if (nameInp) nameInp.value = state.profile.name || "";
+      }
+
+      function renderCountryRibbon() {
+        var row = document.getElementById("countryRibbon");
+        row.innerHTML = "";
         state.countries.forEach(function (c) {
-          var wrap = document.createElement('div');
-          wrap.className = 'pill-wrap' + (state.activeCountry === c.id ? ' active-country' : '');
-
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'pill-btn';
-          btn.textContent = state.prefs.lang === 'hi' ? (c.labelHi || c.name) : c.name;
-          btn.onclick = function () {
-            state.activeCountry = c.id;
-            state.activeRegion = (c.regions && c.regions[0]) ? c.regions[0] : '';
-            state.prefs.country = state.activeCountry;
-            state.prefs.region = state.activeRegion;
-            dbSet(KEYS.prefs, state.prefs);
+          var wrap = document.createElement("div");
+          wrap.className = "pill-wrap" + (c.id === state.settings.countryId ? " active-country" : "");
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pill-btn";
+          btn.textContent = tText(c.name);
+          btn.addEventListener("click", function () {
+            state.settings.countryId = c.id;
+            state.settings.region = (c.regions && c.regions[0]) ? c.regions[0] : "";
+            saveState();
             renderAll();
-          };
+          });
           wrap.appendChild(btn);
 
-          if (state.isAdmin) {
-            var del = document.createElement('button');
-            del.type = 'button';
-            del.className = 'pill-del';
-            del.textContent = '×';
-            del.onclick = function (e) {
-              e.stopPropagation();
-              if (state.countries.length <= 1) { showToast('कम से कम 1 देश रहना ज़रूरी है'); return; }
+          if (isAdmin && state.countries.length > 1) {
+            var del = document.createElement("button");
+            del.type = "button";
+            del.className = "pill-del";
+            del.textContent = "×";
+            del.addEventListener("click", function () {
               state.countries = state.countries.filter(function (x) { return x.id !== c.id; });
-              dbSet(KEYS.countries, state.countries);
+              if (state.settings.countryId === c.id) {
+                state.settings.countryId = state.countries[0].id;
+                state.settings.region = state.countries[0].regions[0] || "";
+              }
+              saveState();
               renderAll();
-              showToast('देश हटाया गया');
-            };
+            });
             wrap.appendChild(del);
           }
-          bar.appendChild(wrap);
+          row.appendChild(wrap);
         });
 
-        if (state.isAdmin) {
-          var add = document.createElement('button');
-          add.type = 'button';
-          add.className = 'pill-add';
-          add.textContent = tr('addCountry');
-          add.onclick = function () {
-            document.getElementById('newCountryHi').value = '';
-            document.getElementById('newCountryEn').value = '';
-            document.getElementById('addCountryModal').classList.add('open');
-          };
-          bar.appendChild(add);
+        if (isAdmin) {
+          var add = document.createElement("button");
+          add.type = "button";
+          add.className = "pill-add";
+          add.textContent = "+ देश जोड़ें";
+          add.addEventListener("click", function () {
+            pendingPromptType = "country";
+            document.getElementById("itemPromptTitle").textContent = "नए देश का नाम जोड़ें";
+            document.getElementById("itemPromptInput").value = "";
+            openModal("itemPromptModal");
+          });
+          row.appendChild(add);
         }
+
+        var activeC = state.countries.find(function (x) { return x.id === state.settings.countryId; }) || state.countries[0];
+        document.getElementById("activeCountryBadge").textContent = activeC ? tText(activeC.name) : "";
       }
 
-      function renderRegionBar() {
-        var bar = document.getElementById('regionBar');
-        bar.innerHTML = '';
-        var c = state.countries.find(function (x) { return x.id === state.activeCountry; });
-        if (!c) return;
-        (c.regions || []).forEach(function (reg) {
-          var wrap = document.createElement('div');
-          wrap.className = 'pill-wrap' + (state.activeRegion === reg ? ' active-region' : '');
+      function renderRegionRibbon() {
+        var row = document.getElementById("regionRibbon");
+        row.innerHTML = "";
+        var activeC = state.countries.find(function (x) { return x.id === state.settings.countryId; }) || state.countries[0];
+        if (!activeC) return;
+        if (activeC.regions.indexOf(state.settings.region) === -1) {
+          state.settings.region = activeC.regions[0] || "";
+        }
 
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'pill-btn';
-          btn.textContent = getContentText(reg);
-          btn.onclick = function () {
-            state.activeRegion = reg;
-            state.prefs.region = reg;
-            dbSet(KEYS.prefs, state.prefs);
+        activeC.regions.forEach(function (r) {
+          var wrap = document.createElement("div");
+          wrap.className = "pill-wrap" + (r === state.settings.region ? " active-region" : "");
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pill-btn";
+          btn.textContent = tText(r);
+          btn.addEventListener("click", function () {
+            state.settings.region = r;
+            saveState();
             renderAll();
-          };
+          });
           wrap.appendChild(btn);
 
-          if (state.isAdmin) {
-            var del = document.createElement('button');
-            del.type = 'button';
-            del.className = 'pill-del';
-            del.textContent = '×';
-            del.onclick = function (e) {
-              e.stopPropagation();
-              c.regions = c.regions.filter(function (x) { return x !== reg; });
-              dbSet(KEYS.countries, state.countries);
+          if (isAdmin && activeC.regions.length > 1) {
+            var del = document.createElement("button");
+            del.type = "button";
+            del.className = "pill-del";
+            del.textContent = "×";
+            del.addEventListener("click", function () {
+              activeC.regions = activeC.regions.filter(function (x) { return x !== r; });
+              if (state.settings.region === r) state.settings.region = activeC.regions[0] || "";
+              saveState();
               renderAll();
-              showToast('क्षेत्र हटाया गया');
-            };
+            });
             wrap.appendChild(del);
           }
-          bar.appendChild(wrap);
+          row.appendChild(wrap);
         });
 
-        if (state.isAdmin) {
-          var add = document.createElement('button');
-          add.type = 'button';
-          add.className = 'pill-add';
-          add.textContent = tr('addRegion');
-          add.onclick = function () {
-            document.getElementById('newRegionName').value = '';
-            document.getElementById('addRegionModal').classList.add('open');
-          };
-          bar.appendChild(add);
+        if (isAdmin) {
+          var add = document.createElement("button");
+          add.type = "button";
+          add.className = "pill-add";
+          add.textContent = "+ क्षेत्र जोड़ें";
+          add.addEventListener("click", function () {
+            pendingPromptType = "region";
+            document.getElementById("itemPromptTitle").textContent = "नए शहर / क्षेत्र का नाम जोड़ें";
+            document.getElementById("itemPromptInput").value = "";
+            openModal("itemPromptModal");
+          });
+          row.appendChild(add);
         }
+
+        document.getElementById("activeRegionBadge").textContent = tText(state.settings.region);
       }
 
-      function renderCards() {
-        var grid = document.getElementById('cardsGrid');
-        document.getElementById('locationBadge').textContent = state.activeCountry + (state.activeRegion ? ' • ' + state.activeRegion : '');
-        var list = state.cards.filter(function (c) {
-          return c.country === state.activeCountry && (!state.activeRegion || c.region === state.activeRegion);
+      function renderStoriesGrid() {
+        var grid = document.getElementById("storiesGrid");
+        grid.innerHTML = "";
+        var filtered = state.stories.filter(function (s) {
+          return s.countryId === state.settings.countryId && (!state.settings.region || s.region === state.settings.region);
         });
-        if (!list.length) {
-          grid.innerHTML = '<div class="panel" style="grid-column:1/-1; text-align:center;">' + tr('emptyStories') + '</div>';
+        if (!filtered.length) {
+          grid.innerHTML = '<div class="panel" style="grid-column:1/-1; text-align:center;">इस क्षेत्र में अभी कोई कहानी नहीं है।</div>';
           return;
         }
-        grid.innerHTML = '';
-        list.forEach(function (c) {
-          var card = document.createElement('div');
-          card.className = 'story-card';
-          var vCount = state.views[c.id] || 0;
-          var chCount = c.chapters ? c.chapters.length : 0;
+        filtered.forEach(function (s) {
+          var card = document.createElement("div");
+          card.className = "story-card";
+          var titleT = tText(s.title);
+          var sumT = tText(s.summary);
+          var tagT = tText(s.tag || "History");
 
-          var clickArea = document.createElement('div');
-          clickArea.className = 'card-click-area';
+          var clickArea = document.createElement("div");
+          clickArea.className = "card-click-area";
           clickArea.innerHTML =
-            '<div class="card-cover-wrap">' +
-              '<img src="' + (getCardField(c, 'cover') || FALLBACK_COVER) + '" alt="' + escapeHTML(getCardField(c, 'title')) + '" />' +
-              '<span class="card-tag-overlay">' + escapeHTML(getCardField(c, 'tag') || 'Story') + '</span>' +
+            '<div class="card-cover-wrap">' + makeCoverSVG(titleT, s.c1 || "#f59e0b", s.c2 || "#0f172a") +
+              '<span class="card-tag-overlay">' + tagT + '</span>' +
             '</div>' +
             '<div class="card-body">' +
-              '<div>' +
-                '<h3 class="card-title">' + escapeHTML(getCardField(c, 'title')) + '</h3>' +
-                '<p class="card-summary">' + escapeHTML(getCardField(c, 'summary')) + '</p>' +
-              '</div>' +
-              '<div class="card-footer">' +
-                '<span>👁️ ' + vCount + '</span>' +
-                '<span>📖 ' + chCount + '</span>' +
-              '</div>' +
+              '<div><h3 class="card-title">' + titleT + '</h3><p class="card-summary">' + sumT + '</p></div>' +
+              '<div class="card-footer"><span>👁️ ' + (s.views || 0) + '</span><span>❤️ ' + (s.likes || 0) + '</span></div>' +
             '</div>';
-          clickArea.onclick = function () { openStory(c.id); };
+          clickArea.addEventListener("click", function () { openStory(s.id); });
           card.appendChild(clickArea);
 
-          if (state.isAdmin) {
-            var strip = document.createElement('div');
-            strip.className = 'card-admin-strip';
+          if (isAdmin) {
+            var strip = document.createElement("div");
+            strip.className = "card-admin-strip";
 
-            var bAddCh = document.createElement('button');
-            bAddCh.type = 'button';
-            bAddCh.style.background = '#10b981';
-            bAddCh.textContent = tr('addChapter');
-            bAddCh.onclick = function (e) {
-              e.stopPropagation();
-              openAddChapterModal(c.id);
-            };
+            var chBtn = document.createElement("button");
+            chBtn.type = "button";
+            chBtn.style.background = "#10b981";
+            chBtn.textContent = "+ चैप्टर";
+            chBtn.addEventListener("click", function () { openChapterModal(s.id); });
 
-            var bEdit = document.createElement('button');
-            bEdit.type = 'button';
-            bEdit.style.background = '#3b82f6';
-            bEdit.textContent = tr('editBtn');
-            bEdit.onclick = function (e) {
-              e.stopPropagation();
-              openCardModal(c);
-            };
+            var edBtn = document.createElement("button");
+            edBtn.type = "button";
+            edBtn.style.background = "#3b82f6";
+            edBtn.textContent = "एडिट";
+            edBtn.addEventListener("click", function () { openStoryModal(s.id); });
 
-            var bDel = document.createElement('button');
-            bDel.type = 'button';
-            bDel.style.background = '#ef4444';
-            bDel.textContent = tr('delBtn');
-            bDel.onclick = function (e) {
-              e.stopPropagation();
-              state.cards = state.cards.filter(function (x) { return x.id !== c.id; });
-              dbSet(KEYS.cards, state.cards);
-              renderCards();
-              showToast('कार्ड डिलीट हो गया');
-            };
+            var dlBtn = document.createElement("button");
+            dlBtn.type = "button";
+            dlBtn.style.background = "#ef4444";
+            dlBtn.textContent = "डिलीट";
+            dlBtn.addEventListener("click", function () {
+              state.stories = state.stories.filter(function (x) { return x.id !== s.id; });
+              saveState();
+              renderAll();
+              showToast("कार्ड डिलीट हो गया");
+            });
 
-            strip.appendChild(bAddCh);
-            strip.appendChild(bEdit);
-            strip.appendChild(bDel);
+            strip.appendChild(chBtn);
+            strip.appendChild(edBtn);
+            strip.appendChild(dlBtn);
             card.appendChild(strip);
           }
-
           grid.appendChild(card);
         });
       }
 
-      function shareHeadline(headline) {
-        var text = headline + '\n' + window.location.href;
-        if (navigator.share) {
-          navigator.share({ title: headline, text: headline, url: window.location.href }).catch(function () {});
-        } else {
-          var ta = document.createElement('textarea');
-          ta.value = text;
-          document.body.appendChild(ta);
-          ta.select();
-          try { document.execCommand('copy'); } catch (e) {}
-          document.body.removeChild(ta);
-          showToast('लिंक और हेडलाइन कॉपी हो गई!');
+      /* ========= STORY DETAIL & READER ========= */
+      function openStory(id) {
+        var s = state.stories.find(function (x) { return x.id === id; });
+        if (!s) return;
+        currentStoryId = id;
+        s.views = (s.views || 0) + 1;
+        saveState();
+        renderStoryDetail(id);
+        showView("viewStory");
+      }
+
+      function renderStoryDetail(id) {
+        var s = state.stories.find(function (x) { return x.id === id; });
+        if (!s) return;
+        var panel = document.getElementById("storyDetailPanel");
+        panel.innerHTML =
+          '<div class="story-hero-cover">' + makeCoverSVG(tText(s.title), s.c1 || "#f59e0b", s.c2 || "#0f172a") + '</div>' +
+          '<span class="search-badge story">' + tText(s.tag) + '</span>' +
+          '<h2 style="margin:8px 0 6px;">' + tText(s.title) + '</h2>' +
+          '<p class="muted" style="margin:0 0 14px; line-height:1.6;">' + tText(s.summary) + '</p>' +
+          '<h3 style="margin:0 0 8px; font-size:15px;">📖 अध्याय (Chapters)</h3>';
+
+        (s.chapters || []).forEach(function (ch) {
+          var row = document.createElement("div");
+          row.className = "chapter-item";
+          row.innerHTML = '<strong>' + tText(ch.title) + '</strong><span>→</span>';
+          row.addEventListener("click", function () { openChapter(s.id, ch.id); });
+          panel.appendChild(row);
+        });
+      }
+
+      async function openChapter(storyId, chapId) {
+        currentStoryId = storyId;
+        currentChapterId = chapId;
+        readerTranslated = true;
+        renderChapterReader();
+        showView("viewReader");
+        if (state.settings.lang && state.settings.lang !== "hi") {
+          await translateActiveChapter(state.settings.lang);
         }
       }
 
-      function openStory(cardId, skipView) {
-        var c = state.cards.find(function (x) { return x.id === cardId; });
-        if (!c) return;
-        state.currentCardId = c.id;
-        if (!skipView) {
-          state.views[c.id] = (state.views[c.id] || 0) + 1;
-          dbSet(KEYS.views, state.views);
-        }
-        document.getElementById('storyHeroCover').src = getCardField(c, 'cover') || FALLBACK_COVER;
-        document.getElementById('storyTag').textContent = (getCardField(c, 'tag') || 'Story') + ' • ' + c.country + ' / ' + getContentText(c.region);
-        document.getElementById('storyTitle').textContent = getCardField(c, 'title');
-        document.getElementById('storySummary').textContent = getCardField(c, 'summary');
-        document.getElementById('storyViewsMeta').textContent = '👁️ ' + (state.views[c.id] || 0) + ' ' + tr('views');
-        var lObj = state.likes[c.id] || { count: 0, liked: false };
-        document.getElementById('storyLikesMeta').textContent = (lObj.liked ? '❤️ ' : '🤍 ') + lObj.count;
-
-        var list = document.getElementById('chaptersList');
-        list.innerHTML = '';
-        if (!c.chapters || !c.chapters.length) {
-          list.innerHTML = '<p class="muted">इस कार्ड में अभी कोई अध्याय नहीं है।</p>';
-        } else {
-          c.chapters.forEach(function (ch) {
-            var row = document.createElement('div');
-            row.className = 'chapter-item';
-            row.innerHTML = '<strong>' + escapeHTML(getChapterField(c.id, ch, 'title')) + '</strong><span style="color:var(--gold); font-weight:900;">→</span>';
-            row.onclick = function () { openChapter(c.id, ch.id); };
-            list.appendChild(row);
-          });
-        }
-        showView('storyView');
-      }
-
-      function openChapter(cardId, chId, skipView) {
-        var c = state.cards.find(function (x) { return x.id === cardId; });
-        if (!c) return;
-        var ch = (c.chapters || []).find(function (x) { return x.id === chId; });
+      function renderChapterReader() {
+        var s = state.stories.find(function (x) { return x.id === currentStoryId; });
+        if (!s) return;
+        var ch = (s.chapters || []).find(function (x) { return x.id === currentChapterId; }) || s.chapters[0];
         if (!ch) return;
-        state.currentCardId = c.id;
-        state.currentChapterId = ch.id;
-        if (!skipView) {
-          var vKey = c.id + '_' + ch.id;
-          state.views[vKey] = (state.views[vKey] || 0) + 1;
-          dbSet(KEYS.views, state.views);
+        var lang = state.settings.lang || "hi";
+        var ui = UI_TEXT[lang] || UI_TEXT.hi;
+        document.getElementById("readerTitle").textContent = readerTranslated ? tText(ch.title) : ch.title;
+        document.getElementById("readerMeta").textContent = tText(s.title) + " • " + (s.views || 0) + " views";
+        var rc = document.getElementById("readerContent");
+        rc.textContent = readerTranslated ? tText(ch.body) : ch.body;
+        rc.style.fontSize = (state.settings.fontSize || 19) + "px";
+        rc.classList.toggle("paper-mode", !!state.settings.paperMode);
+        document.getElementById("paperModeBtn").classList.toggle("active", !!state.settings.paperMode);
+        document.getElementById("likeBtn").textContent = "❤️ " + (s.likes || 0);
+        document.getElementById("readerLangToggleBtn").textContent = "🌐 " + (readerTranslated ? ui.original : ui.translated);
+        renderComments(s);
+      }
+
+      function renderComments(story) {
+        var list = document.getElementById("commentsList");
+        list.innerHTML = "";
+        (story.comments || []).forEach(function (c) {
+          var div = document.createElement("div");
+          div.className = "comment-card";
+          var avHtml = c.photo
+            ? '<img src="' + c.photo + '" alt="U"/>'
+            : (c.author || "U").charAt(0).toUpperCase();
+          div.innerHTML =
+            '<div class="comment-avatar">' + avHtml + '</div>' +
+            '<div><strong>' + c.author + '</strong> <span class="muted" style="font-size:11px;">' + (c.time || "") + '</span><div style="font-size:13px; margin-top:2px;">' + c.text + '</div></div>';
+          list.appendChild(div);
+        });
+      }
+
+      /* ========= SUPERCHARGED SEARCH ENGINE ========= */
+      var SEARCH_ALIASES = [
+        { en: "america usa", hi: "अमेरिका" },
+        { en: "arab countries dubai", hi: "अरब देश दुबई" },
+        { en: "australia sydney", hi: "ऑस्ट्रेलिया सिडनी" },
+        { en: "ahmedabad", hi: "अहमदाबाद" },
+        { en: "india bharat", hi: "भारत इंडिया" },
+        { en: "mumbai bombay", hi: "मुंबई" },
+        { en: "new york nyc", hi: "न्यूयॉर्क" },
+        { en: "chicago", hi: "शिकागो" },
+        { en: "uk united kingdom london", hi: "यूके लंदन" },
+        { en: "haji mastan", hi: "हाजी मस्तान" },
+        { en: "dawood ibrahim", hi: "दाऊद इब्राहिम" },
+        { en: "varadarajan mudaliar vardha", hi: "वरदराजन मुदलियार वर्धा" },
+        { en: "karim lala pathan", hi: "करीम लाला पठान" },
+        { en: "al capone", hi: "अल कैपोन" },
+        { en: "five families", hi: "पाँच फ़ैमिली" },
+        { en: "old stories", hi: "पुराने किस्से" }
+      ];
+
+      var HINDI_CHAR_MAP = {
+        "अ": "a", "आ": "a", "ऑ": "a", "ऐ": "a",
+        "इ": "i", "ई": "i", "उ": "u", "ऊ": "u",
+        "ए": "e", "ओ": "o", "क": "k", "ख": "k",
+        "ग": "g", "घ": "g", "च": "c", "छ": "c",
+        "ज": "j", "झ": "j", "ट": "t", "ठ": "t",
+        "ड": "d", "ढ": "d", "त": "t", "थ": "t",
+        "द": "d", "ध": "d", "न": "n", "प": "p",
+        "फ": "f", "फ़": "f", "ब": "b", "भ": "b",
+        "म": "m", "य": "y", "र": "r", "ल": "l",
+        "व": "v", "श": "s", "ष": "s", "स": "s", "ह": "h"
+      };
+
+      function getSearchTokens(rawText) {
+        var text = String(rawText || "").toLowerCase().trim();
+        var tokens = [text];
+        text.split(/[\s\-(),.:/]+/).filter(Boolean).forEach(function (w) {
+          tokens.push(w);
+          var firstCh = w.charAt(0);
+          if (HINDI_CHAR_MAP[firstCh]) tokens.push(HINDI_CHAR_MAP[firstCh]);
+        });
+        SEARCH_ALIASES.forEach(function (a) {
+          if (text.indexOf(a.hi) !== -1 || text.indexOf(a.en) !== -1) {
+            tokens.push(a.en, a.hi);
+            a.en.split(" ").forEach(function (ew) { tokens.push(ew); });
+            a.hi.split(" ").forEach(function (hw) { tokens.push(hw); });
+          }
+        });
+        return tokens;
+      }
+
+      function scoreMatch(rawQuery, textsArray) {
+        var q = String(rawQuery || "").toLowerCase().trim();
+        if (!q) return 1;
+        var qFirstMapped = HINDI_CHAR_MAP[q.charAt(0)] || q.charAt(0);
+        var best = 0;
+        for (var i = 0; i < textsArray.length; i++) {
+          var t = String(textsArray[i] || "").toLowerCase().trim();
+          if (!t) continue;
+          var tokens = getSearchTokens(t);
+          for (var j = 0; j < tokens.length; j++) {
+            var tok = tokens[j];
+            if (!tok) continue;
+            if (tok.indexOf(q) === 0) best = Math.max(best, j === 0 ? 100 : 85);
+            else if (q.length === 1 && tok.charAt(0) === qFirstMapped) best = Math.max(best, 75);
+            else if (tok.indexOf(q) !== -1) best = Math.max(best, 50);
+          }
         }
-        document.getElementById('readerMeta').textContent = c.country + ' • ' + getContentText(c.region) + ' • ' + getCardField(c, 'title');
-        document.getElementById('readerTitle').textContent = getChapterField(c.id, ch, 'title');
-        document.getElementById('readerContent').textContent = getChapterField(c.id, ch, 'content');
-        document.getElementById('readerViewsBadge').textContent = '👁️ ' + (state.views[c.id + '_' + ch.id] || 0);
-        applyReaderStyle();
-        updateLikeBtn();
-        updateTransBtn();
-        renderComments();
-        showView('readerView');
+        return best;
       }
 
-      function applyReaderStyle() {
-        var el = document.getElementById('readerContent');
-        var sz = Math.min(34, Math.max(14, state.prefs.fontSize || 20));
-        state.prefs.fontSize = sz;
-        el.style.fontSize = sz + 'px';
-        el.style.fontWeight = state.prefs.bold ? '700' : '400';
-        el.classList.toggle('paper-mode', !!state.prefs.paper);
-        document.getElementById('fontSizeLabel').textContent = sz + 'px';
-        document.getElementById('boldToggleBtn').classList.toggle('active', !!state.prefs.bold);
-        document.getElementById('paperToggleBtn').classList.toggle('active', !!state.prefs.paper);
-        dbSet(KEYS.prefs, state.prefs);
-      }
-
-      function updateTransBtn() {
-        var b = document.getElementById('transToggleBtn');
-        if (state.prefs.lang === 'hi') { b.style.display = 'none'; return; }
-        b.style.display = 'inline-flex';
-        b.classList.toggle('active', !state.showOriginal);
-        b.textContent = state.showOriginal ? tr('transOff') : tr('transOn');
-      }
-
-      function updateLikeBtn() {
-        var lObj = state.likes[state.currentCardId] || { count: 0, liked: false };
-        document.getElementById('likeChapterBtn').textContent = (lObj.liked ? '❤️ ' + tr('liked') : '🤍 ' + tr('like')) + ' (' + lObj.count + ')';
-      }
-
-      function renderComments() {
-        var key = state.currentCardId + '_' + state.currentChapterId;
-        var arr = state.comments[key] || [];
-        var list = document.getElementById('commentsList');
-        if (!arr.length) {
-          list.innerHTML = '<p class="muted" style="margin:6px 0;">' + tr('noComments') + '</p>';
-          return;
-        }
-        list.innerHTML = arr.map(function (cm) {
-          var av = cm.photo ? '<img src="' + cm.photo + '" alt="" />' : escapeHTML((cm.author || 'U').charAt(0).toUpperCase());
-          return '<div class="comment-card">' +
-            '<div class="comment-avatar">' + av + '</div>' +
-            '<div><div style="font-size:12px; font-weight:800; color:var(--gold);">' + escapeHTML(cm.author || 'पाठक') + '</div>' +
-            '<div style="font-size:13px; margin-top:2px;">' + escapeHTML(cm.text) + '</div></div>' +
-          '</div>';
-        }).join('');
-      }
-
-      function stopTTS() {
-        if (window.speechSynthesis) window.speechSynthesis.cancel();
-        state.ttsSpeaking = false;
-        var btn = document.getElementById('ttsToggleBtn');
-        if (btn) btn.textContent = tr('listen');
-      }
-
-      function toggleTTS() {
-        if (!window.speechSynthesis) { showToast('इस ब्राउज़र में वॉइस उपलब्ध नहीं है'); return; }
-        if (state.ttsSpeaking) { stopTTS(); return; }
-        var txt = document.getElementById('readerContent').textContent;
-        if (!txt) return;
-        var u = new SpeechSynthesisUtterance(txt);
-        var voices = window.speechSynthesis.getVoices() || [];
-        var targetPrefix = state.prefs.lang === 'hi' ? 'hi' : (state.prefs.lang === 'gu' ? 'gu' : 'en');
-        var bestVoice = voices.find(function (v) { return /google/i.test(v.name) && v.lang.toLowerCase().indexOf(targetPrefix) === 0; }) ||
-                        voices.find(function (v) { return v.lang.toLowerCase().indexOf(targetPrefix) === 0; });
-        if (bestVoice) u.voice = bestVoice;
-        u.lang = targetPrefix === 'hi' ? 'hi-IN' : (targetPrefix === 'gu' ? 'gu-IN' : 'en-US');
-        u.onend = stopTTS;
-        u.onerror = stopTTS;
-        state.ttsSpeaking = true;
-        document.getElementById('ttsToggleBtn').textContent = tr('stop');
-        window.speechSynthesis.speak(u);
-      }
-
-      function runSearch(q) {
-        var dd = document.getElementById('searchDropdown');
-        var clr = document.getElementById('searchClearBtn');
-        var term = String(q || '').trim().toLowerCase();
-        clr.style.display = term ? 'flex' : 'none';
-        if (!term) { dd.style.display = 'none'; dd.innerHTML = ''; return; }
-
-        var res = [];
+      function collectSearchMatches(rawQ) {
+        var q = (rawQ || "").trim();
+        var results = [];
         state.countries.forEach(function (c) {
-          if ((c.name + ' ' + (c.labelHi || '')).toLowerCase().indexOf(term) !== -1) {
-            res.push({ type: 'Country', label: c.labelHi || c.name, country: c.id, region: c.regions[0] || '' });
+          var nameT = tText(c.name);
+          var sc = scoreMatch(q, [c.name, nameT, c.id]);
+          if (sc > 0) {
+            results.push({ type: "country", countryId: c.id, title: nameT, sub: (c.regions ? c.regions.length : 0) + " क्षेत्र / शहर", badge: "देश", score: sc + 12 });
           }
           (c.regions || []).forEach(function (r) {
-            if (r.toLowerCase().indexOf(term) !== -1) {
-              res.push({ type: 'Region', label: r + ' (' + c.name + ')', country: c.id, region: r });
+            var rT = tText(r);
+            var rSc = scoreMatch(q, [r, rT]);
+            if (rSc > 0) {
+              results.push({ type: "region", countryId: c.id, region: r, title: rT, sub: nameT, badge: "शहर", score: rSc + 10 });
             }
           });
         });
-        state.cards.forEach(function (c) {
-          if ((c.title + ' ' + c.region + ' ' + c.country + ' ' + (c.summary || '')).toLowerCase().indexOf(term) !== -1) {
-            res.push({ type: 'Card', label: c.title, cardId: c.id });
+        state.stories.forEach(function (s) {
+          var stTitleT = tText(s.title);
+          var stSc = scoreMatch(q, [s.title, stTitleT, s.summary, tText(s.summary), s.region]);
+          if (stSc > 0) {
+            results.push({ type: "story", storyId: s.id, title: stTitleT, sub: tText(s.region) + " • " + tText(s.tag), badge: "कहानी", score: stSc + 5 });
           }
-          (c.chapters || []).forEach(function (ch) {
-            if (ch.title.toLowerCase().indexOf(term) !== -1) {
-              res.push({ type: 'Chapter', label: ch.title + ' (' + c.title + ')', cardId: c.id, chId: ch.id });
+          (s.chapters || []).forEach(function (ch) {
+            var chTitleT = tText(ch.title);
+            var chSc = scoreMatch(q, [ch.title, chTitleT, ch.body || ""]);
+            if (chSc > 0) {
+              results.push({ type: "chapter", storyId: s.id, chapterId: ch.id, title: chTitleT, sub: stTitleT, badge: "चैप्टर", score: chSc });
             }
           });
         });
-
-        if (!res.length) {
-          dd.innerHTML = '<div class="search-item"><span class="muted">कोई परिणाम नहीं मिला</span></div>';
-        } else {
-          dd.innerHTML = '';
-          res.slice(0, 15).forEach(function (item) {
-            var div = document.createElement('div');
-            div.className = 'search-item';
-            div.innerHTML = '<span>' + escapeHTML(item.label) + '</span><span class="search-badge">' + item.type + '</span>';
-            div.onclick = function () {
-              dd.style.display = 'none';
-              if (item.type === 'Chapter') openChapter(item.cardId, item.chId);
-              else if (item.type === 'Card') openStory(item.cardId);
-              else {
-                state.activeCountry = item.country;
-                state.activeRegion = item.region;
-                renderAll();
-                showView('homeView');
-              }
-            };
-            dd.appendChild(div);
-          });
-        }
-        dd.style.display = 'block';
-      }
-
-      /* Modals for Card & Chapter */
-      function populateCardCountrySelect(selCountry, selRegion) {
-        var cSel = document.getElementById('cardCountrySelect');
-        cSel.innerHTML = state.countries.map(function (c) {
-          return '<option value="' + escapeHTML(c.id) + '">' + escapeHTML(c.labelHi || c.name) + '</option>';
-        }).join('');
-        cSel.value = selCountry || state.activeCountry;
-        populateCardRegionSelect(selRegion || state.activeRegion);
-      }
-
-      function populateCardRegionSelect(selRegion) {
-        var cId = document.getElementById('cardCountrySelect').value;
-        var c = state.countries.find(function (x) { return x.id === cId; });
-        var rSel = document.getElementById('cardRegionSelect');
-        rSel.innerHTML = (c && c.regions ? c.regions : []).map(function (r) {
-          return '<option value="' + escapeHTML(r) + '">' + escapeHTML(r) + '</option>';
-        }).join('');
-        if (selRegion) rSel.value = selRegion;
-      }
-
-      function setCardPhotoPreview(url) {
-        state.tempCardPhoto = url || '';
-        var box = document.getElementById('cardPhotoPreview');
-        if (state.tempCardPhoto) box.innerHTML = '<img src="' + state.tempCardPhoto + '" alt="preview" />';
-        else box.textContent = 'कोई फ़ोटो चुनी नहीं गई (ऑटो-कवर लगेगी)';
-      }
-
-      function openCardModal(editCard) {
-        if (editCard) {
-          document.getElementById('editCardId').value = editCard.id;
-          document.getElementById('cardModalHeading').textContent = '✏️ कार्ड एडिट करें';
-          populateCardCountrySelect(editCard.country, editCard.region);
-          document.getElementById('cardTitleHi').value = editCard.title || '';
-          document.getElementById('cardSummaryHi').value = editCard.summary || '';
-          setCardPhotoPreview(editCard.cover || '');
-        } else {
-          document.getElementById('editCardId').value = '';
-          document.getElementById('cardModalHeading').textContent = '+ नया कार्ड जोड़ें';
-          populateCardCountrySelect(state.activeCountry, state.activeRegion);
-          document.getElementById('cardTitleHi').value = '';
-          document.getElementById('cardSummaryHi').value = '';
-          setCardPhotoPreview('');
-        }
-        document.getElementById('cardModal').classList.add('open');
-      }
-
-      function openAddChapterModal(cardId) {
-        document.getElementById('targetCardForCh').value = cardId;
-        document.getElementById('newChTitle').value = '';
-        document.getElementById('newChContent').value = '';
-        document.getElementById('chapterModal').classList.add('open');
-      }
-
-      function updateStorageMeter() {
-        var txt = document.getElementById('storageStatsText');
-        var fill = document.getElementById('storageMeterFill');
-        if (navigator.storage && navigator.storage.estimate) {
-          navigator.storage.estimate().then(function (est) {
-            var usedGB = ((est.usage || 0) / (1024 * 1024 * 1024)).toFixed(3);
-            var quotaGB = ((est.quota || 0) / (1024 * 1024 * 1024)).toFixed(2);
-            var pct = est.quota ? Math.min(100, Math.max(2, (est.usage / est.quota) * 100)) : 2;
-            txt.textContent = usedGB + ' GB उपयोग / ' + quotaGB + ' GB उपलब्ध';
-            fill.style.width = pct + '%';
-          }).catch(function () {
-            txt.textContent = '0.001 GB उपयोग / डिवाइस मेमोरी आधारित';
-          });
-        } else {
-          txt.textContent = '0.001 GB उपयोग / डिवाइस मेमोरी आधारित';
-        }
-      }
-
-      function openProfileView() {
-        document.getElementById('profNameInput').value = state.profile.name || '';
-        renderAvatars();
-        updateStorageMeter();
-        showView('profileView');
-      }
-
-      function initEvents() {
-        var ls = document.getElementById('langSelect');
-        ls.innerHTML = LANGUAGES.map(function (l) {
-          return '<option value="' + l.code + '">' + l.native + '</option>';
-        }).join('');
-        ls.onchange = function () {
-          state.prefs.lang = ls.value;
-          state.showOriginal = false;
-          dbSet(KEYS.prefs, state.prefs);
-          applyLanguage();
-        };
-
-        document.querySelectorAll('.theme-btn').forEach(function (b) {
-          b.onclick = function () {
-            state.prefs.theme = b.getAttribute('data-theme');
-            dbSet(KEYS.prefs, state.prefs);
-            applyTheme();
-          };
+        results.sort(function (a, b) {
+          if (b.score !== a.score) return b.score - a.score;
+          return String(a.title).localeCompare(String(b.title));
         });
+        return results;
+      }
 
-        /* 5-Tap Logo -> Hidden Admin Password Modal */
-        document.getElementById('pgLogoTap').onclick = function () {
-          state.logoTaps++;
-          clearTimeout(state.logoTimer);
-          state.logoTimer = setTimeout(function () { state.logoTaps = 0; }, 1300);
-          if (state.logoTaps >= 5) {
-            state.logoTaps = 0;
-            if (state.isAdmin) {
-              showToast('एडमिन पहले से लॉगिन है!');
-              return;
-            }
-            var inp = document.getElementById('adminPwdInput');
-            inp.value = '';
-            inp.type = 'password';
-            document.getElementById('adminAuthModal').classList.add('open');
-          }
-        };
-
-        /* Show/Hide Password Toggle */
-        document.getElementById('togglePwdBtn').onclick = function () {
-          var inp = document.getElementById('adminPwdInput');
-          inp.type = inp.type === 'password' ? 'text' : 'password';
-        };
-
-        document.getElementById('cancelAdminAuth').onclick = function () {
-          document.getElementById('adminAuthModal').classList.remove('open');
-        };
-        document.getElementById('submitAdminAuth').onclick = function () {
-          if (document.getElementById('adminPwdInput').value === 'shiv20/27@') {
-            state.isAdmin = true;
-            localStorage.setItem('passg_isAdmin', 'true');
-            document.getElementById('adminAuthModal').classList.remove('open');
-            renderAll();
-            showToast('एडमिन लॉगिन सफल!');
-          } else {
-            showToast('गलत पासवर्ड!');
-          }
-        };
-        document.getElementById('adminLogoutBtn').onclick = function () {
-          state.isAdmin = false;
-          localStorage.removeItem('passg_isAdmin');
+      function handleSearchResultClick(item) {
+        document.getElementById("searchDropdown").style.display = "none";
+        if (item.type === "country") {
+          state.settings.countryId = item.countryId;
+          var c = state.countries.find(function (x) { return x.id === item.countryId; });
+          state.settings.region = (c && c.regions && c.regions[0]) ? c.regions[0] : "";
+          saveState();
+          switchTab("home");
           renderAll();
-          showToast('लॉगआउट हो गया');
-        };
+          showToast("देश चुना गया: " + item.title);
+        } else if (item.type === "region") {
+          state.settings.countryId = item.countryId;
+          state.settings.region = item.region;
+          saveState();
+          switchTab("home");
+          renderAll();
+          showToast("शहर चुना गया: " + item.title);
+        } else if (item.type === "chapter") {
+          openChapter(item.storyId, item.chapterId);
+        } else {
+          openStory(item.storyId);
+        }
+      }
 
-        /* Admin Custom Brand Logo Upload */
-        document.getElementById('adminLogoUpload').addEventListener('change', function (e) {
-          var f = e.target.files && e.target.files[0];
-          if (!f) return;
-          var r = new FileReader();
-          r.onload = function (ev) {
-            state.brandLogo = ev.target.result;
-            dbSet(KEYS.logo, state.brandLogo);
-            applyBrandLogo();
-            showToast('लोगो अपडेट हो गया!');
-          };
-          r.readAsDataURL(f);
+      function getBadgeClass(type) {
+        if (type === "country") return "country";
+        if (type === "region") return "region";
+        if (type === "story") return "story";
+        return "chap";
+      }
+
+      function handleSearch(q) {
+        var clr = document.getElementById("searchClearBtn");
+        var dd = document.getElementById("searchDropdown");
+        var hasQ = !!(q || "").trim();
+        clr.style.display = hasQ ? "flex" : "none";
+        if (document.getElementById("viewSearch").classList.contains("active")) {
+          dd.style.display = "none";
+          renderSearchTabResults(q);
+          return;
+        }
+        if (!hasQ) { dd.style.display = "none"; return; }
+        var hits = collectSearchMatches(q);
+        dd.innerHTML = "";
+        if (!hits.length) {
+          dd.innerHTML = '<div class="search-item">कोई परिणाम नहीं मिला</div>';
+        } else {
+          hits.forEach(function (item) {
+            var el = document.createElement("div");
+            el.className = "search-item";
+            el.innerHTML = '<div class="search-meta"><span>' + item.title + '</span><span class="search-sub">' + item.sub + '</span></div><span class="search-badge ' + getBadgeClass(item.type) + '">' + item.badge + '</span>';
+            el.addEventListener("click", function () { handleSearchResultClick(item); });
+            dd.appendChild(el);
+          });
+        }
+        dd.style.display = "block";
+      }
+
+      function renderSearchTabResults(q) {
+        var box = document.getElementById("searchTabResults");
+        var count = document.getElementById("searchResultCount");
+        var hits = collectSearchMatches(q);
+        count.textContent = hits.length + " परिणाम";
+        box.innerHTML = "";
+        if (!hits.length) {
+          box.innerHTML = '<div class="panel" style="text-align:center;">कोई देश, शहर, कहानी या अध्याय नहीं मिला।</div>';
+          return;
+        }
+        hits.forEach(function (item) {
+          var el = document.createElement("div");
+          el.className = "chapter-item";
+          el.innerHTML = '<div class="search-meta"><strong>' + item.title + '</strong><span class="search-sub">' + item.sub + '</span></div><span class="search-badge ' + getBadgeClass(item.type) + '">' + item.badge + '</span>';
+          el.addEventListener("click", function () { handleSearchResultClick(item); });
+          box.appendChild(el);
+        });
+      }
+
+      /* ========= ADMIN MODALS ========= */
+      function openStoryModal(id) {
+        document.getElementById("editStoryId").value = id || "";
+        if (id) {
+          var s = state.stories.find(function (x) { return x.id === id; });
+          document.getElementById("storyModalTitle").textContent = "कहानी एडिट करें";
+          document.getElementById("storyTitleInput").value = s.title;
+          document.getElementById("storyTagInput").value = s.tag;
+          document.getElementById("storySummaryInput").value = s.summary;
+        } else {
+          document.getElementById("storyModalTitle").textContent = "+ नया कहानी कार्ड";
+          document.getElementById("storyTitleInput").value = "";
+          document.getElementById("storyTagInput").value = "Crime History";
+          document.getElementById("storySummaryInput").value = "";
+        }
+        openModal("storyModal");
+      }
+
+      function openChapterModal(storyId) {
+        document.getElementById("chapterStoryId").value = storyId;
+        document.getElementById("chapterTitleInput").value = "";
+        document.getElementById("chapterBodyInput").value = "";
+        openModal("chapterModal");
+      }
+
+      function exportBackupJSON() {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "passg-backup.json";
+        a.click();
+        showToast("बैकअप फ़ाइल डाउनलोड हो गई!");
+      }
+
+      /* ========= BIND ALL EVENT LISTENERS CLEANLY ========= */
+      function bindEvents() {
+        // Brand 5-tap secret Admin Login
+        document.getElementById("brandTapBtn").addEventListener("click", function () {
+          brandTapCount++;
+          clearTimeout(brandTapTimer);
+          brandTapTimer = setTimeout(function () { brandTapCount = 0; }, 1600);
+          if (brandTapCount >= 5) {
+            brandTapCount = 0;
+            if (isAdmin) showToast("एडमिन मोड पहले से चालू है");
+            else openModal("adminLoginModal");
+          }
         });
 
-        /* Search */
-        document.getElementById('searchInput').addEventListener('input', function (e) { runSearch(e.target.value); });
-        document.getElementById('searchClearBtn').onclick = function () {
-          document.getElementById('searchInput').value = '';
-          runSearch('');
-        };
-        document.addEventListener('click', function (e) {
-          if (!e.target.closest('.search-wrap')) document.getElementById('searchDropdown').style.display = 'none';
+        // Theme pills
+        document.querySelectorAll(".theme-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            setTheme(btn.getAttribute("data-theme"));
+          });
         });
 
-        /* Bottom Nav */
-        document.getElementById('navHomeBtn').onclick = function () { showView('homeView'); renderCards(); };
-        document.getElementById('navSearchBtn').onclick = function () {
-          showView('homeView');
-          setBottomActive('navSearchBtn');
-          window.scrollTo(0, 0);
-          setTimeout(function () { document.getElementById('searchInput').focus(); }, 100);
-        };
-        document.getElementById('navProfileBtn').onclick = openProfileView;
-        document.getElementById('navPrivacyBtn').onclick = function () {
-          setBottomActive('navPrivacyBtn');
-          document.getElementById('privacyModal').classList.add('open');
-        };
+        // Language select
+        document.getElementById("headerLangSelect").addEventListener("change", function (e) {
+          changeLanguage(e.target.value);
+        });
 
-        /* Header Profile & Views */
-        document.getElementById('openProfileBtn').onclick = openProfileView;
-        document.getElementById('backToHomeFromStory').onclick = function () { showView('homeView'); renderCards(); };
-        document.getElementById('backToStoryFromReader').onclick = function () { openStory(state.currentCardId, true); };
-        document.getElementById('backToHomeFromProfile').onclick = function () { showView('homeView'); };
-        document.getElementById('openLangFromProfBtn').onclick = function () {
-          renderWelcomeGrid();
-          document.getElementById('welcomeModal').classList.add('open');
-        };
+        // Top-right Avatar -> Profile
+        document.getElementById("headerAvatarBtn").addEventListener("click", function () {
+          switchTab("profile");
+        });
 
-        /* Inline Admin Add Card & Chapter */
-        document.getElementById('inlineAddCardBtn').onclick = function () { openCardModal(null); };
-        document.getElementById('storyAddChBtn').onclick = function () { openAddChapterModal(state.currentCardId); };
+        // Fixed Bottom Navigation
+        document.getElementById("navHomeBtn").addEventListener("click", function () { switchTab("home"); });
+        document.getElementById("navSearchBtn").addEventListener("click", function () { switchTab("search"); });
+        document.getElementById("navProfileBtn").addEventListener("click", function () { switchTab("profile"); });
+        document.getElementById("navPrivacyBtn").addEventListener("click", function () { switchTab("privacy"); });
 
-        /* Share Buttons (Headline + App URL ONLY) */
-        document.getElementById('shareStoryBtn').onclick = function () {
-          var c = state.cards.find(function (x) { return x.id === state.currentCardId; });
-          if (c) shareHeadline(c.title);
-        };
-        document.getElementById('shareChapterBtn').onclick = function () {
-          shareHeadline(document.getElementById('readerTitle').textContent);
-        };
+        // Live Search Bar
+        var sInp = document.getElementById("searchInput");
+        sInp.addEventListener("input", function () { handleSearch(sInp.value); });
+        sInp.addEventListener("focus", function () { handleSearch(sInp.value); });
+        document.getElementById("searchClearBtn").addEventListener("click", function () {
+          sInp.value = "";
+          handleSearch("");
+        });
+        document.addEventListener("click", function (e) {
+          if (!document.getElementById("searchWrap").contains(e.target)) {
+            document.getElementById("searchDropdown").style.display = "none";
+          }
+        });
 
-        /* Reader Controls */
-        document.getElementById('fontDecBtn').onclick = function () { state.prefs.fontSize -= 2; applyReaderStyle(); };
-        document.getElementById('fontIncBtn').onclick = function () { state.prefs.fontSize += 2; applyReaderStyle(); };
-        document.getElementById('boldToggleBtn').onclick = function () { state.prefs.bold = !state.prefs.bold; applyReaderStyle(); };
-        document.getElementById('paperToggleBtn').onclick = function () { state.prefs.paper = !state.prefs.paper; applyReaderStyle(); };
-        document.getElementById('transToggleBtn').onclick = function () {
-          state.showOriginal = !state.showOriginal;
-          openChapter(state.currentCardId, state.currentChapterId, true);
-        };
-        document.getElementById('ttsToggleBtn').onclick = toggleTTS;
+        // Story / Reader navigation
+        document.getElementById("backToHomeBtn").addEventListener("click", function () { switchTab("home"); });
+        document.getElementById("backToStoryBtn").addEventListener("click", function () {
+          stopVoiceover();
+          openStory(currentStoryId);
+        });
+        document.getElementById("detailAddChapterBtn").addEventListener("click", function () { openChapterModal(currentStoryId); });
+        document.getElementById("detailEditStoryBtn").addEventListener("click", function () { openStoryModal(currentStoryId); });
 
-        document.getElementById('likeChapterBtn').onclick = function () {
-          var id = state.currentCardId;
-          var cur = state.likes[id] || { count: 0, liked: false };
-          cur.liked = !cur.liked;
-          cur.count = Math.max(0, cur.count + (cur.liked ? 1 : -1));
-          state.likes[id] = cur;
-          dbSet(KEYS.likes, state.likes);
-          updateLikeBtn();
-        };
-
-        document.getElementById('prevChapterBtn').onclick = function () {
-          var c = state.cards.find(function (x) { return x.id === state.currentCardId; });
-          if (!c) return;
-          var i = c.chapters.findIndex(function (x) { return x.id === state.currentChapterId; });
-          if (i > 0) openChapter(c.id, c.chapters[i - 1].id);
-        };
-        document.getElementById('nextChapterBtn').onclick = function () {
-          var c = state.cards.find(function (x) { return x.id === state.currentCardId; });
-          if (!c) return;
-          var i = c.chapters.findIndex(function (x) { return x.id === state.currentChapterId; });
-          if (i >= 0 && i < c.chapters.length - 1) openChapter(c.id, c.chapters[i + 1].id);
-        };
-
-        /* Comments */
-        document.getElementById('postCommentBtn').onclick = function () {
-          var inp = document.getElementById('commentInput');
+        // Reader toolbar
+        document.getElementById("fontMinusBtn").addEventListener("click", function () {
+          state.settings.fontSize = Math.max(14, (state.settings.fontSize || 19) - 2);
+          saveState();
+          renderChapterReader();
+        });
+        document.getElementById("fontPlusBtn").addEventListener("click", function () {
+          state.settings.fontSize = Math.min(30, (state.settings.fontSize || 19) + 2);
+          saveState();
+          renderChapterReader();
+        });
+        document.getElementById("paperModeBtn").addEventListener("click", function () {
+          state.settings.paperMode = !state.settings.paperMode;
+          saveState();
+          renderChapterReader();
+        });
+        document.getElementById("readerLangToggleBtn").addEventListener("click", async function () {
+          readerTranslated = !readerTranslated;
+          if (readerTranslated && state.settings.lang !== "hi") await translateActiveChapter(state.settings.lang);
+          else renderChapterReader();
+        });
+        document.getElementById("ttsPlayBtn").addEventListener("click", toggleGeminiVoiceover);
+        document.getElementById("likeBtn").addEventListener("click", function () {
+          var s = state.stories.find(function (x) { return x.id === currentStoryId; });
+          if (!s) return;
+          s.likes = (s.likes || 0) + 1;
+          saveState();
+          renderChapterReader();
+          showToast("❤️ पसंद किया गया!");
+        });
+        document.getElementById("shareBtn").addEventListener("click", function () {
+          var s = state.stories.find(function (x) { return x.id === currentStoryId; });
+          var text = (s ? tText(s.title) : "#PassG") + " - " + location.href;
+          if (navigator.share) {
+            navigator.share({ title: "#PassG", text: text }).catch(function () {});
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            showToast("लिंक कॉपी हो गया!");
+          }
+        });
+        document.getElementById("postCommentBtn").addEventListener("click", function () {
+          var inp = document.getElementById("commentInput");
           var txt = inp.value.trim();
           if (!txt) return;
-          var key = state.currentCardId + '_' + state.currentChapterId;
-          if (!state.comments[key]) state.comments[key] = [];
-          state.comments[key].unshift({ author: state.profile.name || 'पाठक', photo: state.profile.photo || '', text: txt });
-          dbSet(KEYS.comments, state.comments);
-          inp.value = '';
-          renderComments();
-        };
+          var s = state.stories.find(function (x) { return x.id === currentStoryId; });
+          if (!s) return;
+          if (!s.comments) s.comments = [];
+          s.comments.unshift({
+            author: state.profile.name || "PassG Reader",
+            photo: state.profile.photo || "",
+            text: txt,
+            time: "अभी"
+          });
+          inp.value = "";
+          saveState();
+          renderComments(s);
+          showToast("टिप्पणी जुड़ गई!");
+        });
 
-        /* Profile One-Tap Name Login + Photo */
-        document.getElementById('profilePhotoInput').addEventListener('change', function (e) {
+        // Profile Login & Photo Upload
+        document.getElementById("profilePhotoInput").addEventListener("change", function (e) {
           var f = e.target.files && e.target.files[0];
           if (!f) return;
           var r = new FileReader();
-          r.onload = function (ev) {
-            state.profile.photo = ev.target.result;
-            dbSet(KEYS.profile, state.profile);
-            renderAvatars();
-            showToast('फ़ोटो सेव हो गई');
+          r.onload = function () {
+            state.profile.photo = r.result;
+            saveState();
+            renderLogoAndAvatar();
+            showToast("✅ प्रोफ़ाइल फ़ोटो अपडेट हो गई!");
           };
           r.readAsDataURL(f);
         });
-        document.getElementById('removePhotoBtn').onclick = function () {
-          state.profile.photo = '';
-          dbSet(KEYS.profile, state.profile);
-          renderAvatars();
-        };
-        document.getElementById('saveProfileBtn').onclick = function () {
-          var nm = document.getElementById('profNameInput').value.trim();
-          if (!nm) { showToast('कृपया अपना नाम लिखें'); return; }
-          state.profile.name = nm;
-          dbSet(KEYS.profile, state.profile);
-          renderAvatars();
-          showToast('स्वागत है, ' + nm + '!');
-        };
-
-        /* Country Modal */
-        document.getElementById('cancelCountryBtn').onclick = function () { document.getElementById('addCountryModal').classList.remove('open'); };
-        document.getElementById('saveCountryBtn').onclick = function () {
-          var hi = document.getElementById('newCountryHi').value.trim();
-          var en = document.getElementById('newCountryEn').value.trim();
-          if (!hi || !en) { showToast('दोनों नाम लिखें'); return; }
-          state.countries.push({ id: en, name: en, labelHi: hi, regions: [] });
-          dbSet(KEYS.countries, state.countries);
-          document.getElementById('addCountryModal').classList.remove('open');
-          renderAll();
-          showToast('नया देश जुड़ गया!');
-        };
-
-        /* Region Modal */
-        document.getElementById('cancelRegionBtn').onclick = function () { document.getElementById('addRegionModal').classList.remove('open'); };
-        document.getElementById('saveRegionBtn').onclick = function () {
-          var nm = document.getElementById('newRegionName').value.trim();
-          if (!nm) { showToast('क्षेत्र का नाम लिखें'); return; }
-          var c = state.countries.find(function (x) { return x.id === state.activeCountry; });
-          if (c) {
-            c.regions = c.regions || [];
-            if (c.regions.indexOf(nm) === -1) c.regions.push(nm);
-            state.activeRegion = nm;
-            dbSet(KEYS.countries, state.countries);
-          }
-          document.getElementById('addRegionModal').classList.remove('open');
-          renderAll();
-          showToast('नया क्षेत्र जुड़ गया!');
-        };
-
-        /* Card Modal */
-        document.getElementById('cardCountrySelect').onchange = function () { populateCardRegionSelect(''); };
-        document.getElementById('cardPhotoInput').addEventListener('change', function (e) {
-          var f = e.target.files && e.target.files[0];
-          if (!f) return;
-          var r = new FileReader();
-          r.onload = function (ev) { setCardPhotoPreview(ev.target.result); };
-          r.readAsDataURL(f);
+        document.getElementById("saveProfileBtn").addEventListener("click", function () {
+          state.profile.name = document.getElementById("profileNameInput").value.trim() || "PassG Reader";
+          saveState();
+          renderLogoAndAvatar();
+          showToast("✅ प्रोफ़ाइल सेव और लॉगिन हो गया!");
         });
-        document.getElementById('clearCardPhotoBtn').onclick = function () { setCardPhotoPreview(''); };
-        document.getElementById('cancelCardBtn').onclick = function () { document.getElementById('cardModal').classList.remove('open'); };
-        document.getElementById('saveCardBtn').onclick = function () {
-          var title = document.getElementById('cardTitleHi').value.trim();
-          if (!title) { showToast('कार्ड का शीर्षक लिखें'); return; }
-          var editId = document.getElementById('editCardId').value;
-          var cover = state.tempCardPhoto || makeCover(title.slice(0, 14), '#7c2d12', '#1e1b4b', '📖');
-          if (editId) {
-            var ex = state.cards.find(function (x) { return x.id === editId; });
-            if (ex) {
-              ex.country = document.getElementById('cardCountrySelect').value;
-              ex.region = document.getElementById('cardRegionSelect').value;
-              ex.title = title;
-              ex.summary = document.getElementById('cardSummaryHi').value.trim();
-              ex.cover = state.tempCardPhoto || ex.cover || cover;
-            }
-            showToast('कार्ड अपडेट हो गया');
-          } else {
-            state.cards.unshift({
-              id: 'card_' + Date.now(),
-              country: document.getElementById('cardCountrySelect').value,
-              region: document.getElementById('cardRegionSelect').value,
-              cover: cover,
-              tag: 'नई कहानी',
-              title: title,
-              summary: document.getElementById('cardSummaryHi').value.trim(),
-              chapters: []
-            });
-            showToast('नया कार्ड जुड़ गया!');
-          }
-          dbSet(KEYS.cards, state.cards);
-          document.getElementById('cardModal').classList.remove('open');
-          renderCards();
-        };
+        document.getElementById("logoutProfileBtn").addEventListener("click", function () {
+          state.profile = { name: "PassG Reader", photo: "" };
+          saveState();
+          renderLogoAndAvatar();
+          showToast("प्रोफ़ाइल लॉगआउट / रीसेट हो गई");
+        });
 
-        /* Chapter Modal */
-        document.getElementById('cancelChBtn').onclick = function () { document.getElementById('chapterModal').classList.remove('open'); };
-        document.getElementById('saveChBtn').onclick = function () {
-          var c = state.cards.find(function (x) { return x.id === document.getElementById('targetCardForCh').value; });
-          if (!c) return;
-          var t = document.getElementById('newChTitle').value.trim();
-          var body = document.getElementById('newChContent').value.trim();
-          if (!t || !body) { showToast('शीर्षक और कहानी लिखें'); return; }
-          c.chapters = c.chapters || [];
-          c.chapters.push({ id: 'ch_' + Date.now(), title: t, content: body });
-          dbSet(KEYS.cards, state.cards);
-          document.getElementById('chapterModal').classList.remove('open');
-          if (document.getElementById('storyView').classList.contains('active')) openStory(c.id, true);
-          else renderCards();
-          showToast('नया चैप्टर जुड़ गया!');
-        };
-
-        /* Privacy Close */
-        document.getElementById('closePrivacyBtn').onclick = function () {
-          document.getElementById('privacyModal').classList.remove('open');
-          if (document.getElementById('homeView').classList.contains('active')) setBottomActive('navHomeBtn');
-          else if (document.getElementById('profileView').classList.contains('active')) setBottomActive('navProfileBtn');
-        };
-
-        /* Backup & Restore */
-        document.getElementById('downloadBackupBtn').onclick = function () {
-          var payload = {
-            version: 'PassG_DB_V10',
-            exportedAt: new Date().toISOString(),
-            countries: state.countries,
-            cards: state.cards,
-            views: state.views,
-            likes: state.likes,
-            comments: state.comments,
-            profile: state.profile,
-            brandLogo: state.brandLogo
-          };
-          var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement('a');
-          a.href = url;
-          a.download = 'passg_backup.json';
-          a.click();
-          URL.revokeObjectURL(url);
-        };
-
-        document.getElementById('restoreBackupInput').addEventListener('change', function (e) {
+        // Backup & Restore
+        document.getElementById("exportBackupBtn").addEventListener("click", exportBackupJSON);
+        document.getElementById("importBackupInput").addEventListener("change", function (e) {
           var f = e.target.files && e.target.files[0];
           if (!f) return;
           var r = new FileReader();
-          r.onload = function (ev) {
+          r.onload = function () {
             try {
-              var d = JSON.parse(ev.target.result);
-              if (Array.isArray(d.countries)) { state.countries = d.countries; dbSet(KEYS.countries, state.countries); }
-              if (Array.isArray(d.cards)) { state.cards = d.cards; dbSet(KEYS.cards, state.cards); }
-              if (d.views) { state.views = d.views; dbSet(KEYS.views, state.views); }
-              if (d.likes) { state.likes = d.likes; dbSet(KEYS.likes, state.likes); }
-              if (d.comments) { state.comments = d.comments; dbSet(KEYS.comments, state.comments); }
-              if (d.profile) { state.profile = d.profile; dbSet(KEYS.profile, state.profile); }
-              if (d.brandLogo) { state.brandLogo = d.brandLogo; dbSet(KEYS.logo, state.brandLogo); applyBrandLogo(); }
-              renderAll();
-              showToast('बैकअप रीस्टोर हो गया!');
-            } catch (err) {
-              showToast('अमान्य JSON फ़ाइल');
-            }
+              var parsed = JSON.parse(r.result);
+              if (parsed && parsed.stories) {
+                state = parsed;
+                if (!state.transCache) state.transCache = {};
+                saveState();
+                renderAll();
+                showToast("✅ डेटा सफलतापूर्वक रीस्टोर हुआ!");
+              }
+            } catch (err) { showToast("❌ अमान्य JSON फ़ाइल!"); }
           };
           r.readAsText(f);
         });
-      }
 
-      function bootstrap() {
-        initEvents();
-        Promise.all([
-          dbGet(KEYS.countries, DEFAULT_COUNTRIES),
-          dbGet(KEYS.cards, DEFAULT_CARDS),
-          dbGet(KEYS.views, {}),
-          dbGet(KEYS.likes, {}),
-          dbGet(KEYS.comments, {}),
-          dbGet(KEYS.prefs, state.prefs),
-          dbGet(KEYS.profile, state.profile),
-          dbGet(KEYS.onboarded, false),
-          dbGet(KEYS.logo, '')
-        ]).then(function (res) {
-          if (Array.isArray(res[0]) && res[0].length) state.countries = res[0];
-          if (Array.isArray(res[1]) && res[1].length) state.cards = res[1];
-          state.views = res[2] || {};
-          state.likes = res[3] || {};
-          state.comments = res[4] || {};
-          state.prefs = Object.assign(state.prefs, res[5] || {});
-          state.profile = Object.assign(state.profile, res[6] || {});
-          state.onboarded = !!res[7];
-          state.brandLogo = res[8] || '';
-
-          state.activeCountry = state.onboarded ? (state.prefs.country || autoCountry) : autoCountry;
-          state.activeRegion = state.onboarded ? (state.prefs.region || '') : '';
-          ensureValidSelection();
-
-          applyBrandLogo();
-          applyTheme();
-          applyLanguage();
-          if (!state.onboarded) {
-            renderWelcomeGrid();
-            document.getElementById('welcomeModal').classList.add('open');
-          }
+        // Admin Control Bar
+        document.getElementById("adminAddStoryBtn").addEventListener("click", function () { openStoryModal(); });
+        document.getElementById("homeAddCardBtn").addEventListener("click", function () { openStoryModal(); });
+        document.getElementById("adminLogoBtn").addEventListener("click", function () { openModal("logoUploadModal"); });
+        document.getElementById("adminBackupBtn").addEventListener("click", exportBackupJSON);
+        document.getElementById("adminLogoutBtn").addEventListener("click", function () {
+          isAdmin = false;
+          localStorage.removeItem("passg_admin_session");
+          showToast("एडमिन लॉगआउट हो गया");
+          renderAll();
         });
+
+        // Admin Login Modal
+        document.getElementById("closeAdminLoginBtn").addEventListener("click", function () { closeModal("adminLoginModal"); });
+        document.getElementById("verifyAdminLoginBtn").addEventListener("click", function () {
+          isAdmin = true;
+          localStorage.setItem("passg_admin_session", "1");
+          closeModal("adminLoginModal");
+          showToast("✅ इसी browser में एडमिन मोड चालू हो गया!");
+          renderAll();
+        });
+
+        // Add Country / Region Modal
+        document.getElementById("cancelItemPromptBtn").addEventListener("click", function () { closeModal("itemPromptModal"); });
+        document.getElementById("saveItemPromptBtn").addEventListener("click", function () {
+          var val = document.getElementById("itemPromptInput").value.trim();
+          if (!val) return;
+          if (pendingPromptType === "country") {
+            var id = "c_" + Date.now();
+            state.countries.push({ id: id, name: val, regions: ["मुख्य शहर"] });
+            state.settings.countryId = id;
+            state.settings.region = "मुख्य शहर";
+          } else if (pendingPromptType === "region") {
+            var c = state.countries.find(function (x) { return x.id === state.settings.countryId; });
+            if (c) {
+              c.regions.push(val);
+              state.settings.region = val;
+            }
+          }
+          closeModal("itemPromptModal");
+          saveState();
+          renderAll();
+          showToast("✅ जुड़ गया: " + val);
+        });
+
+        // Story Modal
+        document.getElementById("cancelStoryBtn").addEventListener("click", function () { closeModal("storyModal"); });
+        document.getElementById("saveStoryBtn").addEventListener("click", function () {
+          var id = document.getElementById("editStoryId").value;
+          var title = document.getElementById("storyTitleInput").value.trim();
+          var tag = document.getElementById("storyTagInput").value;
+          var summary = document.getElementById("storySummaryInput").value.trim();
+          if (!title) { showToast("शीर्षक लिखें!"); return; }
+          if (id) {
+            var s = state.stories.find(function (x) { return x.id === id; });
+            if (s) { s.title = title; s.tag = tag; s.summary = summary; }
+          } else {
+            state.stories.unshift({
+              id: "s_" + Date.now(), countryId: state.settings.countryId, region: state.settings.region,
+              tag: tag, title: title, summary: summary, c1: "#b45309", c2: "#0f172a",
+              views: 1, likes: 0, chapters: [{ id: "c1", title: "अध्याय 1", body: summary || "कहानी यहाँ लिखें..." }], comments: []
+            });
+          }
+          closeModal("storyModal");
+          saveState();
+          renderAll();
+          showToast("✅ कहानी सेव हो गई!");
+        });
+
+        // Chapter Modal
+        document.getElementById("cancelChapterBtn").addEventListener("click", function () { closeModal("chapterModal"); });
+        document.getElementById("saveChapterBtn").addEventListener("click", function () {
+          var sid = document.getElementById("chapterStoryId").value;
+          var s = state.stories.find(function (x) { return x.id === sid; });
+          if (!s) return;
+          var title = document.getElementById("chapterTitleInput").value.trim();
+          var body = document.getElementById("chapterBodyInput").value.trim();
+          if (!title || !body) { showToast("नाम और कहानी दोनों लिखें!"); return; }
+          s.chapters.push({ id: "c_" + Date.now(), title: title, body: body });
+          closeModal("chapterModal");
+          saveState();
+          renderAll();
+          showToast("✅ नया अध्याय जुड़ गया!");
+        });
+
+        // Custom Logo Upload Modal
+        document.getElementById("logoFileInput").addEventListener("change", function (e) {
+          var f = e.target.files && e.target.files[0];
+          if (!f) return;
+          var r = new FileReader();
+          r.onload = function () {
+            state.customLogo = r.result;
+            saveState();
+            renderLogoAndAvatar();
+            closeModal("logoUploadModal");
+            showToast("✅ नया PG लोगो सेव हो गया!");
+          };
+          r.readAsDataURL(f);
+        });
+        document.getElementById("resetLogoBtn").addEventListener("click", function () {
+          state.customLogo = "";
+          saveState();
+          renderLogoAndAvatar();
+          closeModal("logoUploadModal");
+          showToast("डिफ़ॉल्ट PG लोगो सेट हो गया");
+        });
+        document.getElementById("closeLogoModalBtn").addEventListener("click", function () { closeModal("logoUploadModal"); });
       }
 
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootstrap);
-      else bootstrap();
+      /* ========= INITIALIZATION ========= */
+      async function init() {
+        buildLanguageSelectors();
+        bindEvents();
+        db = await openDB();
+        var saved = await loadState();
+        if (saved && saved.stories) {
+          state = saved;
+          if (!state.transCache) state.transCache = {};
+          if (!state.profile) state.profile = { name: "PassG Reader", photo: "" };
+        }
+        setTheme(state.settings.theme || "noir");
+        if (!saved || !saved.settings || !saved.settings.lang) {
+          await changeLanguage("hi");
+          openModal("welcomeModal");
+        } else {
+          await changeLanguage(state.settings.lang);
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
     })();
   </script>
 </body>
