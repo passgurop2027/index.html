@@ -1209,6 +1209,13 @@
       <button type="button" class="btn btn-blue btn-sm" id="adminStudioLogoBtn">🖼️ लोगो बदलें</button>
       <button type="button" class="btn btn-emerald btn-sm" id="adminStudioBackupBtn">💾 बैकअप</button>
     </div>
+    <div style="background:#111827; border:1px solid #f59e0b; border-radius:12px; padding:14px; margin-bottom:12px;">
+      <div style="color:#f59e0b; font-weight:bold; margin-bottom:10px;">🖼️ ऐप का लोगो बदलें</div>
+      <label class="field" for="admin-logo-url-input">लोगो इमेज URL (PNG/WebP/JPG)
+        <input type="url" class="input" id="admin-logo-url-input" placeholder="https://example.com/logo.webp" />
+      </label>
+      <button type="button" class="btn btn-primary btn-sm" id="adminSaveLogoUrlBtn">✅ नया लोगो सेव करें</button>
+    </div>
     <div style="background:#111827; border:1px solid #1e293b; border-radius:12px; padding:14px;">
       <div style="color:#a78bfa; font-weight:bold; margin-bottom:8px;">📚 कहानियाँ और अध्याय</div>
       <div id="passg-admin-story-list"></div>
@@ -2355,7 +2362,15 @@
 
       function renderLogoAndAvatar() {
         var logoBox = document.getElementById("brandLogoBox");
-        logoBox.innerHTML = state.customLogo ? '<img src="' + state.customLogo + '" alt="Logo"/>' : "PG";
+        logoBox.replaceChildren();
+        if (state.customLogo) {
+          var logoImage = document.createElement("img");
+          logoImage.src = state.customLogo;
+          logoImage.alt = "Logo";
+          logoBox.appendChild(logoImage);
+        } else {
+          logoBox.textContent = "PG";
+        }
 
         var savedName = state.profile && state.profile.name ? String(state.profile.name).trim() : "";
         var initial = savedName ? savedName.charAt(0).toUpperCase() : "U";
@@ -3182,6 +3197,26 @@
         document.getElementById("adminStudioAddStoryBtn").addEventListener("click", function () { openStoryModal(); });
         document.getElementById("adminStudioLogoBtn").addEventListener("click", function () { openModal("logoUploadModal"); });
         document.getElementById("adminStudioBackupBtn").addEventListener("click", exportBackupJSON);
+        document.getElementById("adminSaveLogoUrlBtn").addEventListener("click", async function () {
+          var logoInput = document.getElementById("admin-logo-url-input");
+          var logoUrl = safeMediaUrl(logoInput.value.trim());
+          if (!logoUrl) {
+            showToast("लोगो के लिए सही HTTP/HTTPS image URL डालें");
+            return;
+          }
+          var previousLogo = state.customLogo;
+          state.customLogo = logoUrl;
+          try {
+            await saveCloudAppConfig();
+            saveState();
+            renderLogoAndAvatar();
+            showToast("✅ नया ऐप लोगो Firebase में सेव हो गया!");
+          } catch (err) {
+            state.customLogo = previousLogo;
+            renderLogoAndAvatar();
+            cloudWriteFailed(err);
+          }
+        });
         document.getElementById("adminStudioSaveBannersBtn").addEventListener("click", async function () {
           var topImage = safeMediaUrl(document.getElementById("adminTopBannerImageInput").value.trim());
           var topLink = safeMediaUrl(document.getElementById("adminTopBannerLinkInput").value.trim());
