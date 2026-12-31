@@ -1324,7 +1324,6 @@
 
       /* ========= GEMINI API CONFIGURATION ========= */
       var apiKey = ""; // Canvas runtime automatically injects the API key
-      var GEMINI_TEXT_MODEL = "gemini-3-flash-preview";
       var GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts";
 
       /* ========= 12 SUPPORTED LANGUAGES ========= */
@@ -1747,87 +1746,8 @@
         }
       }
 
-      function getCachedTranslation(text, lang) {
-        if (!text || !lang || lang === "hi") return text;
-        if (!state.transCache) state.transCache = {};
-        return state.transCache[lang + "::" + text] || null;
-      }
-
       function tText(text) {
-        var lang = state.settings.lang || "hi";
-        if (!text || lang === "hi") return text || "";
-        return getCachedTranslation(text, lang) || text;
-      }
-
-      async function callGeminiTranslateBatch(texts, targetLangCode) {
-        if (!texts.length || targetLangCode === "hi") return texts;
-        var langObj = LANGUAGES.find(function (l) { return l.code === targetLangCode; });
-        var targetName = langObj ? langObj.eng : targetLangCode;
-        var url = "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_TEXT_MODEL + ":generateContent?key=" + apiKey;
-        var payload = {
-          contents: [{
-            parts: [{
-              text: "Translate every string in this JSON array into " + targetName + ". Return ONLY a valid JSON array of strings in the exact same order.\n" + JSON.stringify(texts)
-            }]
-          }],
-          generationConfig: {
-            responseMimeType: "application/json",
-            responseSchema: { type: "ARRAY", items: { type: "STRING" } }
-          }
-        };
-        for (var attempt = 0; attempt < 2; attempt++) {
-          try {
-            var res = await fetch(url, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
-            });
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            var data = await res.json();
-            var raw = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0].text;
-            if (raw) {
-              var arr = JSON.parse(raw);
-              if (Array.isArray(arr) && arr.length === texts.length) return arr;
-            }
-          } catch (err) {
-            await new Promise(function (r) { setTimeout(r, 700 * (attempt + 1)); });
-          }
-        }
-        return texts;
-      }
-
-      async function ensureTranslationsForTexts(texts, lang) {
-        if (!lang || lang === "hi") return;
-        if (!state.transCache) state.transCache = {};
-        var missing = [];
-        var seen = {};
-        texts.forEach(function (t) {
-          if (!t) return;
-          var key = lang + "::" + t;
-          if (!state.transCache[key] && !seen[t]) {
-            seen[t] = true;
-            missing.push(t);
-          }
-        });
-        if (!missing.length) return;
-        var langObj = LANGUAGES.find(function (l) { return l.code === lang; });
-        setAIStatus(true, "Gemini " + (langObj ? langObj.native : lang) + " में अनुवाद कर रहा है...");
-        var translated = await callGeminiTranslateBatch(missing, lang);
-        for (var i = 0; i < missing.length; i++) {
-          state.transCache[lang + "::" + missing[i]] = translated[i] || missing[i];
-        }
-        saveState();
-        setAIStatus(false);
-      }
-
-      async function translateActiveChapter(lang) {
-        if (!lang || lang === "hi") return;
-        var s = state.stories.find(function (x) { return x.id === currentStoryId; });
-        if (!s) return;
-        var ch = (s.chapters || []).find(function (x) { return x.id === currentChapterId; }) || s.chapters[0];
-        if (!ch) return;
-        await ensureTranslationsForTexts([ch.title, ch.body], lang);
-        renderChapterReader();
+        return text || "";
       }
 
       /* ========= GEMINI VOICEOVER TTS ========= */
@@ -1961,25 +1881,10 @@
         document.getElementById("uiRegionBarLabel").textContent = ui.region;
         document.getElementById("uiCommentsTitle").textContent = ui.comments;
         document.getElementById("searchInput").placeholder = ui.searchPh;
+        readerTranslated = code !== "hi";
         saveState();
         renderAll();
-
-        if (code !== "hi") {
-          var batch = [];
-          state.countries.forEach(function (c) {
-            batch.push(c.name);
-            (c.regions || []).forEach(function (r) { batch.push(r); });
-          });
-          state.stories.forEach(function (s) {
-            batch.push(s.title, s.summary, s.tag || "History");
-            (s.chapters || []).forEach(function (ch) { batch.push(ch.title); });
-          });
-          await ensureTranslationsForTexts(batch, code);
-          renderAll();
-          if (document.getElementById("viewReader").classList.contains("active") && currentStoryId) {
-            await translateActiveChapter(code);
-          }
-        }
+        if (typeof window.changePassGLanguage === "function") window.changePassGLanguage(code);
       }
 
       function buildLanguageSelectors() {
@@ -2294,9 +2199,6 @@
         readerTranslated = true;
         renderChapterReader();
         showView("viewReader");
-        if (state.settings.lang && state.settings.lang !== "hi") {
-          await translateActiveChapter(state.settings.lang);
-        }
       }
 
       function renderChapterReader() {
@@ -2633,10 +2535,11 @@
           saveState();
           renderChapterReader();
         });
-        document.getElementById("readerLangToggleBtn").addEventListener("click", async function () {
+        document.getElementById("readerLangToggleBtn").addEventListener("click", function () {
           readerTranslated = !readerTranslated;
-          if (readerTranslated && state.settings.lang !== "hi") await translateActiveChapter(state.settings.lang);
-          else renderChapterReader();
+          var targetLang = readerTranslated ? (state.settings.lang || "hi") : "hi";
+          if (typeof window.changePassGLanguage === "function") window.changePassGLanguage(targetLang);
+          renderChapterReader();
         });
         document.getElementById("ttsPlayBtn").addEventListener("click", toggleGeminiVoiceover);
         document.getElementById("likeBtn").addEventListener("click", function () {
@@ -2956,6 +2859,73 @@
   window.addEventListener('online', checkPassGInternet);
   window.addEventListener('offline', checkPassGInternet);
 </script>
+
+<!-- Google Translate Hidden Container -->
+<div id="google_translate_element" style="display:none;"></div>
+
+<style>
+  .goog-te-banner-frame.skiptranslate,
+  .goog-te-gadget-simple,
+  #goog-gt-tt,
+  .goog-te-balloon-frame {
+    display: none !important;
+  }
+  body {
+    top: 0px !important;
+  }
+  .goog-text-highlight {
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+</style>
+
+<script>
+  window.passgTranslateTarget = "hi";
+  window.passgTranslateRetry = null;
+
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement({
+      pageLanguage: "hi",
+      includedLanguages: "hi,en,ur,ar,mr,gu,bn,pa,ta,te,es,fr",
+      autoDisplay: false
+    }, "google_translate_element");
+    changePassGLanguage(window.passgTranslateTarget);
+  }
+
+  function changePassGLanguage(langCode) {
+    var map = {
+      hindi: "hi", hi: "hi", english: "en", en: "en", urdu: "ur", ur: "ur",
+      arabic: "ar", ar: "ar", marathi: "mr", mr: "mr", gujarati: "gu", gu: "gu",
+      bengali: "bn", bn: "bn", punjabi: "pa", pa: "pa", tamil: "ta", ta: "ta",
+      telugu: "te", te: "te", spanish: "es", es: "es", french: "fr", fr: "fr"
+    };
+    var requested = (langCode || "hi").toLowerCase();
+    var code = map[requested] || "hi";
+    window.passgTranslateTarget = code;
+    document.documentElement.dir = code === "ar" || code === "ur" ? "rtl" : "ltr";
+
+    if (window.passgTranslateRetry) return;
+    var attempts = 20;
+    function applyLanguage() {
+      var selectField = document.querySelector("#google_translate_element select.goog-te-combo");
+      if (selectField) {
+        selectField.value = window.passgTranslateTarget;
+        selectField.dispatchEvent(new Event("change"));
+        window.passgTranslateRetry = null;
+        return;
+      }
+      attempts -= 1;
+      if (attempts > 0) {
+        window.passgTranslateRetry = setTimeout(function () {
+          window.passgTranslateRetry = null;
+          applyLanguage();
+        }, 500);
+      }
+    }
+    applyLanguage();
+  }
+</script>
+<script async src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
 </body>
 </html>
