@@ -1819,8 +1819,12 @@
 
       async function toggleGeminiVoiceover() {
         if (isSpeaking) { stopVoiceover(); return; }
-        var text = document.getElementById("readerContent").textContent.trim();
-        if (!text) return;
+        var readerContent = document.getElementById("readerContent");
+        var text = readerContent ? (readerContent.innerText || readerContent.textContent).trim() : "";
+        if (!text) {
+          showToast("पढ़ने के लिए कहानी का टेक्स्ट नहीं मिला।");
+          return;
+        }
         var ui = UI_TEXT[state.settings.lang || "hi"] || UI_TEXT.hi;
         var btn = document.getElementById("ttsPlayBtn");
         var voice = document.getElementById("geminiVoiceSelect").value || "Kore";
@@ -1859,11 +1863,27 @@
           }
           throw new Error("No audio data");
         } catch (err) {
-          // Graceful fallback to browser speechSynthesis
-          if (window.speechSynthesis) {
-            var utter = new SpeechSynthesisUtterance(text);
-            utter.lang = state.settings.lang || "hi-IN";
+          // Use browser speech when Gemini voiceover is unavailable.
+          if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
+            var utter = new window.SpeechSynthesisUtterance(text);
+            var speechLocales = {
+              hi: "hi-IN", en: "en-US", ur: "ur-PK", ar: "ar-SA", mr: "mr-IN",
+              gu: "gu-IN", bn: "bn-IN", pa: "pa-IN", ta: "ta-IN", te: "te-IN",
+              es: "es-ES", fr: "fr-FR"
+            };
+            utter.lang = speechLocales[state.settings.lang || "hi"] || "hi-IN";
+            utter.rate = 0.95;
+            utter.pitch = 1.0;
+            utter.onstart = function () {
+              isSpeaking = true;
+              btn.textContent = "⏹️ " + ui.stop;
+            };
             utter.onend = stopVoiceover;
+            utter.onerror = function (event) {
+              stopVoiceover();
+              console.error("Browser speech synthesis failed:", event.error);
+              showToast("ब्राउज़र वॉइसओवर उपलब्ध नहीं है");
+            };
             btn.textContent = "⏹️ " + ui.stop;
             window.speechSynthesis.speak(utter);
           } else {
