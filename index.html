@@ -1169,8 +1169,11 @@
         </p>
         <p style="line-height:1.7; font-size:14px;">
           कहानियाँ सार्वजनिक रूप से पढ़ी जा सकती हैं; Firebase Authentication और Firestore Rules के अनुसार केवल अधिकृत एडमिन उन्हें बदल सकता है।
-          Google Gemini API का उपयोग केवल तभी होता है जब आप भाषा बदलते हैं या AI वॉइसओवर (सुनें) बटन दबाते हैं।
+          भाषा बदलने पर अनुवाद के लिए Google Translate का उपयोग होता है; Gemini API का उपयोग केवल AI वॉइसओवर (सुनें) बटन दबाने पर होता है।
           अधिक जानकारी, सुझाव या किसी भी सहायता के लिए संपर्क करें:
+        </p>
+        <p style="line-height:1.7; font-size:14px;">
+          शहर के आधार पर क्षेत्र चुनने के लिए ऐप ipapi.co से IP-आधारित स्थान lookup करता है। इस अनुरोध में ipapi.co को आपका IP पता दिख सकता है; GPS अनुमति नहीं माँगी जाती।
         </p>
         <div style="padding:12px; background:var(--surface-2); border:1.5px solid var(--gold); border-radius:12px; font-weight:800; text-align:center;">
           📧 <a href="mailto:passgurop@gmail.com" style="color:var(--gold); text-decoration:none;">passgurop@gmail.com</a>
@@ -2792,6 +2795,83 @@
         document.getElementById("closeLogoModalBtn").addEventListener("click", function () { closeModal("logoUploadModal"); });
       }
 
+      async function autoDetectPassGLocation() {
+        try {
+          var response = await fetch("https://ipapi.co/json/");
+          if (!response.ok) throw new Error("IP location lookup failed: HTTP " + response.status);
+          var data = await response.json();
+          var city = (data.city || "").trim().toLowerCase();
+          var countryCode = (data.country_code || "").trim().toLowerCase();
+          var countryName = (data.country_name || "").trim().toLowerCase();
+          if (!city) {
+            console.info("IP location did not include a city; keeping the current region.");
+            return;
+          }
+
+          var cityMap = {
+            "mumbai": ["मुंबई", "mumbai"],
+            "ahmedabad": ["अहमदाबाद", "ahmedabad"],
+            "basti": ["बस्ती", "basti"],
+            "delhi": ["दिल्ली", "delhi"],
+            "new delhi": ["दिल्ली", "delhi"],
+            "lucknow": ["लखनऊ", "lucknow"],
+            "gorakhpur": ["गोरखपुर", "gorakhpur"],
+            "kolkata": ["कोलकाता", "kolkata"],
+            "dubai": ["दुबई", "dubai"],
+            "new york": ["न्यूयॉर्क", "new york"],
+            "new york city": ["न्यूयॉर्क", "new york"],
+            "chicago": ["शिकागो", "chicago"],
+            "london": ["लंदन", "london"],
+            "sydney": ["सिडनी", "sydney"]
+          };
+          var countryMap = {
+            in: ["india", "भारत"],
+            us: ["united states", "united states of america", "usa", "america", "अमेरिका"],
+            ae: ["united arab emirates", "uae", "arab", "अरब"],
+            gb: ["united kingdom", "uk", "britain", "यूके"],
+            au: ["australia", "ऑस्ट्रेलिया"]
+          };
+          function normalizeLocationName(value) {
+            return String(value || "").normalize("NFC").trim().toLowerCase().replace(/\s+/g, " ");
+          }
+
+          var cityAliases = (cityMap[city] || [city]).map(normalizeLocationName);
+          var countryAliases = (countryMap[countryCode] || [countryName]).map(normalizeLocationName);
+          var preferredCountries = state.countries.filter(function (country) {
+            var name = normalizeLocationName(country.name);
+            return countryAliases.some(function (alias) {
+              return alias && (name.includes(alias) || normalizeLocationName(country.id) === countryCode);
+            });
+          });
+          var countries = preferredCountries.concat(state.countries.filter(function (country) {
+            return preferredCountries.indexOf(country) === -1;
+          }));
+          var match = null;
+          for (var i = 0; i < countries.length && !match; i++) {
+            var country = countries[i];
+            var region = (country.regions || []).find(function (name) {
+              var normalizedRegion = normalizeLocationName(name);
+              return cityAliases.some(function (alias) {
+                return alias && (normalizedRegion === alias || normalizedRegion.indexOf(alias + ",") === 0);
+              });
+            });
+            if (region) match = { country: country, region: region };
+          }
+
+          if (!match) {
+            console.info("No matching PassG region for detected city; keeping the current selection.", city, countryName);
+            return;
+          }
+          state.settings.countryId = match.country.id;
+          state.settings.region = match.region;
+          saveState();
+          renderAll();
+          console.info("Detected location:", city, countryName);
+        } catch (err) {
+          console.error("PassG IP location detection failed; keeping the current selection.", err);
+        }
+      }
+
       /* ========= INITIALIZATION ========= */
       async function init() {
         buildLanguageSelectors();
@@ -2821,6 +2901,7 @@
         } else {
           await changeLanguage(state.settings.lang);
         }
+        window.setTimeout(autoDetectPassGLocation, 1000);
       }
 
       if (document.readyState === "loading") {
