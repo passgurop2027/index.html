@@ -1,0 +1,12 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "PassG",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "passgurop",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "description": "Lightweight Hindi historical crime and Bollywood stories reading app."
+}
