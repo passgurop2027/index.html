@@ -932,11 +932,41 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.58);
     }
 
+    #welcomeModal {
+      padding: 0;
+      background: #0b0e14;
+      z-index: 99999;
+    }
+
+    #welcomeModal .modal {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: 100%;
+      max-width: none;
+      min-height: 100vh;
+      min-height: 100dvh;
+      max-height: 100vh;
+      max-height: 100dvh;
+      box-sizing: border-box;
+      padding: 24px 18px;
+      border: 0;
+      border-radius: 0;
+      background: #0b0e14;
+    }
+
     .lang-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 9px;
       margin-top: 14px;
+    }
+
+    #welcomeModal .lang-grid {
+      width: 100%;
+      max-width: 420px;
+      gap: 12px;
+      margin: 18px auto 0;
     }
 
     @media (min-width: 440px) {
@@ -1137,7 +1167,7 @@
           <button type="button" class="theme-btn" data-theme="sepia">Sepia</button>
           <button type="button" class="theme-btn" data-theme="light">Light</button>
         </div>
-        <select class="lang-select" id="headerLangSelect" aria-label="Language"></select>
+        <select class="lang-select notranslate" id="headerLangSelect" aria-label="Language" translate="no"></select>
         <button type="button" class="avatar-btn" id="headerAvatarBtn" title="Profile">U</button>
       </div>
     </div>
@@ -1369,10 +1399,11 @@
   </nav>
 
   <!-- WELCOME LANGUAGE MODAL -->
-  <div class="modal-backdrop" id="welcomeModal">
+  <div class="modal-backdrop notranslate" id="welcomeModal" translate="no">
     <div class="modal">
       <h2 style="margin:0 0 6px; text-align:center;">#PassG में आपका स्वागत है</h2>
       <div class="muted" style="text-align:center;">अपनी पसंदीदा भाषा चुनें (Choose Language)</div>
+      <p class="muted" style="margin:10px 0 0; text-align:center; font-size:13px;">आप किस भाषा में कहानियाँ पढ़ना या सुनना पसंद करेंगे?</p>
       <div class="lang-grid" id="welcomeLangGrid"></div>
     </div>
   </div>
@@ -2212,10 +2243,12 @@
 
           var btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "lang-card-btn";
+          btn.className = "lang-card-btn notranslate";
+          btn.setAttribute("translate", "no");
           btn.style.background = l.grad;
           btn.innerHTML = '<span class="l-native">' + l.native + '</span><span class="l-eng">' + l.eng + '</span>';
           btn.addEventListener("click", function () {
+            localStorage.setItem("passg_selected_lang", l.code);
             closeModal("welcomeModal");
             changeLanguage(l.code);
             showToast("भाषा सेट: " + l.native);
@@ -2975,6 +3008,7 @@
 
         // Language select
         document.getElementById("headerLangSelect").addEventListener("change", function (e) {
+          localStorage.setItem("passg_selected_lang", e.target.value);
           changeLanguage(e.target.value);
         });
 
@@ -3410,6 +3444,12 @@
         bindEvents();
         db = await openDB();
         var saved = await loadState();
+        var savedLanguage = saved && saved.settings && saved.settings.lang;
+        var selectedFirstLanguage = localStorage.getItem("passg_selected_lang");
+        if (!selectedFirstLanguage) {
+          selectedFirstLanguage = savedLanguage || "pending";
+          localStorage.setItem("passg_selected_lang", selectedFirstLanguage);
+        }
         if (saved && saved.stories) {
           state = saved;
           if (!state.transCache) state.transCache = {};
@@ -3431,11 +3471,13 @@
             if (isAdmin) seedCloudFromLocalIfEmpty().catch(function () {});
           });
         }
-        if (!saved || !saved.settings || !saved.settings.lang) {
+        if (!savedLanguage) {
           await changeLanguage("hi");
-          openModal("welcomeModal");
         } else {
-          await changeLanguage(state.settings.lang);
+          await changeLanguage(savedLanguage);
+        }
+        if (selectedFirstLanguage === "pending" && localStorage.getItem("passg_admin_session") !== "1") {
+          openModal("welcomeModal");
         }
         window.setTimeout(autoDetectPassGLocation, 1000);
       }
