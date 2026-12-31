@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="/manifest.json" />
   <title>#PassG - ऐतिहासिक व क्राइम स्टोरीटेलिंग</title>
   <style>
     /* ========= DESIGN TOKENS & THEMES ========= */
@@ -2927,5 +2928,35 @@
       }
     })();
   </script>
+<!-- Always Online Overlay (No Internet Screen) -->
+<div id="passg-offline-screen" style="display:none; position:fixed; inset:0; z-index:999999; background:#0b0e14; color:#ffffff; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; font-family:sans-serif;">
+  <div style="font-size:48px; margin-bottom:12px;">📶</div>
+  <h2 style="margin:0 0 8px 0; font-size:22px; color:#f59e0b;">इंटरनेट कनेक्शन बंद है</h2>
+  <p style="margin:0 0 20px 0; font-size:15px; color:#cbd5e1; max-width:300px; line-height:1.5;">
+    कृपया <b>#PassG</b> चलाने और ताज़ा कहानियाँ पढ़ने के लिए अपना मोबाइल डेटा या Wi-Fi चालू करें।
+  </p>
+  <button onclick="checkPassGInternet()" style="background:#f59e0b; color:#0b0e14; border:none; padding:12px 28px; border-radius:10px; font-size:15px; font-weight:bold; cursor:pointer;">
+    दोबारा कोशिश करें (Retry)
+  </button>
+</div>
+
+<script>
+  function checkPassGInternet() {
+    const offlineScreen = document.getElementById('passg-offline-screen');
+    if (navigator.onLine) {
+      offlineScreen.style.display = 'none';
+      document.body.style.overflow = '';
+    } else {
+      offlineScreen.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  // पेज लोड होते ही और इंटरनेट आने-जाने पर तुरंत चेक करें
+  window.addEventListener('load', checkPassGInternet);
+  window.addEventListener('online', checkPassGInternet);
+  window.addEventListener('offline', checkPassGInternet);
+</script>
+
 </body>
 </html>
