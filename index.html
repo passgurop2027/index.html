@@ -1030,7 +1030,14 @@
   </style>
   <script>
     function setPassGAdminView(isAdmin) {
-      document.body.classList.toggle("is-passg-admin", Boolean(isAdmin));
+      var enabled = Boolean(isAdmin);
+      document.documentElement.classList.toggle("is-passg-admin", enabled);
+      document.body.classList.toggle("is-passg-admin", enabled);
+      var panel = document.getElementById("passg-admin-fullscreen-panel");
+      if (panel) {
+        panel.style.setProperty("display", enabled ? "block" : "none", enabled ? "important" : "");
+      }
+      if (enabled) window.scrollTo(0, 0);
       if (isAdmin && typeof window.dismissPassGChapterAd === "function") {
         window.dismissPassGChapterAd();
       }
@@ -1094,12 +1101,22 @@
     .header-controls #headerAvatarBtn {
       display: none !important;
     }
+    html.is-passg-admin,
     body.is-passg-admin {
       padding: 0 !important;
       margin: 0 !important;
       overflow: hidden;
       background: #0b0e14 !important;
     }
+    html.is-passg-admin > body > header,
+    html.is-passg-admin #aiStatusBar,
+    html.is-passg-admin #adminBar,
+    html.is-passg-admin #searchWrap,
+    html.is-passg-admin > body > main,
+    html.is-passg-admin .bottom-nav,
+    html.is-passg-admin #passg-sticky-banner,
+    html.is-passg-admin #passg-chapter-top-banner,
+    html.is-passg-admin #passg-chapter-ad-modal,
     body.is-passg-admin > header,
     body.is-passg-admin #aiStatusBar,
     body.is-passg-admin #adminBar,
@@ -1113,6 +1130,9 @@
     }
     #passg-admin-fullscreen-panel {
       display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
       height: 100vh;
       height: 100dvh;
       overflow-y: auto;
@@ -1123,8 +1143,13 @@
       background: #0b0e14;
       font-family: sans-serif;
     }
+    html.is-passg-admin #passg-admin-fullscreen-panel,
     body.is-passg-admin #passg-admin-fullscreen-panel {
-      display: block;
+      display: block !important;
+    }
+    html.is-passg-admin .modal-backdrop.open,
+    body.is-passg-admin .modal-backdrop.open {
+      z-index: 3000;
     }
     .passg-admin-story-row {
       display: flex;
@@ -3244,6 +3269,9 @@
         document.getElementById("adminLogoutBtn").addEventListener("click", function () {
           isAdmin = false;
           localStorage.removeItem("passg_admin_session");
+          localStorage.removeItem("passg_is_admin");
+          document.documentElement.classList.remove("is-passg-admin");
+          document.body.classList.remove("is-passg-admin");
           renderAll();
           firebaseAuth.signOut().then(function () {
             showToast("एडमिन लॉगआउट हो गया");
@@ -3271,6 +3299,7 @@
             await firebaseAuth.signInWithEmailAndPassword(email, firebasePwd);
             isAdmin = true;
             localStorage.setItem("passg_admin_session", "1");
+            localStorage.setItem("passg_is_admin", "true");
             closeModal("adminLoginModal");
             document.getElementById("adminFirebasePwdInput").value = "";
             renderAll();
@@ -3279,6 +3308,7 @@
           } catch (err) {
             isAdmin = false;
             localStorage.removeItem("passg_admin_session");
+            localStorage.removeItem("passg_is_admin");
             renderAll();
             console.error("Firebase admin sign-in failed:", err);
             showToast("❌ Firebase लॉगिन/Rules जाँचें: " + (err.code || "त्रुटि"));
@@ -3501,7 +3531,16 @@
         startCloudSync();
         if (firebaseAuth) {
           firebaseAuth.onAuthStateChanged(function (user) {
-            isAdmin = !!user && localStorage.getItem("passg_admin_session") === "1";
+            var approvedSession = localStorage.getItem("passg_admin_session") === "1" ||
+              localStorage.getItem("passg_is_admin") === "true";
+            isAdmin = !!user && approvedSession;
+            if (isAdmin) {
+              localStorage.setItem("passg_admin_session", "1");
+              localStorage.setItem("passg_is_admin", "true");
+            } else {
+              localStorage.removeItem("passg_admin_session");
+              localStorage.removeItem("passg_is_admin");
+            }
             renderAll();
             if (isAdmin) seedCloudFromLocalIfEmpty().catch(function () {});
           });
