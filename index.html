@@ -1148,7 +1148,7 @@
             <button type="button" class="tool-btn" id="paperModeBtn">📄 Paper</button>
           </div>
           <div class="tool-group">
-            <select id="geminiVoiceSelect" class="voice-select" title="Gemini Voice">
+            <select id="geminiVoiceSelect" class="voice-select" title="Gemini Voice (fallback)">
               <option value="Kore">🎙️ Kore (Clear)</option>
               <option value="Zephyr">🎙️ Zephyr (Bright)</option>
               <option value="Puck">🎙️ Puck (Upbeat)</option>
@@ -1507,6 +1507,10 @@
       var brandTapTimer = null;
       var activeAudio = null;
       var isSpeaking = false;
+      var voiceSessionId = 0;
+      var voiceLoadTimer = null;
+      var voicesChangedHandler = null;
+      var previousVoicesChangedHandler = null;
       var cloudListenersStarted = false;
       var cloudHasStories = false;
       var cloudStoryRecords = {};
@@ -1806,13 +1810,28 @@
       }
 
       /* ========= GEMINI VOICEOVER TTS ========= */
+      function clearVoiceWait() {
+        if (voiceLoadTimer !== null) {
+          clearTimeout(voiceLoadTimer);
+          voiceLoadTimer = null;
+        }
+        var synth = window.speechSynthesis;
+        if (synth && voicesChangedHandler && synth.onvoiceschanged === voicesChangedHandler) {
+          synth.onvoiceschanged = previousVoicesChangedHandler || null;
+        }
+        voicesChangedHandler = null;
+        previousVoicesChangedHandler = null;
+      }
+
       function stopVoiceover() {
+        voiceSessionId++;
+        clearVoiceWait();
         isSpeaking = false;
         if (activeAudio) {
-          try { activeAudio.pause(); activeAudio = null; } catch (e) {}
+          try { activeAudio.pause(); activeAudio = null; } catch (err) { console.error("Audio stop failed:", err); }
         }
         if (window.speechSynthesis) {
-          try { window.speechSynthesis.cancel(); } catch (e) {}
+          try { window.speechSynthesis.cancel(); } catch (err) { console.error("Speech cancellation failed:", err); }
         }
         var btn = document.getElementById("ttsPlayBtn");
         var ui = UI_TEXT[state.settings.lang || "hi"] || UI_TEXT.hi;
@@ -1850,20 +1869,117 @@
         return new Blob([buffer], { type: "audio/wav" });
       }
 
-      async function toggleGeminiVoiceover() {
-        if (isSpeaking) { stopVoiceover(); return; }
+      function togglePassGVoiceover() {
+        var synth = window.speechSynthesis;
+        if (isSpeaking || (synth && (synth.speaking || synth.pending))) {
+          stopVoiceover();
+          return;
+        }
+
         var readerContent = document.getElementById("readerContent");
         var text = readerContent ? (readerContent.innerText || readerContent.textContent).trim() : "";
         if (!text) {
           showToast("पढ़ने के लिए कहानी का टेक्स्ट नहीं मिला।");
           return;
         }
+
         var ui = UI_TEXT[state.settings.lang || "hi"] || UI_TEXT.hi;
         var btn = document.getElementById("ttsPlayBtn");
-        var voice = document.getElementById("geminiVoiceSelect").value || "Kore";
-        isSpeaking = true;
-        btn.textContent = "⏳ " + ui.stop;
+        var session = ++voiceSessionId;
+        if (synth && typeof window.SpeechSynthesisUtterance === "function") {
+          startPassGBrowserSpeech(text, btn, ui, session);
+        } else {
+          playGeminiVoiceoverFallback(text, btn, ui, session);
+        }
+      }
 
+      function startPassGBrowserSpeech(text, btn, ui, session) {
+        var synth = window.speechSynthesis;
+        var started = false;
+        var fallbackStarted = false;
+        var locales = { hi: "hi-IN", en: "en-US", ur: "ur-PK", ar: "ar-SA", mr: "mr-IN", gu: "gu-IN", bn: "bn-IN", pa: "pa-IN", ta: "ta-IN", te: "te-IN", es: "es-ES", fr: "fr-FR" };
+        var locale = locales[state.settings.lang || "hi"] || "hi-IN";
+        isSpeaking = true;
+        if (btn) btn.textContent = "⏳ चालू हो रहा है...";
+
+        function fallbackToGemini(error) {
+          if (session !== voiceSessionId || fallbackStarted) return;
+          fallbackStarted = true;
+          clearVoiceWait();
+          isSpeaking = false;
+          try { synth.cancel(); } catch (cancelError) { console.error("Speech cancellation failed:", cancelError); }
+          console.error("Browser speech failed:", error);
+          playGeminiVoiceoverFallback(text, btn, ui, session);
+        }
+
+        function speakNow() {
+          if (session !== voiceSessionId || started || !isSpeaking) return;
+          started = true;
+          clearVoiceWait();
+          var voices = [];
+          try { voices = synth.getVoices(); } catch (err) { console.error("Speech voices could not be loaded:", err); }
+          var languageCode = locale.split("-")[0].toLowerCase();
+          var voice = voices.find(function (item) { return (item.lang || "").toLowerCase() === locale.toLowerCase(); }) ||
+            voices.find(function (item) { return (item.lang || "").toLowerCase().indexOf(languageCode + "-") === 0; }) ||
+            voices.find(function (item) { return (item.lang || "").toLowerCase().indexOf("hi-") === 0; }) ||
+            voices.find(function (item) { return (item.lang || "").toLowerCase().indexOf("en-") === 0; }) || voices[0];
+          var utterance = new window.SpeechSynthesisUtterance(text);
+          if (voice) utterance.voice = voice;
+          utterance.lang = voice && voice.lang ? voice.lang : locale;
+          utterance.rate = 0.95;
+          utterance.pitch = 1.0;
+          utterance.onstart = function () {
+            if (session !== voiceSessionId) return;
+            isSpeaking = true;
+            if (btn) btn.textContent = "⏹ रोकें";
+          };
+          utterance.onend = function () {
+            if (session !== voiceSessionId) return;
+            clearVoiceWait();
+            isSpeaking = false;
+            if (btn) btn.textContent = "🔊 " + ui.listen;
+          };
+          utterance.onerror = function (event) {
+            fallbackToGemini(event.error || "speech synthesis error");
+          };
+
+          try {
+            synth.cancel();
+            if (synth.paused && typeof synth.resume === "function") synth.resume();
+            synth.speak(utterance);
+          } catch (err) {
+            fallbackToGemini(err);
+          }
+        }
+
+        var voices = [];
+        try { voices = synth.getVoices(); } catch (err) { console.error("Speech voices are not ready yet:", err); }
+        if (voices.length) {
+          speakNow();
+          return;
+        }
+
+        var previousHandler = synth.onvoiceschanged;
+        previousVoicesChangedHandler = previousHandler;
+        voicesChangedHandler = function (event) {
+          if (typeof previousHandler === "function") {
+            try { previousHandler.call(synth, event); } catch (err) { console.error("Previous voice-change handler failed:", err); }
+          }
+          if (session !== voiceSessionId || started) return;
+          var loadedVoices = [];
+          try { loadedVoices = synth.getVoices(); } catch (err) { console.error("Speech voices are still unavailable:", err); }
+          if (loadedVoices.length) speakNow();
+        };
+        synth.onvoiceschanged = voicesChangedHandler;
+        voiceLoadTimer = setTimeout(speakNow, 3000);
+      }
+
+      async function playGeminiVoiceoverFallback(text, btn, ui, session) {
+        if (session !== voiceSessionId) return;
+        isSpeaking = true;
+        if (btn) btn.textContent = "⏳ " + ui.stop;
+        var voiceSelect = document.getElementById("geminiVoiceSelect");
+        var voice = voiceSelect ? voiceSelect.value || "Kore" : "Kore";
         try {
           var url = "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_TTS_MODEL + ":generateContent?key=" + apiKey;
           var payload = {
@@ -1879,50 +1995,25 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
           });
-          if (!res.ok) throw new Error("TTS API error");
+          if (!res.ok) throw new Error("Gemini TTS API error: HTTP " + res.status);
           var data = await res.json();
+          if (session !== voiceSessionId) return;
           var part = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0];
-          if (part && part.inlineData && part.inlineData.data) {
-            var rateMatch = String(part.inlineData.mimeType || "").match(/rate=(\d+)/);
-            var rate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-            var pcmBuf = base64ToArrayBuffer(part.inlineData.data);
-            var wavBlob = pcmToWavBlob(new Int16Array(pcmBuf), rate);
-            activeAudio = new Audio(URL.createObjectURL(wavBlob));
-            btn.textContent = "⏹️ " + ui.stop;
-            activeAudio.onended = stopVoiceover;
-            activeAudio.onerror = stopVoiceover;
-            await activeAudio.play();
-            return;
-          }
-          throw new Error("No audio data");
+          if (!part || !part.inlineData || !part.inlineData.data) throw new Error("Gemini did not return audio data");
+          var rateMatch = String(part.inlineData.mimeType || "").match(/rate=(\d+)/);
+          var rate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+          var pcmBuf = base64ToArrayBuffer(part.inlineData.data);
+          var wavBlob = pcmToWavBlob(new Int16Array(pcmBuf), rate);
+          activeAudio = new Audio(URL.createObjectURL(wavBlob));
+          activeAudio.onended = function () { if (session === voiceSessionId) stopVoiceover(); };
+          activeAudio.onerror = function () { if (session === voiceSessionId) stopVoiceover(); };
+          if (btn) btn.textContent = "⏹️ " + ui.stop;
+          await activeAudio.play();
         } catch (err) {
-          // Use browser speech when Gemini voiceover is unavailable.
-          if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
-            var utter = new window.SpeechSynthesisUtterance(text);
-            var speechLocales = {
-              hi: "hi-IN", en: "en-US", ur: "ur-PK", ar: "ar-SA", mr: "mr-IN",
-              gu: "gu-IN", bn: "bn-IN", pa: "pa-IN", ta: "ta-IN", te: "te-IN",
-              es: "es-ES", fr: "fr-FR"
-            };
-            utter.lang = speechLocales[state.settings.lang || "hi"] || "hi-IN";
-            utter.rate = 0.95;
-            utter.pitch = 1.0;
-            utter.onstart = function () {
-              isSpeaking = true;
-              btn.textContent = "⏹️ " + ui.stop;
-            };
-            utter.onend = stopVoiceover;
-            utter.onerror = function (event) {
-              stopVoiceover();
-              console.error("Browser speech synthesis failed:", event.error);
-              showToast("ब्राउज़र वॉइसओवर उपलब्ध नहीं है");
-            };
-            btn.textContent = "⏹️ " + ui.stop;
-            window.speechSynthesis.speak(utter);
-          } else {
-            stopVoiceover();
-            showToast("वॉइसओवर उपलब्ध नहीं है");
-          }
+          if (session !== voiceSessionId) return;
+          console.error("Gemini voiceover fallback failed:", err);
+          stopVoiceover();
+          showToast("वॉइसओवर शुरू नहीं हो सका। डिवाइस की speech voice या इंटरनेट जाँचें।");
         }
       }
 
@@ -2726,7 +2817,7 @@
           if (typeof window.changePassGLanguage === "function") window.changePassGLanguage(targetLang);
           renderChapterReader();
         });
-        document.getElementById("ttsPlayBtn").addEventListener("click", toggleGeminiVoiceover);
+        document.getElementById("ttsPlayBtn").addEventListener("click", togglePassGVoiceover);
         document.getElementById("likeBtn").addEventListener("click", function () {
           if (currentStoryId) togglePassGLike(currentStoryId);
         });
