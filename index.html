@@ -1174,6 +1174,12 @@
       cursor: not-allowed !important;
     }
   </style>
+  <script>
+    if (localStorage.getItem("passg_admin_session") === "1" ||
+        localStorage.getItem("passg_is_admin") === "true") {
+      document.documentElement.classList.add("is-passg-admin");
+    }
+  </script>
 </head>
 <body>
   <!-- STICKY HEADER -->
@@ -3296,6 +3302,7 @@
             return;
           }
           try {
+            await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
             await firebaseAuth.signInWithEmailAndPassword(email, firebasePwd);
             isAdmin = true;
             localStorage.setItem("passg_admin_session", "1");
@@ -3550,7 +3557,9 @@
         } else {
           await changeLanguage(savedLanguage);
         }
-        if (selectedFirstLanguage === "pending" && localStorage.getItem("passg_admin_session") !== "1") {
+        if (selectedFirstLanguage === "pending" &&
+            localStorage.getItem("passg_admin_session") !== "1" &&
+            localStorage.getItem("passg_is_admin") !== "true") {
           openModal("welcomeModal");
         }
         window.setTimeout(autoDetectPassGLocation, 1000);
