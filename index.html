@@ -1061,6 +1061,55 @@
     body.is-passg-admin #passg-chapter-top-banner {
       display: none !important;
     }
+    .header-controls #headerAvatarBtn {
+      display: none !important;
+    }
+    body.is-passg-admin {
+      padding: 0 !important;
+      margin: 0 !important;
+      overflow: hidden;
+      background: #0b0e14 !important;
+    }
+    body.is-passg-admin > header,
+    body.is-passg-admin #aiStatusBar,
+    body.is-passg-admin #adminBar,
+    body.is-passg-admin #searchWrap,
+    body.is-passg-admin > main,
+    body.is-passg-admin .bottom-nav,
+    body.is-passg-admin #passg-sticky-banner,
+    body.is-passg-admin #passg-chapter-top-banner,
+    body.is-passg-admin #passg-chapter-ad-modal {
+      display: none !important;
+    }
+    #passg-admin-fullscreen-panel {
+      display: none;
+      height: 100vh;
+      height: 100dvh;
+      overflow-y: auto;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 20px 16px 40px;
+      color: #f9fafb;
+      background: #0b0e14;
+      font-family: sans-serif;
+    }
+    body.is-passg-admin #passg-admin-fullscreen-panel {
+      display: block;
+    }
+    .passg-admin-story-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 0;
+      border-top: 1px solid #293548;
+    }
+    .passg-admin-story-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
   </style>
   <style>
     #profileNameInput[readonly] {
@@ -1114,6 +1163,35 @@
       </div>
     </div>
   </div>
+
+  <section id="passg-admin-fullscreen-panel" aria-label="PassG Admin Studio">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid #1e293b; padding-bottom:14px; margin-bottom:18px;">
+      <div>
+        <h2 style="margin:0; font-size:20px; color:#f59e0b;">#PassG Admin Studio</h2>
+        <div style="font-size:12px; color:#94a3b8;">Firebase से सुरक्षित एडमिन • विज्ञापन बंद</div>
+      </div>
+      <button type="button" class="btn btn-danger btn-sm" id="adminStudioLogoutBtn">Logout</button>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+      <button type="button" class="btn btn-blue btn-sm" id="adminStudioAddCountryBtn">🌍 देश जोड़ें</button>
+      <button type="button" class="btn btn-blue btn-sm" id="adminStudioAddRegionBtn">📍 शहर / क्षेत्र जोड़ें</button>
+      <button type="button" class="btn btn-primary btn-sm" id="adminStudioAddStoryBtn">📖 नई कहानी</button>
+      <button type="button" class="btn btn-blue btn-sm" id="adminStudioLogoBtn">🖼️ लोगो बदलें</button>
+      <button type="button" class="btn btn-emerald btn-sm" id="adminStudioBackupBtn">💾 बैकअप</button>
+    </div>
+    <div style="background:#111827; border:1px solid #1e293b; border-radius:12px; padding:14px;">
+      <div style="color:#a78bfa; font-weight:bold; margin-bottom:8px;">📚 कहानियाँ और अध्याय</div>
+      <div id="passg-admin-story-list"></div>
+    </div>
+    <div style="background:#111827; border:1px solid #1e293b; border-radius:12px; padding:14px;">
+      <div style="color:#34d399; font-weight:bold; margin-bottom:10px;">📢 ऊपर / नीचे के बैनर</div>
+      <label class="field">ऊपर बैनर इमेज URL<input type="url" class="input" id="adminTopBannerImageInput" /></label>
+      <label class="field">ऊपर बैनर लिंक<input type="url" class="input" id="adminTopBannerLinkInput" /></label>
+      <label class="field">नीचे बैनर इमेज URL<input type="url" class="input" id="adminBottomBannerImageInput" /></label>
+      <label class="field">नीचे बैनर लिंक<input type="url" class="input" id="adminBottomBannerLinkInput" /></label>
+      <button type="button" class="btn btn-emerald btn-sm" id="adminStudioSaveBannersBtn">बैनर सेटिंग्स सेव करें</button>
+    </div>
+  </section>
 
   <!-- LIVE SEARCH BAR (ALWAYS VISIBLE) -->
   <div class="search-wrap" id="searchWrap">
@@ -1601,6 +1679,14 @@
         var config = {
           countries: state.countries,
           customLogo: state.customLogo || "",
+          bannerSettings: {
+            topEnabled: passgDoubleBannerConfig.topEnabled,
+            topImage: passgDoubleBannerConfig.topImage,
+            topLink: passgDoubleBannerConfig.topLink,
+            bottomEnabled: passgDoubleBannerConfig.bottomEnabled,
+            bottomImage: passgDoubleBannerConfig.bottomImage,
+            bottomLink: passgDoubleBannerConfig.bottomLink
+          },
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         };
         if (new Blob([JSON.stringify(config)]).size > 900 * 1024) {
@@ -1697,6 +1783,13 @@
           var config = snapshot.data() || {};
           if (Array.isArray(config.countries)) state.countries = config.countries;
           if (typeof config.customLogo === "string") state.customLogo = config.customLogo;
+          if (config.bannerSettings && typeof config.bannerSettings === "object") {
+            ["topEnabled", "topImage", "topLink", "bottomEnabled", "bottomImage", "bottomLink"].forEach(function (key) {
+              if (typeof config.bannerSettings[key] === typeof passgDoubleBannerConfig[key]) {
+                passgDoubleBannerConfig[key] = config.bannerSettings[key];
+              }
+            });
+          }
           saveState();
           renderAll();
         }, function (err) {
@@ -2170,6 +2263,7 @@
       function renderAll() {
         document.getElementById("adminBar").classList.toggle("active", isAdmin);
         window.setPassGAdminView(isAdmin);
+        renderAdminDashboard();
         document.getElementById("homeAddCardBtn").style.display = isAdmin ? "inline-flex" : "none";
         document.getElementById("storyDetailAdminBtns").style.display = isAdmin ? "flex" : "none";
         renderLogoAndAvatar();
@@ -2189,6 +2283,41 @@
           renderChapterReader();
         }
         updateStorageMeter();
+      }
+
+      function renderAdminDashboard() {
+        var list = document.getElementById("passg-admin-story-list");
+        if (!list) return;
+        document.getElementById("adminTopBannerImageInput").value = passgDoubleBannerConfig.topImage;
+        document.getElementById("adminTopBannerLinkInput").value = passgDoubleBannerConfig.topLink;
+        document.getElementById("adminBottomBannerImageInput").value = passgDoubleBannerConfig.bottomImage;
+        document.getElementById("adminBottomBannerLinkInput").value = passgDoubleBannerConfig.bottomLink;
+        list.innerHTML = "";
+        if (!state.stories.length) {
+          list.textContent = "अभी कोई कहानी नहीं है।";
+          return;
+        }
+        state.stories.forEach(function (story) {
+          var row = document.createElement("div");
+          row.className = "passg-admin-story-row";
+          var title = document.createElement("strong");
+          title.textContent = story.title || "बिना शीर्षक की कहानी";
+          var actions = document.createElement("div");
+          actions.className = "passg-admin-story-actions";
+          var editButton = document.createElement("button");
+          editButton.type = "button";
+          editButton.className = "btn btn-blue btn-sm";
+          editButton.textContent = "✏️ एडिट";
+          editButton.addEventListener("click", function () { openStoryModal(story.id); });
+          var chapterButton = document.createElement("button");
+          chapterButton.type = "button";
+          chapterButton.className = "btn btn-emerald btn-sm";
+          chapterButton.textContent = "+ चैप्टर / ऑडियो";
+          chapterButton.addEventListener("click", function () { openChapterModal(story.id); });
+          actions.append(editButton, chapterButton);
+          row.append(title, actions);
+          list.appendChild(row);
+        });
       }
 
       function renderLogoAndAvatar() {
@@ -3000,6 +3129,49 @@
         document.getElementById("homeAddCardBtn").addEventListener("click", function () { openStoryModal(); });
         document.getElementById("adminLogoBtn").addEventListener("click", function () { openModal("logoUploadModal"); });
         document.getElementById("adminBackupBtn").addEventListener("click", exportBackupJSON);
+        document.getElementById("adminStudioAddCountryBtn").addEventListener("click", function () {
+          pendingPromptType = "country";
+          document.getElementById("itemPromptTitle").textContent = "नए देश का नाम जोड़ें";
+          document.getElementById("itemPromptInput").value = "";
+          openModal("itemPromptModal");
+        });
+        document.getElementById("adminStudioAddRegionBtn").addEventListener("click", function () {
+          if (!state.countries.length) {
+            showToast("पहले एक देश जोड़ें");
+            return;
+          }
+          pendingPromptType = "region";
+          document.getElementById("itemPromptTitle").textContent = "नए शहर / क्षेत्र का नाम जोड़ें";
+          document.getElementById("itemPromptInput").value = "";
+          openModal("itemPromptModal");
+        });
+        document.getElementById("adminStudioAddStoryBtn").addEventListener("click", function () { openStoryModal(); });
+        document.getElementById("adminStudioLogoBtn").addEventListener("click", function () { openModal("logoUploadModal"); });
+        document.getElementById("adminStudioBackupBtn").addEventListener("click", exportBackupJSON);
+        document.getElementById("adminStudioSaveBannersBtn").addEventListener("click", async function () {
+          var topImage = safeMediaUrl(document.getElementById("adminTopBannerImageInput").value.trim());
+          var topLink = safeMediaUrl(document.getElementById("adminTopBannerLinkInput").value.trim());
+          var bottomImage = safeMediaUrl(document.getElementById("adminBottomBannerImageInput").value.trim());
+          var bottomLink = safeMediaUrl(document.getElementById("adminBottomBannerLinkInput").value.trim());
+          if (!topImage || !topLink || !bottomImage || !bottomLink) {
+            showToast("सभी बैनर फ़ील्ड में सही HTTP/HTTPS URL डालें");
+            return;
+          }
+          passgDoubleBannerConfig.topImage = topImage;
+          passgDoubleBannerConfig.topLink = topLink;
+          passgDoubleBannerConfig.bottomImage = bottomImage;
+          passgDoubleBannerConfig.bottomLink = bottomLink;
+          try {
+            await saveCloudAppConfig();
+            renderAll();
+            showToast("✅ बैनर सेटिंग्स Firebase में सेव हो गईं!");
+          } catch (err) {
+            cloudWriteFailed(err);
+          }
+        });
+        document.getElementById("adminStudioLogoutBtn").addEventListener("click", function () {
+          document.getElementById("adminLogoutBtn").click();
+        });
         document.getElementById("adminLogoutBtn").addEventListener("click", function () {
           isAdmin = false;
           localStorage.removeItem("passg_admin_session");
