@@ -2236,7 +2236,13 @@
         });
       }
 
-      async function openChapter(storyId, chapId) {
+      async function openChapter(storyId, chapId, chapterAdSkipped) {
+        if (!chapterAdSkipped && typeof window.showPassGChapterAd === "function") {
+          window.showPassGChapterAd(function () {
+            openChapter(storyId, chapId, true);
+          });
+          return;
+        }
         currentStoryId = storyId;
         currentChapterId = chapId;
         readerTranslated = true;
@@ -3059,6 +3065,114 @@
   }
 </script>
 <script async src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+<!-- Sticky sponsor banner -->
+<div id="passg-sticky-banner" style="position:fixed; bottom:62px; left:0; right:0; z-index:9990; background:#111827; border-top:1px solid #374151; display:flex; align-items:center; justify-content:center; padding:6px 10px;">
+  <a id="passg-banner-link" href="https://passgurop2027.github.io/" target="_blank" rel="noopener noreferrer" style="display:flex; align-items:center; gap:10px; text-decoration:none; color:#f9fafb; width:100%; max-width:500px; justify-content:center;">
+    <img id="passg-banner-img" src="https://via.placeholder.com/320x50/1f2937/f59e0b?text=PassG+Sponsor+Banner" alt="Sponsor" style="height:44px; width:auto; max-width:100%; border-radius:6px; object-fit:cover;">
+  </a>
+</div>
+
+<div id="passg-chapter-ad-modal" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(0,0,0,0.92); flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center; font-family:sans-serif;">
+  <div style="background:#1e293b; border:1px solid #334155; border-radius:14px; padding:18px; width:100%; max-width:360px; position:relative;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <span style="font-size:12px; color:#94a3b8; background:#0f172a; padding:4px 10px; border-radius:20px;">विज्ञापन (Sponsored)</span>
+      <button id="passg-ad-skip-btn" disabled style="background:#334155; color:#cbd5e1; border:none; padding:5px 12px; border-radius:20px; font-size:12px; font-weight:bold; cursor:not-allowed;">
+        10 सेकंड...
+      </button>
+    </div>
+
+    <a id="passg-chapter-ad-link" href="https://passgurop2027.github.io/" target="_blank" rel="noopener noreferrer" style="display:block; text-decoration:none;">
+      <img id="passg-chapter-ad-img" src="https://via.placeholder.com/320x250/0f172a/f59e0b?text=Your+10s+Sponsor+Ad" alt="Chapter Ad" style="width:100%; border-radius:10px; max-height:260px; object-fit:cover; margin-bottom:12px;">
+      <div style="background:#f59e0b; color:#0b0e14; padding:10px; border-radius:8px; font-weight:bold; font-size:14px;">
+        अधिक जानें (Open Link)
+      </div>
+    </a>
+  </div>
+</div>
+
+<script>
+  // Static sponsor settings; change these values to update the ad assets and timing.
+  const passgAdConfig = {
+    bannerEnabled: true,
+    chapterAdEnabled: true,
+    bannerImage: "https://via.placeholder.com/320x50/1f2937/f59e0b?text=PassG+Sponsor+Banner",
+    bannerLink: "https://passgurop2027.github.io/",
+    chapterAdImage: "https://via.placeholder.com/320x250/0f172a/f59e0b?text=Your+10s+Sponsor+Ad",
+    chapterAdLink: "https://passgurop2027.github.io/",
+    adSeconds: 10
+  };
+
+  let passgAdTimer = null;
+
+  function applyPassGBannerAd() {
+    const banner = document.getElementById("passg-sticky-banner");
+    const img = document.getElementById("passg-banner-img");
+    const link = document.getElementById("passg-banner-link");
+    if (passgAdConfig.bannerEnabled) {
+      banner.style.display = "flex";
+      img.src = passgAdConfig.bannerImage;
+      link.href = passgAdConfig.bannerLink;
+      document.body.style.paddingBottom = "120px";
+    } else {
+      banner.style.display = "none";
+      document.body.style.paddingBottom = "70px";
+    }
+  }
+
+  function showPassGChapterAd(openChapterCallback) {
+    if (!passgAdConfig.chapterAdEnabled) {
+      if (typeof openChapterCallback === "function") openChapterCallback();
+      return;
+    }
+
+    const modal = document.getElementById("passg-chapter-ad-modal");
+    const skipBtn = document.getElementById("passg-ad-skip-btn");
+    const img = document.getElementById("passg-chapter-ad-img");
+    const link = document.getElementById("passg-chapter-ad-link");
+    img.src = passgAdConfig.chapterAdImage;
+    link.href = passgAdConfig.chapterAdLink;
+
+    let timeLeft = Math.max(0, Math.ceil(Number(passgAdConfig.adSeconds) || 10));
+    skipBtn.disabled = timeLeft > 0;
+    skipBtn.style.background = timeLeft > 0 ? "#334155" : "#ef4444";
+    skipBtn.style.color = "#ffffff";
+    skipBtn.style.cursor = timeLeft > 0 ? "not-allowed" : "pointer";
+    skipBtn.innerText = timeLeft > 0 ? timeLeft + " सेकंड..." : "✕ Skip / पढ़ें";
+    modal.style.display = "flex";
+
+    clearInterval(passgAdTimer);
+    if (timeLeft === 0) {
+      skipBtn.onclick = function () {
+        modal.style.display = "none";
+        if (typeof openChapterCallback === "function") openChapterCallback();
+      };
+      return;
+    }
+
+    passgAdTimer = setInterval(function () {
+      timeLeft -= 1;
+      if (timeLeft > 0) {
+        skipBtn.innerText = timeLeft + " सेकंड...";
+        return;
+      }
+      clearInterval(passgAdTimer);
+      passgAdTimer = null;
+      skipBtn.disabled = false;
+      skipBtn.style.background = "#ef4444";
+      skipBtn.style.cursor = "pointer";
+      skipBtn.innerText = "✕ Skip / पढ़ें";
+    }, 1000);
+
+    skipBtn.onclick = function () {
+      if (skipBtn.disabled) return;
+      modal.style.display = "none";
+      if (typeof openChapterCallback === "function") openChapterCallback();
+    };
+  }
+
+  window.addEventListener("load", applyPassGBannerAd);
+</script>
 
 </body>
 </html>
