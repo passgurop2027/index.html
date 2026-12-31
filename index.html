@@ -977,6 +977,25 @@
       opacity: 1;
     }
   </style>
+  <style>
+    .admin-only-storage,
+    #storage-section,
+    #backup-restore-box {
+      display: none !important;
+    }
+    body.is-passg-admin .admin-only-storage,
+    body.is-passg-admin #storage-section {
+      display: block !important;
+    }
+    body.is-passg-admin #backup-restore-box {
+      display: flex !important;
+    }
+  </style>
+  <script>
+    function setPassGAdminView(isAdmin) {
+      document.body.classList.toggle("is-passg-admin", Boolean(isAdmin));
+    }
+  </script>
 </head>
 <body>
   <!-- STICKY HEADER -->
@@ -1143,11 +1162,11 @@
         </div>
       </div>
 
-      <div class="panel">
+      <div class="panel admin-only-storage" id="storage-section">
         <h3 style="margin:0 0 6px;">💾 डेटा स्टोरेज (PassG_DB_V10)</h3>
         <div class="muted" id="storageStatsText">लोड हो रहा है...</div>
         <div class="meter-bar"><div class="meter-fill" id="storageMeterFill"></div></div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <div id="backup-restore-box" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
           <button type="button" class="btn btn-emerald btn-sm" id="exportBackupBtn">⬇️ बैकअप डाउनलोड (.json)</button>
           <label class="btn btn-blue btn-sm" style="cursor:pointer;">
             ⬆️ रीस्टोर (.json)
@@ -1949,6 +1968,7 @@
       /* ========= RENDER FUNCTIONS ========= */
       function renderAll() {
         document.getElementById("adminBar").classList.toggle("active", isAdmin);
+        window.setPassGAdminView(isAdmin);
         document.getElementById("homeAddCardBtn").style.display = isAdmin ? "inline-flex" : "none";
         document.getElementById("storyDetailAdminBtns").style.display = isAdmin ? "flex" : "none";
         renderLogoAndAvatar();
@@ -2451,6 +2471,10 @@
       }
 
       function exportBackupJSON() {
+        if (!isAdmin) {
+          showToast("बैकअप केवल एडमिन के लिए उपलब्ध है");
+          return;
+        }
         var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
         var a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
@@ -2616,10 +2640,20 @@
         // Backup & Restore
         document.getElementById("exportBackupBtn").addEventListener("click", exportBackupJSON);
         document.getElementById("importBackupInput").addEventListener("change", function (e) {
+          if (!isAdmin) {
+            e.target.value = "";
+            showToast("रीस्टोर केवल एडमिन के लिए उपलब्ध है");
+            return;
+          }
           var f = e.target.files && e.target.files[0];
           if (!f) return;
           var r = new FileReader();
           r.onload = function () {
+            if (!isAdmin) {
+              e.target.value = "";
+              showToast("रीस्टोर के लिए एडमिन लॉगिन जरूरी है");
+              return;
+            }
             try {
               var parsed = JSON.parse(r.result);
               if (parsed && parsed.stories) {
@@ -2631,13 +2665,9 @@
                 ensureUniqueContentIds();
                 saveState();
                 renderAll();
-                if (isAdmin) {
-                  replaceCloudContentFromLocal().then(function () {
-                    showToast("✅ डेटा लोकल और Firebase में रीस्टोर हुआ!");
-                  }).catch(cloudWriteFailed);
-                } else {
-                  showToast("✅ डेटा लोकल डिवाइस में रीस्टोर हुआ!");
-                }
+                replaceCloudContentFromLocal().then(function () {
+                  showToast("✅ डेटा लोकल और Firebase में रीस्टोर हुआ!");
+                }).catch(cloudWriteFailed);
               }
             } catch (err) { showToast("❌ अमान्य JSON फ़ाइल!"); }
           };
@@ -2652,6 +2682,7 @@
         document.getElementById("adminLogoutBtn").addEventListener("click", function () {
           isAdmin = false;
           localStorage.removeItem("passg_admin_session");
+          renderAll();
           firebaseAuth.signOut().then(function () {
             showToast("एडमिन लॉगआउट हो गया");
             renderAll();
@@ -2686,6 +2717,7 @@
           } catch (err) {
             isAdmin = false;
             localStorage.removeItem("passg_admin_session");
+            renderAll();
             console.error("Firebase admin sign-in failed:", err);
             showToast("❌ Firebase लॉगिन/Rules जाँचें: " + (err.code || "त्रुटि"));
           }
