@@ -997,6 +997,10 @@
       if (isAdmin && typeof window.dismissPassGChapterAd === "function") {
         window.dismissPassGChapterAd();
       }
+      var readerView = document.getElementById("viewReader");
+      if (typeof window.setPassGDoubleBanners === "function") {
+        window.setPassGDoubleBanners(Boolean(readerView && readerView.classList.contains("active")));
+      }
     }
   </script>
   <style>
@@ -1016,16 +1020,17 @@
     #bottom-nav,
     .bottom-bar {
       bottom: 48px !important;
+      z-index: 9999 !important;
       padding-bottom: env(safe-area-inset-bottom, 0px) !important;
     }
     #passg-sticky-banner {
       position: fixed !important;
-      bottom: 108px !important;
+      bottom: 122px !important;
       left: 0 !important;
       right: 0 !important;
       top: auto !important;
       margin: 0 !important;
-      z-index: 9990 !important;
+      z-index: 9980 !important;
       background: #111827 !important;
       border-top: 1px solid #374151 !important;
       border-radius: 0 !important;
@@ -1038,14 +1043,15 @@
       display: none !important;
     }
     body {
-      padding-bottom: 170px !important;
+      padding-bottom: 190px !important;
     }
     body.passg-no-banner,
     body.is-passg-admin {
       padding-bottom: 115px !important;
     }
     body.is-passg-admin #passg-sticky-banner,
-    body.is-passg-admin #passg-chapter-ad-modal {
+    body.is-passg-admin #passg-chapter-ad-modal,
+    body.is-passg-admin #passg-chapter-top-banner {
       display: none !important;
     }
   </style>
@@ -1158,6 +1164,11 @@
 
     <!-- CHAPTER READER VIEW -->
     <section class="view" id="viewReader">
+      <div id="passg-chapter-top-banner" style="display:none; width:100%; background:#111827; border-bottom:1px solid #374151; padding:6px 10px; box-sizing:border-box; align-items:center; justify-content:center; margin-top:38px;">
+        <a id="passg-top-banner-link" href="https://passgurop2027.github.io/" target="_blank" rel="noopener noreferrer" style="display:flex; align-items:center; justify-content:center; width:100%; max-width:500px; text-decoration:none;">
+          <img id="passg-top-banner-img" src="https://via.placeholder.com/320x50/1f2937/f59e0b?text=Top+Sponsor+Banner" alt="Top Sponsor" style="height:44px; width:auto; max-width:100%; border-radius:6px; object-fit:cover;">
+        </a>
+      </div>
       <div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn btn-sm" id="backToStoryBtn">← कहानी</button>
         <button type="button" class="btn btn-purple btn-sm" id="readerLangToggleBtn">🌐 मूल भाषा</button>
@@ -2120,6 +2131,9 @@
         document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
         var target = document.getElementById(viewId);
         if (target) target.classList.add("active");
+        if (typeof window.setPassGDoubleBanners === "function") {
+          window.setPassGDoubleBanners(viewId === "viewReader");
+        }
         window.scrollTo(0, 0);
       }
 
@@ -3373,16 +3387,22 @@
     const banner = document.getElementById("passg-sticky-banner");
     const img = document.getElementById("passg-banner-img");
     const link = document.getElementById("passg-banner-link");
-    banner.classList.toggle("passg-ad-disabled", !passgAdConfig.bannerEnabled);
-    document.body.classList.toggle("passg-no-banner", !passgAdConfig.bannerEnabled);
-    if (passgAdConfig.bannerEnabled) {
+    const doubleConfig = typeof passgDoubleBannerConfig === "undefined" ? null : passgDoubleBannerConfig;
+    const bannerEnabled = passgAdConfig.bannerEnabled && (!doubleConfig || doubleConfig.bottomEnabled);
+    banner.classList.toggle("passg-ad-disabled", !bannerEnabled);
+    document.body.classList.toggle("passg-no-banner", !bannerEnabled);
+    if (bannerEnabled) {
       banner.style.display = "flex";
-      img.src = passgAdConfig.bannerImage;
-      link.href = passgAdConfig.bannerLink;
-      document.body.style.paddingBottom = "120px";
+      img.src = doubleConfig ? doubleConfig.bottomImage : passgAdConfig.bannerImage;
+      link.href = doubleConfig ? doubleConfig.bottomLink : passgAdConfig.bannerLink;
+      document.body.style.paddingBottom = "190px";
     } else {
       banner.style.display = "none";
-      document.body.style.paddingBottom = "70px";
+      document.body.style.paddingBottom = "115px";
+    }
+    const readerView = document.getElementById("viewReader");
+    if (typeof window.setPassGDoubleBanners === "function") {
+      window.setPassGDoubleBanners(Boolean(readerView && readerView.classList.contains("active")));
     }
   }
 
@@ -3443,6 +3463,57 @@
   }
 
   window.addEventListener("load", applyPassGBannerAd);
+</script>
+
+<script>
+  const passgDoubleBannerConfig = {
+    topEnabled: true,
+    topImage: "https://via.placeholder.com/320x50/1f2937/f59e0b?text=Top+Sponsor+Banner",
+    topLink: "https://passgurop2027.github.io/",
+    bottomEnabled: true,
+    bottomImage: "https://via.placeholder.com/320x50/1f2937/f59e0b?text=Bottom+Sponsor+Banner",
+    bottomLink: "https://passgurop2027.github.io/"
+  };
+
+  function setPassGDoubleBanners(isInsideChapter) {
+    const topBanner = document.getElementById("passg-chapter-top-banner");
+    const bottomBanner = document.getElementById("passg-sticky-banner");
+    const isAdmin = document.body.classList.contains("is-passg-admin");
+    const bottomEnabled = passgAdConfig.bannerEnabled && passgDoubleBannerConfig.bottomEnabled;
+
+    document.body.classList.toggle("passg-no-banner", !bottomEnabled);
+    if (bottomBanner) {
+      bottomBanner.classList.toggle("passg-ad-disabled", !bottomEnabled);
+      const image = document.getElementById("passg-banner-img");
+      const link = document.getElementById("passg-banner-link");
+      if (image) image.src = passgDoubleBannerConfig.bottomImage;
+      if (link) link.href = passgDoubleBannerConfig.bottomLink;
+      bottomBanner.style.display = !isAdmin && bottomEnabled ? "flex" : "none";
+    }
+
+    if (!topBanner) return;
+    const topImage = document.getElementById("passg-top-banner-img");
+    const topLink = document.getElementById("passg-top-banner-link");
+    if (topImage) topImage.src = passgDoubleBannerConfig.topImage;
+    if (topLink) topLink.href = passgDoubleBannerConfig.topLink;
+
+    const readerView = document.getElementById("viewReader");
+    if (!isAdmin && isInsideChapter && passgDoubleBannerConfig.topEnabled && readerView) {
+      if (topBanner.parentElement !== readerView) readerView.insertBefore(topBanner, readerView.firstChild);
+      topBanner.style.display = "flex";
+    } else {
+      topBanner.style.display = "none";
+      if (topBanner.parentElement !== document.body) {
+        document.body.insertBefore(topBanner, bottomBanner || null);
+      }
+    }
+  }
+
+  window.setPassGDoubleBanners = setPassGDoubleBanners;
+  window.addEventListener("load", function () {
+    const readerView = document.getElementById("viewReader");
+    setPassGDoubleBanners(Boolean(readerView && readerView.classList.contains("active")));
+  });
 </script>
 
 <script>
