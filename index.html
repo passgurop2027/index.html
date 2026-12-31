@@ -1182,9 +1182,11 @@
             </select>
             <button type="button" class="tool-btn" id="ttsPlayBtn">🔊 सुनें</button>
             <button type="button" class="tool-btn" id="likeBtn">❤️ 0</button>
+            <button type="button" class="tool-btn" id="donateCoinsBtn" title="इस कहानी को PassG Coins से सपोर्ट करें">🪙 सपोर्ट</button>
             <button type="button" class="tool-btn" id="shareBtn">📤 शेयर</button>
           </div>
         </div>
+        <div id="passg-story-support-total" class="muted" style="margin:0 0 10px; font-size:12px;"></div>
 
         <div class="reader-content" id="readerContent"></div>
       </div>
@@ -1219,6 +1221,20 @@
         </div>
       </div>
 
+      <div id="passg-coin-invite-box" class="panel" style="margin-top:16px; border:1px solid var(--gold);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div>
+            <div class="muted" style="font-size:12px;">मेरा कॉइन बैलेंस (सिर्फ़ कहानी सपोर्ट के लिए)</div>
+            <div style="font-size:22px; font-weight:bold; color:var(--gold);">🪙 <span id="passg-coin-balance">20</span> PassG Coins</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" id="passg-earn-coins-btn" class="btn" style="flex:1; min-width:145px; color:var(--gold); border:1px solid var(--gold);">🎬 ऐड देखें (+10 कॉइन)</button>
+          <button type="button" id="passg-invite-friends-btn" class="btn btn-primary" style="flex:1; min-width:145px;">📲 दोस्त इनवाइट करें (+20)</button>
+        </div>
+        <p style="margin:10px 0 0; font-size:11px; color:var(--muted);">कॉइन्स नकद नहीं हैं। बैलेंस और कहानी सपोर्ट का रिकॉर्ड केवल इसी डिवाइस पर सेव होता है; यह वास्तविक भुगतान या दान नहीं है।</p>
+      </div>
+
       <div class="panel admin-only-storage" id="storage-section">
         <h3 style="margin:0 0 6px;">💾 डेटा स्टोरेज (PassG_DB_V10)</h3>
         <div class="muted" id="storageStatsText">लोड हो रहा है...</div>
@@ -1234,7 +1250,7 @@
       <div id="passg-profile-privacy-section" class="panel" style="margin-top:20px;">
         <h3 style="margin:0 0 8px; font-size:17px; color:var(--gold);">🔒 प्राइवेसी पॉलिसी (Privacy Policy)</h3>
         <p id="passg-privacy-text" style="margin:0 0 12px; font-size:14px; line-height:1.7; color:var(--muted);">
-          #PassG आपकी निजता का सम्मान करता है। देश, क्षेत्र, कहानियाँ, अध्याय और लोगो Firebase Cloud Firestore में रखे जाते हैं और IndexedDB (PassG_DB_V10) में कैश होते हैं। प्रोफ़ाइल, भाषा/थीम, लाइक्स और कमेंट्स इस संस्करण में डिवाइस पर रहते हैं।
+          #PassG आपकी निजता का सम्मान करता है। देश, क्षेत्र, कहानियाँ, अध्याय और लोगो Firebase Cloud Firestore में रखे जाते हैं और IndexedDB (PassG_DB_V10) में कैश होते हैं। प्रोफ़ाइल, भाषा/थीम, लाइक्स, कमेंट्स और PassG Coins इस संस्करण में इसी डिवाइस पर रहते हैं। Coins नकद मूल्य वाले नहीं हैं; कहानी-सपोर्ट का रिकॉर्ड भी केवल इसी डिवाइस पर रहता है।
         </p>
         <p style="margin:0 0 14px; font-size:14px; line-height:1.7; color:var(--muted);">
           भाषा बदलने पर अनुवाद के लिए Google Translate का उपयोग होता है; Gemini API का उपयोग केवल AI वॉइसओवर के लिए होता है। शहर के आधार पर क्षेत्र चुनने के लिए ऐप ipapi.co को IP-आधारित lookup भेजता है, जिससे सेवा को आपका IP पता दिख सकता है। GPS अनुमति नहीं माँगी जाती।
@@ -2400,6 +2416,9 @@
         readerTranslated = true;
         renderChapterReader();
         showView("viewReader");
+        if (typeof window.rewardPassGReadingCoins === "function") {
+          window.rewardPassGReadingCoins(storyId, chapId);
+        }
       }
 
       var PASSG_SAVED_KEY = "passg_liked_stories";
@@ -2498,6 +2517,7 @@
         if (!ch) return;
         var lang = state.settings.lang || "hi";
         var ui = UI_TEXT[lang] || UI_TEXT.hi;
+        document.getElementById("readerTitle").dataset.storyId = s.id;
         document.getElementById("readerTitle").textContent = readerTranslated ? tText(ch.title) : ch.title;
         document.getElementById("readerMeta").textContent = tText(s.title) + " • " + (s.views || 0) + " views";
         var rc = document.getElementById("readerContent");
@@ -2511,6 +2531,9 @@
         likeButton.setAttribute("aria-pressed", String(isSaved));
         document.getElementById("readerLangToggleBtn").textContent = "🌐 " + (readerTranslated ? ui.original : ui.translated);
         renderComments(s);
+        if (typeof window.updatePassGStorySupportUI === "function") {
+          window.updatePassGStorySupportUI(s.id);
+        }
       }
 
       function renderComments(story) {
@@ -3342,6 +3365,8 @@
     passgAdTimer = null;
     const modal = document.getElementById("passg-chapter-ad-modal");
     if (modal) modal.style.display = "none";
+    const coinButton = document.getElementById("passg-earn-coins-btn");
+    if (coinButton) coinButton.disabled = false;
   }
 
   function applyPassGBannerAd() {
@@ -3418,6 +3443,167 @@
   }
 
   window.addEventListener("load", applyPassGBannerAd);
+</script>
+
+<script>
+  const PASSG_APP_LINK = "https://passgurop2027.github.io/";
+  const PASSG_COIN_KEY = "passg_user_coins";
+  const PASSG_READ_REWARD_PREFIX = "passg_read_reward:";
+
+  function getPassGCoins() {
+    try {
+      const stored = localStorage.getItem(PASSG_COIN_KEY);
+      if (stored === null) {
+        localStorage.setItem(PASSG_COIN_KEY, "20");
+        return 20;
+      }
+      const amount = Number(stored);
+      return Number.isSafeInteger(amount) && amount >= 0 ? amount : 0;
+    } catch (err) {
+      console.error("PassG Coins could not be read:", err);
+      return 0;
+    }
+  }
+
+  function updatePassGCoinUI() {
+    const balance = document.getElementById("passg-coin-balance");
+    if (balance) balance.textContent = String(getPassGCoins());
+  }
+
+  function addPassGCoins(amount, reasonText) {
+    if (!Number.isSafeInteger(amount) || amount <= 0) return false;
+    try {
+      const newTotal = getPassGCoins() + amount;
+      if (!Number.isSafeInteger(newTotal)) throw new RangeError("Coin balance exceeds the supported limit");
+      localStorage.setItem(PASSG_COIN_KEY, String(newTotal));
+      updatePassGCoinUI();
+      if (reasonText) alert(`बधाई! ${reasonText} के लिए आपको +${amount} PassG Coins मिले।`);
+      return true;
+    } catch (err) {
+      console.error("PassG Coins could not be saved:", err);
+      alert("कॉइन सेव नहीं हो सके। कृपया अपने डिवाइस की स्टोरेज जगह जाँचें और फिर कोशिश करें।");
+      return false;
+    }
+  }
+
+  function rewardPassGReadingCoins(storyId, chapterId) {
+    if (!storyId || !chapterId) return;
+    const rewardKey = PASSG_READ_REWARD_PREFIX + encodeURIComponent(storyId) + ":" + encodeURIComponent(chapterId);
+    try {
+      if (localStorage.getItem(rewardKey)) return;
+      if (addPassGCoins(5, "कहानी पढ़ने")) localStorage.setItem(rewardKey, "1");
+    } catch (err) {
+      console.error("Reading reward could not be recorded:", err);
+    }
+  }
+
+  function earnPassGCoinsFromAd(button) {
+    if (document.body.classList.contains("is-passg-admin")) {
+      alert("एडमिन के लिए विज्ञापन कॉइन उपलब्ध नहीं हैं।");
+      return;
+    }
+    if (typeof passgAdConfig === "undefined" || !passgAdConfig.chapterAdEnabled || typeof window.showPassGChapterAd !== "function") {
+      alert("अभी विज्ञापन उपलब्ध नहीं है, इसलिए कॉइन नहीं दिए जा सके।");
+      return;
+    }
+    if (button) button.disabled = true;
+    window.showPassGChapterAd(function () {
+      addPassGCoins(10, "विज्ञापन देखने");
+      if (button) button.disabled = false;
+    });
+  }
+
+  async function inviteFriendsToPassG(button) {
+    const inviteMessage = "इतिहास, सिनेमा और रोचक कहानियाँ पढ़ें #PassG पर!";
+    const shareData = { title: "PassG", text: inviteMessage, url: PASSG_APP_LINK };
+    if (button) button.disabled = true;
+    try {
+      if (typeof navigator.share === "function") {
+        await navigator.share(shareData);
+      } else if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(inviteMessage + "\n" + PASSG_APP_LINK);
+        alert("PassG का लिंक कॉपी हो गया। इसे अपने दोस्तों के साथ शेयर करें।");
+      } else {
+        const shareText = inviteMessage + "\n" + PASSG_APP_LINK;
+        const whatsapp = window.open("https://wa.me/?text=" + encodeURIComponent(shareText), "_blank", "noopener,noreferrer");
+        if (!whatsapp) window.prompt("इस लिंक को अपने दोस्तों के साथ शेयर करें:", shareText);
+      }
+      addPassGCoins(20, "दोस्तों को PassG इनवाइट करने");
+    } catch (err) {
+      if (!err || err.name !== "AbortError") {
+        console.error("PassG invite could not be shared:", err);
+        alert("शेयर करना पूरा नहीं हो सका। कृपया फिर कोशिश करें।");
+      }
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
+  function donateCoinsToStory(storyId, storyTitle, amount) {
+    const donation = amount === undefined ? 5 : Number(amount);
+    if (!storyId || !Number.isSafeInteger(donation) || donation <= 0) {
+      alert("कृपया कॉइन्स की सही संख्या चुनें।");
+      return false;
+    }
+    const current = getPassGCoins();
+    if (current < donation) {
+      alert("आपके पास पर्याप्त PassG Coins नहीं हैं। कहानी पढ़ें या शेयर करके कॉइन कमाएँ।");
+      return false;
+    }
+    try {
+      const supportKey = "passg_story_support_" + encodeURIComponent(storyId);
+      const oldSupport = Number(localStorage.getItem(supportKey) || "0");
+      if (!Number.isSafeInteger(oldSupport) || oldSupport < 0) throw new TypeError("Invalid story support total");
+      const nextSupport = oldSupport + donation;
+      if (!Number.isSafeInteger(nextSupport)) throw new RangeError("Story support total exceeds the supported limit");
+      localStorage.setItem(PASSG_COIN_KEY, String(current - donation));
+      localStorage.setItem(supportKey, String(nextSupport));
+      updatePassGCoinUI();
+      updatePassGStorySupportUI(storyId);
+      alert(`शुक्रिया! आपने “${storyTitle || "इस कहानी"}” को ${donation} PassG Coins सपोर्ट किए। यह रिकॉर्ड इसी डिवाइस पर सेव है।`);
+      return true;
+    } catch (err) {
+      console.error("Story support could not be saved:", err);
+      alert("कहानी सपोर्ट सेव नहीं हो सका। कृपया फिर कोशिश करें।");
+      return false;
+    }
+  }
+
+  function updatePassGStorySupportUI(storyId) {
+    const el = document.getElementById("passg-story-support-total");
+    if (!el) return;
+    try {
+      const total = Number(localStorage.getItem("passg_story_support_" + encodeURIComponent(storyId)) || "0");
+      el.textContent = "🪙 इस डिवाइस से कहानी सपोर्ट: " + (Number.isSafeInteger(total) && total >= 0 ? total : 0) + " कॉइन";
+    } catch (err) {
+      console.error("Story support total could not be read:", err);
+      el.textContent = "इस डिवाइस का कहानी सपोर्ट पढ़ा नहीं जा सका।";
+    }
+  }
+
+  document.getElementById("passg-earn-coins-btn").addEventListener("click", function () {
+    earnPassGCoinsFromAd(this);
+  });
+  document.getElementById("passg-invite-friends-btn").addEventListener("click", function () {
+    inviteFriendsToPassG(this);
+  });
+  document.getElementById("donateCoinsBtn").addEventListener("click", function () {
+    const title = document.getElementById("readerTitle");
+    const storyId = title && title.dataset.storyId;
+    if (!storyId) return;
+    const amountText = window.prompt("कितने PassG Coins सपोर्ट करने हैं?", "5");
+    if (amountText === null) return;
+    const amount = Number(amountText);
+    if (!Number.isSafeInteger(amount) || amount <= 0) {
+      alert("कृपया 1 या उससे अधिक पूरे कॉइन दर्ज करें।");
+      return;
+    }
+    donateCoinsToStory(storyId, title.textContent, amount);
+  });
+  window.addEventListener("storage", function (event) {
+    if (event.key === PASSG_COIN_KEY || event.key === null) updatePassGCoinUI();
+  });
+  window.addEventListener("load", updatePassGCoinUI);
 </script>
 
 </body>
