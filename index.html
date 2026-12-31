@@ -895,7 +895,7 @@
     .bnav-btn#navHomeBtn.active { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
     .bnav-btn#navSearchBtn.active { background: linear-gradient(135deg, #3b82f6, #06b6d4); color: #fff; }
     .bnav-btn#navProfileBtn.active { background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; }
-    .bnav-btn#navPrivacyBtn.active { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+    .bnav-btn#navSavedBtn.active { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
 
     /* ========= MODALS ========= */
     .modal-backdrop {
@@ -1174,34 +1174,31 @@
           </label>
         </div>
       </div>
+      <div id="passg-profile-privacy-section" class="panel" style="margin-top:20px;">
+        <h3 style="margin:0 0 8px; font-size:17px; color:var(--gold);">🔒 प्राइवेसी पॉलिसी (Privacy Policy)</h3>
+        <p id="passg-privacy-text" style="margin:0 0 12px; font-size:14px; line-height:1.7; color:var(--muted);">
+          #PassG आपकी निजता का सम्मान करता है। देश, क्षेत्र, कहानियाँ, अध्याय और लोगो Firebase Cloud Firestore में रखे जाते हैं और IndexedDB (PassG_DB_V10) में कैश होते हैं। प्रोफ़ाइल, भाषा/थीम, लाइक्स और कमेंट्स इस संस्करण में डिवाइस पर रहते हैं।
+        </p>
+        <p style="margin:0 0 14px; font-size:14px; line-height:1.7; color:var(--muted);">
+          भाषा बदलने पर अनुवाद के लिए Google Translate का उपयोग होता है; Gemini API का उपयोग केवल AI वॉइसओवर के लिए होता है। शहर के आधार पर क्षेत्र चुनने के लिए ऐप ipapi.co को IP-आधारित lookup भेजता है, जिससे सेवा को आपका IP पता दिख सकता है। GPS अनुमति नहीं माँगी जाती।
+        </p>
+        <div style="border-top:1px solid var(--border); padding-top:12px;">
+          <h4 style="margin:0 0 8px; font-size:15px;">🎧 कस्टमर केयर व सहायता (Customer Care)</h4>
+          <p style="margin:0 0 10px; font-size:13px; color:var(--muted);">सुझाव, शिकायत या जानकारी के लिए ईमेल करें:</p>
+          <a href="mailto:passgurop@gmail.com" style="display:flex; align-items:center; justify-content:center; background:var(--surface-2); border:1px solid var(--gold); color:var(--gold); text-decoration:none; padding:10px 16px; border-radius:10px; font-weight:bold;">✉️ passgurop@gmail.com</a>
+        </div>
+      </div>
     </section>
 
-    <!-- PRIVACY POLICY VIEW -->
-    <section class="view" id="viewPrivacy">
-      <div class="panel">
-        <h2 style="margin:0 0 10px;" id="uiPrivacyHeading">🔒 प्राइवेसी पॉलिसी (Privacy Policy)</h2>
-        <p style="line-height:1.7; font-size:14px;">
-          <strong>#PassG - ऐतिहासिक व क्राइम स्टोरीटेलिंग</strong> आपकी निजता का पूरा सम्मान करता है।
-          देश, क्षेत्र, कहानियाँ, अध्याय और कस्टम लोगो Firebase Cloud Firestore में रखे जाते हैं और ऐप की गति/ऑफ़लाइन उपयोग के लिए
-          लोकल <strong>IndexedDB (PassG_DB_V10)</strong> में भी कैश होते हैं। Firebase Storage का उपयोग नहीं होता।
-          प्रोफ़ाइल, भाषा/थीम जैसी व्यक्तिगत सेटिंग्स, लाइक्स और कमेंट्स इस संस्करण में डिवाइस पर ही रहते हैं।
-        </p>
-        <p style="line-height:1.7; font-size:14px;">
-          कहानियाँ सार्वजनिक रूप से पढ़ी जा सकती हैं; Firebase Authentication और Firestore Rules के अनुसार केवल अधिकृत एडमिन उन्हें बदल सकता है।
-          भाषा बदलने पर अनुवाद के लिए Google Translate का उपयोग होता है; Gemini API का उपयोग केवल AI वॉइसओवर (सुनें) बटन दबाने पर होता है।
-          अधिक जानकारी, सुझाव या किसी भी सहायता के लिए संपर्क करें:
-        </p>
-        <p style="line-height:1.7; font-size:14px;">
-          शहर के आधार पर क्षेत्र चुनने के लिए ऐप ipapi.co से IP-आधारित स्थान lookup करता है। इस अनुरोध में ipapi.co को आपका IP पता दिख सकता है; GPS अनुमति नहीं माँगी जाती।
-        </p>
-        <div style="padding:12px; background:var(--surface-2); border:1.5px solid var(--gold); border-radius:12px; font-weight:800; text-align:center;">
-          📧 <a href="mailto:passgurop@gmail.com" style="color:var(--gold); text-decoration:none;">passgurop@gmail.com</a>
-        </div>
+    <section class="view" id="viewSavedStories">
+      <div id="passg-saved-stories-view" class="panel">
+        <h2 style="margin:0 0 12px; font-size:20px; color:var(--gold);">❤️ मेरी सेव / लाइक की गई कहानियाँ</h2>
+        <div id="passg-saved-list" style="display:grid; gap:12px;"></div>
       </div>
     </section>
   </main>
 
-  <!-- FIXED BOTTOM NAVIGATION (4 BUTTONS) -->
+  <!-- FIXED BOTTOM NAVIGATION (4 TABS) -->
   <nav class="bottom-nav">
     <button type="button" class="bnav-btn active" id="navHomeBtn">
       <span class="bnav-icon">🏠</span><span id="navHomeLabel">होम</span>
@@ -1212,8 +1209,8 @@
     <button type="button" class="bnav-btn" id="navProfileBtn">
       <span class="bnav-icon">👤</span><span id="navProfileLabel">प्रोफ़ाइल</span>
     </button>
-    <button type="button" class="bnav-btn" id="navPrivacyBtn">
-      <span class="bnav-icon">🔒</span><span id="navPrivacyLabel">प्राइवेसी</span>
+    <button type="button" class="bnav-btn" id="navSavedBtn">
+      <span class="bnav-icon">❤️</span><span id="navSavedLabel">सेव</span>
     </button>
   </nav>
 
@@ -1365,18 +1362,18 @@
       ];
 
       var UI_TEXT = {
-        hi: { sub: "ऐतिहासिक व क्राइम स्टोरीटेलिंग", stories: "प्रमुख कहानियाँ", home: "होम", search: "खोजें", profile: "प्रोफ़ाइल", privacy: "प्राइवेसी", country: "🌍 देश (Country)", region: "📍 शहर / क्षेत्र (Region)", comments: "💬 टिप्पणियाँ", original: "मूल भाषा", translated: "अनुवादित", searchPh: "A, अ, H, D या कोई देश/शहर/कहानी खोजें...", listen: "सुनें", stop: "रोकें" },
-        en: { sub: "Historical & Crime Storytelling", stories: "Featured Stories", home: "Home", search: "Search", profile: "Profile", privacy: "Privacy", country: "🌍 Country", region: "📍 Region / City", comments: "💬 Comments", original: "Original", translated: "Translated", searchPh: "Search country, city, story or chapter...", listen: "Listen", stop: "Stop" },
-        ur: { sub: "تاریخی اور کرائم کہانیاں", stories: "اہم کہانیاں", home: "ہوم", search: "تلاش", profile: "پروفائل", privacy: "پرائیویسی", country: "🌍 ملک", region: "📍 شہر", comments: "💬 تبصرے", original: "اصل زبان", translated: "ترجمہ شدہ", searchPh: "ملک، شہر یا کہانی تلاش کریں...", listen: "سنیں", stop: "روکیں" },
-        ar: { sub: "قصص تاريخية وجريمة", stories: "القصص المميزة", home: "الرئيسية", search: "بحث", profile: "الملف الشخصي", privacy: "الخصوصية", country: "🌍 الدولة", region: "📍 المدينة", comments: "💬 التعليقات", original: "الأصلية", translated: "مترجم", searchPh: "ابحث عن دولة أو قصة...", listen: "استمع", stop: "إيقاف" },
-        mr: { sub: "ऐतिहासिक व गुन्हेगारी कथा", stories: "प्रमुख कथा", home: "होम", search: "शोधा", profile: "प्रोफाइल", privacy: "गोपनीयता", country: "🌍 देश", region: "📍 शहर", comments: "💬 प्रतिक्रिया", original: "मूळ भाषा", translated: "अनुवादित", searchPh: "देश, शहर किंवा कथा शोधा...", listen: "ऐका", stop: "थांबवा" },
-        gu: { sub: "ઐતિહાસિક અને ક્રાઈમ વાર્તાઓ", stories: "મુખ્ય વાર્તાઓ", home: "હોમ", search: "શોધો", profile: "પ્રોફાઇલ", privacy: "પ્રાઇવસી", country: "🌍 દેશ", region: "📍 શહેર", comments: "💬 ટિપ્પણીઓ", original: "મૂળ ભાષા", translated: "અનુવાદિત", searchPh: "દેશ, શહેર અથવા વાર્તા શોધો...", listen: "સાંભળો", stop: "રોકો" },
-        bn: { sub: "ঐতিহাসিক ও ক্রাইম গল্প", stories: "প্রধান গল্প", home: "হোম", search: "খুঁজুন", profile: "প্রোফাইল", privacy: "গোপনীয়তা", country: "🌍 দেশ", region: "📍 শহর", comments: "💬 মন্তব্য", original: "মূল ভাষা", translated: "অনূদিত", searchPh: "দেশ, শহর বা গল্প খুঁজুন...", listen: "শুনুন", stop: "থামুন" },
-        pa: { sub: "ਇਤਿਹਾਸਕ ਅਤੇ ਕ੍ਰਾਈਮ ਕਹਾਣੀਆਂ", stories: "ਪ੍ਰਮੁੱਖ ਕਹਾਣੀਆਂ", home: "ਹੋਮ", search: "ਖੋਜੋ", profile: "ਪ੍ਰੋਫਾਈਲ", privacy: "ਪ੍ਰਾਈਵੇਸੀ", country: "🌍 ਦੇਸ਼", region: "📍 ਸ਼ਹਿਰ", comments: "💬 ਟਿੱਪਣੀਆਂ", original: "ਮੂਲ ਭਾਸ਼ਾ", translated: "ਅਨੁਵਾਦਿਤ", searchPh: "ਦੇਸ਼, ਸ਼ਹਿਰ ਜਾਂ ਕਹਾਣੀ ਖੋਜੋ...", listen: "ਸੁਣੋ", stop: "ਰੋਕੋ" },
-        ta: { sub: "வரலாறு மற்றும் குற்றக் கதைகள்", stories: "முக்கிய கதைகள்", home: "முகப்பு", search: "தேடு", profile: "சுயவிவரம்", privacy: "தனியுரிமை", country: "🌍 நாடு", region: "📍 நகரம்", comments: "💬 கருத்துக்கள்", original: "மூல மொழி", translated: "மொழிபெயர்ப்பு", searchPh: "நாடு, நகரம் அல்லது கதை தேடுங்கள்...", listen: "கேளுங்கள்", stop: "நிறுத்து" },
-        te: { sub: "చారిత్రక మరియు క్రైమ్ కథలు", stories: "ప్రధాన కథలు", home: "హోమ్", search: "వెతుకు", profile: "ప్రొఫైల్", privacy: "గోప్యత", country: "🌍 దేశం", region: "📍 నగరం", comments: "💬 వ్యాఖ్యలు", original: "అసలు భాష", translated: "అనువాదం", searchPh: "దేశం, నగరం లేదా కథ వెతకండి...", listen: "వినండి", stop: "ఆపండి" },
-        es: { sub: "Historias Históricas y Crimen", stories: "Historias Destacadas", home: "Inicio", search: "Buscar", profile: "Perfil", privacy: "Privacidad", country: "🌍 País", region: "📍 Región", comments: "💬 Comentarios", original: "Original", translated: "Traducido", searchPh: "Buscar país, ciudad o historia...", listen: "Escuchar", stop: "Detener" },
-        fr: { sub: "Histoires Historiques & Crime", stories: "Histoires à la Une", home: "Accueil", search: "Rechercher", profile: "Profil", privacy: "Confidentialité", country: "🌍 Pays", region: "📍 Région", comments: "💬 Commentaires", original: "Original", translated: "Traduit", searchPh: "Rechercher pays, ville ou histoire...", listen: "Écouter", stop: "Arrêter" }
+        hi: { sub: "ऐतिहासिक व क्राइम स्टोरीटेलिंग", stories: "प्रमुख कहानियाँ", home: "होम", search: "खोजें", profile: "प्रोफ़ाइल", privacy: "प्राइवेसी", saved: "सेव", country: "🌍 देश (Country)", region: "📍 शहर / क्षेत्र (Region)", comments: "💬 टिप्पणियाँ", original: "मूल भाषा", translated: "अनुवादित", searchPh: "A, अ, H, D या कोई देश/शहर/कहानी खोजें...", listen: "सुनें", stop: "रोकें" },
+        en: { sub: "Historical & Crime Storytelling", stories: "Featured Stories", home: "Home", search: "Search", profile: "Profile", privacy: "Privacy", saved: "Saved", country: "🌍 Country", region: "📍 Region / City", comments: "💬 Comments", original: "Original", translated: "Translated", searchPh: "Search country, city, story or chapter...", listen: "Listen", stop: "Stop" },
+        ur: { sub: "تاریخی اور کرائم کہانیاں", stories: "اہم کہانیاں", home: "ہوم", search: "تلاش", profile: "پروفائل", privacy: "پرائیویسی", saved: "محفوظ", country: "🌍 ملک", region: "📍 شہر", comments: "💬 تبصرے", original: "اصل زبان", translated: "ترجمہ شدہ", searchPh: "ملک، شہر یا کہانی تلاش کریں...", listen: "سنیں", stop: "روکیں" },
+        ar: { sub: "قصص تاريخية وجريمة", stories: "القصص المميزة", home: "الرئيسية", search: "بحث", profile: "الملف الشخصي", privacy: "الخصوصية", saved: "المحفوظة", country: "🌍 الدولة", region: "📍 المدينة", comments: "💬 التعليقات", original: "الأصلية", translated: "مترجم", searchPh: "ابحث عن دولة أو قصة...", listen: "استمع", stop: "إيقاف" },
+        mr: { sub: "ऐतिहासिक व गुन्हेगारी कथा", stories: "प्रमुख कथा", home: "होम", search: "शोधा", profile: "प्रोफाइल", privacy: "गोपनीयता", saved: "सेव्ह", country: "🌍 देश", region: "📍 शहर", comments: "💬 प्रतिक्रिया", original: "मूळ भाषा", translated: "अनुवादित", searchPh: "देश, शहर किंवा कथा शोधा...", listen: "ऐका", stop: "थांबवा" },
+        gu: { sub: "ઐતિહાસિક અને ક્રાઈમ વાર્તાઓ", stories: "મુખ્ય વાર્તાઓ", home: "હોમ", search: "શોધો", profile: "પ્રોફાઇલ", privacy: "પ્રાઇવસી", saved: "સેવ કરેલી", country: "🌍 દેશ", region: "📍 શહેર", comments: "💬 ટિપ્પણીઓ", original: "મૂળ ભાષા", translated: "અનુવાદિત", searchPh: "દેશ, શહેર અથવા વાર્તા શોધો...", listen: "સાંભળો", stop: "રોકો" },
+        bn: { sub: "ঐতিহাসিক ও ক্রাইম গল্প", stories: "প্রধান গল্প", home: "হোম", search: "খুঁজুন", profile: "প্রোফাইল", privacy: "গোপনীয়তা", saved: "সংরক্ষিত", country: "🌍 দেশ", region: "📍 শহর", comments: "💬 মন্তব্য", original: "মূল ভাষা", translated: "অনূদিত", searchPh: "দেশ, শহর বা গল্প খুঁজুন...", listen: "শুনুন", stop: "থামুন" },
+        pa: { sub: "ਇਤਿਹਾਸਕ ਅਤੇ ਕ੍ਰਾਈਮ ਕਹਾਣੀਆਂ", stories: "ਪ੍ਰਮੁੱਖ ਕਹਾਣੀਆਂ", home: "ਹੋਮ", search: "ਖੋਜੋ", profile: "ਪ੍ਰੋਫਾਈਲ", privacy: "ਪ੍ਰਾਈਵੇਸੀ", saved: "ਸੰਭਾਲੀਆਂ", country: "🌍 ਦੇਸ਼", region: "📍 ਸ਼ਹਿਰ", comments: "💬 ਟਿੱਪਣੀਆਂ", original: "ਮੂਲ ਭਾਸ਼ਾ", translated: "ਅਨੁਵਾਦਿਤ", searchPh: "ਦੇਸ਼, ਸ਼ਹਿਰ ਜਾਂ ਕਹਾਣੀ ਖੋਜੋ...", listen: "ਸੁਣੋ", stop: "ਰੋਕੋ" },
+        ta: { sub: "வரலாறு மற்றும் குற்றக் கதைகள்", stories: "முக்கிய கதைகள்", home: "முகப்பு", search: "தேடு", profile: "சுயவிவரம்", privacy: "தனியுரிமை", saved: "சேமிக்கப்பட்டவை", country: "🌍 நாடு", region: "📍 நகரம்", comments: "💬 கருத்துக்கள்", original: "மூல மொழி", translated: "மொழிபெயர்ப்பு", searchPh: "நாடு, நகரம் அல்லது கதை தேடுங்கள்...", listen: "கேளுங்கள்", stop: "நிறுத்து" },
+        te: { sub: "చారిత్రక మరియు క్రైమ్ కథలు", stories: "ప్రధాన కథలు", home: "హోమ్", search: "వెతుకు", profile: "ప్రొఫైల్", privacy: "గోప్యత", saved: "సేవ్ చేసినవి", country: "🌍 దేశం", region: "📍 నగరం", comments: "💬 వ్యాఖ్యలు", original: "అసలు భాష", translated: "అనువాదం", searchPh: "దేశం, నగరం లేదా కథ వెతకండి...", listen: "వినండి", stop: "ఆపండి" },
+        es: { sub: "Historias Históricas y Crimen", stories: "Historias Destacadas", home: "Inicio", search: "Buscar", profile: "Perfil", privacy: "Privacidad", saved: "Guardadas", country: "🌍 País", region: "📍 Región", comments: "💬 Comentarios", original: "Original", translated: "Traducido", searchPh: "Buscar país, ciudad o historia...", listen: "Escuchar", stop: "Detener" },
+        fr: { sub: "Histoires Historiques & Crime", stories: "Histoires à la Une", home: "Accueil", search: "Rechercher", profile: "Profil", privacy: "Confidentialité", saved: "Enregistrées", country: "🌍 Pays", region: "📍 Région", comments: "💬 Commentaires", original: "Original", translated: "Traduit", searchPh: "Rechercher pays, ville ou histoire...", listen: "Écouter", stop: "Arrêter" }
       };
 
       /* ========= DEFAULT DATA ========= */
@@ -1918,7 +1915,7 @@
         document.getElementById("navHomeLabel").textContent = ui.home;
         document.getElementById("navSearchLabel").textContent = ui.search;
         document.getElementById("navProfileLabel").textContent = ui.profile;
-        document.getElementById("navPrivacyLabel").textContent = ui.privacy;
+        document.getElementById("navSavedLabel").textContent = ui.saved;
         document.getElementById("uiCountryBarLabel").textContent = ui.country;
         document.getElementById("uiRegionBarLabel").textContent = ui.region;
         document.getElementById("uiCommentsTitle").textContent = ui.comments;
@@ -1979,9 +1976,10 @@
           showView("viewProfile");
           renderLogoAndAvatar();
           updateStorageMeter();
-        } else if (tab === "privacy") {
-          document.getElementById("navPrivacyBtn").classList.add("active");
-          showView("viewPrivacy");
+        } else if (tab === "saved") {
+          document.getElementById("navSavedBtn").classList.add("active");
+          showView("viewSavedStories");
+          renderPassGSavedStories();
         }
       }
 
@@ -1995,6 +1993,9 @@
         renderCountryRibbon();
         renderRegionRibbon();
         renderStoriesGrid();
+        if (document.getElementById("viewSavedStories").classList.contains("active")) {
+          renderPassGSavedStories();
+        }
         if (document.getElementById("viewSearch").classList.contains("active")) {
           renderSearchTabResults(document.getElementById("searchInput").value);
         }
@@ -2250,6 +2251,95 @@
         showView("viewReader");
       }
 
+      var PASSG_SAVED_KEY = "passg_liked_stories";
+
+      function getPassGSavedStories() {
+        try {
+          var parsed = JSON.parse(localStorage.getItem(PASSG_SAVED_KEY) || "[]");
+          if (!Array.isArray(parsed)) throw new TypeError("Saved stories data is not an array");
+          return parsed.map(function (item) {
+            return typeof item === "string" ? item : (item && typeof item.id === "string" ? item.id : "");
+          }).filter(Boolean);
+        } catch (err) {
+          console.error("Saved stories could not be read:", err);
+          return [];
+        }
+      }
+
+      function writePassGSavedStories(storyIds) {
+        try {
+          localStorage.setItem(PASSG_SAVED_KEY, JSON.stringify(storyIds));
+          return true;
+        } catch (err) {
+          console.error("Saved stories could not be stored:", err);
+          showToast("सेव की गई कहानियाँ स्टोर नहीं हो सकीं");
+          return false;
+        }
+      }
+
+      function togglePassGLike(storyId) {
+        var id = typeof storyId === "string" ? storyId : (storyId && storyId.id);
+        var story = state.stories.find(function (item) { return item.id === id; });
+        if (!story) return false;
+        var saved = getPassGSavedStories();
+        var index = saved.indexOf(id);
+        var isSaving = index === -1;
+        if (isSaving) saved.push(id);
+        else saved.splice(index, 1);
+        if (!writePassGSavedStories(saved)) return false;
+
+        story.likes = Math.max(0, (Number(story.likes) || 0) + (isSaving ? 1 : -1));
+        saveState();
+        renderPassGSavedStories();
+        if (currentStoryId === id) renderChapterReader();
+        showToast(isSaving ? "कहानी सेव हो गई!" : "कहानी सेव सूची से हटा दी गई");
+        return isSaving;
+      }
+
+      function renderPassGSavedStories() {
+        var container = document.getElementById("passg-saved-list");
+        if (!container) return;
+        container.replaceChildren();
+        var savedIds = getPassGSavedStories();
+        var savedStories = savedIds.map(function (id) {
+          return state.stories.find(function (story) { return story.id === id; });
+        }).filter(Boolean);
+
+        if (!savedStories.length) {
+          var empty = document.createElement("div");
+          empty.style.cssText = "text-align:center;padding:30px 16px;background:var(--surface-2);border:1px dashed var(--border);border-radius:12px;color:var(--muted);";
+          var icon = document.createElement("div");
+          icon.textContent = "🔖";
+          icon.style.cssText = "font-size:32px;margin-bottom:8px;";
+          var message = document.createElement("p");
+          message.textContent = "अभी आपने कोई कहानी सेव नहीं की है। कहानी के पेज पर दिल दबाकर सेव करें।";
+          message.style.margin = "0";
+          empty.append(icon, message);
+          container.appendChild(empty);
+          return;
+        }
+
+        savedStories.forEach(function (story) {
+          var card = document.createElement("div");
+          card.style.cssText = "background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;";
+          var content = document.createElement("div");
+          var title = document.createElement("h4");
+          title.textContent = story.title || "कहानी";
+          title.style.cssText = "margin:0 0 4px;font-size:16px;color:var(--text);";
+          var summary = document.createElement("p");
+          summary.textContent = story.summary || "सेव की गई कहानी";
+          summary.style.cssText = "margin:0;font-size:13px;color:var(--muted);";
+          var removeButton = document.createElement("button");
+          removeButton.type = "button";
+          removeButton.textContent = "हटाएँ";
+          removeButton.style.cssText = "background:#ef4444;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:12px;cursor:pointer;flex-shrink:0;";
+          removeButton.addEventListener("click", function () { togglePassGLike(story.id); });
+          content.append(title, summary);
+          card.append(content, removeButton);
+          container.appendChild(card);
+        });
+      }
+
       function renderChapterReader() {
         var s = state.stories.find(function (x) { return x.id === currentStoryId; });
         if (!s) return;
@@ -2264,7 +2354,10 @@
         rc.style.fontSize = (state.settings.fontSize || 19) + "px";
         rc.classList.toggle("paper-mode", !!state.settings.paperMode);
         document.getElementById("paperModeBtn").classList.toggle("active", !!state.settings.paperMode);
-        document.getElementById("likeBtn").textContent = "❤️ " + (s.likes || 0);
+        var likeButton = document.getElementById("likeBtn");
+        var isSaved = getPassGSavedStories().indexOf(s.id) !== -1;
+        likeButton.textContent = (isSaved ? "❤️ " : "🤍 ") + (s.likes || 0);
+        likeButton.setAttribute("aria-pressed", String(isSaved));
         document.getElementById("readerLangToggleBtn").textContent = "🌐 " + (readerTranslated ? ui.original : ui.translated);
         renderComments(s);
       }
@@ -2547,7 +2640,7 @@
         document.getElementById("navHomeBtn").addEventListener("click", function () { switchTab("home"); });
         document.getElementById("navSearchBtn").addEventListener("click", function () { switchTab("search"); });
         document.getElementById("navProfileBtn").addEventListener("click", function () { switchTab("profile"); });
-        document.getElementById("navPrivacyBtn").addEventListener("click", function () { switchTab("privacy"); });
+        document.getElementById("navSavedBtn").addEventListener("click", function () { switchTab("saved"); });
 
         // Live Search Bar
         var sInp = document.getElementById("searchInput");
@@ -2596,12 +2689,7 @@
         });
         document.getElementById("ttsPlayBtn").addEventListener("click", toggleGeminiVoiceover);
         document.getElementById("likeBtn").addEventListener("click", function () {
-          var s = state.stories.find(function (x) { return x.id === currentStoryId; });
-          if (!s) return;
-          s.likes = (s.likes || 0) + 1;
-          saveState();
-          renderChapterReader();
-          showToast("❤️ पसंद किया गया!");
+          if (currentStoryId) togglePassGLike(currentStoryId);
         });
         document.getElementById("shareBtn").addEventListener("click", function () {
           var s = state.stories.find(function (x) { return x.id === currentStoryId; });
