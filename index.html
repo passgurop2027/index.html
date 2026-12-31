@@ -674,6 +674,13 @@
       overflow: hidden;
     }
 
+    .story-hero-cover img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+
     .chapter-item {
       background: var(--surface-2);
       border: 1.5px solid var(--border);
@@ -1200,6 +1207,7 @@
         <div id="passg-story-support-total" class="muted" style="margin:0 0 10px; font-size:12px;"></div>
 
         <div class="reader-content" id="readerContent"></div>
+        <audio id="readerAudio" controls style="display:none; width:100%; margin-top:12px;"></audio>
       </div>
 
       <div class="panel">
@@ -1355,6 +1363,7 @@
         </select>
       </div>
       <div class="field"><label>सारांश (Summary)</label><textarea id="storySummaryInput" class="textarea"></textarea></div>
+      <div class="field"><label>कवर फोटो URL (वैकल्पिक)</label><input type="url" id="storyCoverUrlInput" class="input" placeholder="https://example.com/cover.jpg" /></div>
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
         <button type="button" class="btn" id="cancelStoryBtn">रद्द करें</button>
         <button type="button" class="btn btn-primary" id="saveStoryBtn">सेव करें</button>
@@ -1369,6 +1378,7 @@
       <input type="hidden" id="chapterStoryId" />
       <div class="field"><label>अध्याय का नाम</label><input type="text" id="chapterTitleInput" class="input" /></div>
       <div class="field"><label>कहानी लिखें</label><textarea id="chapterBodyInput" class="textarea" style="min-height:160px;"></textarea></div>
+      <div class="field"><label>ऑडियो URL (वैकल्पिक)</label><input type="url" id="chapterAudioUrlInput" class="input" placeholder="https://example.com/audio.mp3" /></div>
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
         <button type="button" class="btn" id="cancelChapterBtn">रद्द करें</button>
         <button type="button" class="btn btn-emerald" id="saveChapterBtn">चैप्टर जोड़ें</button>
@@ -1627,7 +1637,8 @@
             return storyRef.collection("chapters").doc(chapter.id).set({
               id: chapter.id,
               title: chapter.title || "",
-              body: chapter.body || ""
+              body: chapter.body || "",
+              audioUrl: chapter.audioUrl || ""
             });
           }));
         });
@@ -1760,6 +1771,16 @@
           '<circle cx="60" cy="200" r="85" fill="rgba(0,0,0,0.18)"/>' +
           '<text x="200" y="132" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="24" font-weight="900">' + safe + '</text>' +
           '</svg>';
+      }
+
+      function safeMediaUrl(value) {
+        if (!value) return "";
+        try {
+          var url = new URL(value, window.location.href);
+          return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
+        } catch (err) {
+          return "";
+        }
       }
 
       /* ========= INDEXEDDB HELPERS ========= */
@@ -2346,6 +2367,14 @@
               '<div><h3 class="card-title">' + titleT + '</h3><p class="card-summary">' + sumT + '</p></div>' +
               '<div class="card-footer"><span>👁️ ' + (s.views || 0) + '</span><span>❤️ ' + (s.likes || 0) + '</span></div>' +
             '</div>';
+          var coverUrl = safeMediaUrl(s.coverUrl);
+          if (coverUrl) {
+            var coverWrap = clickArea.querySelector(".card-cover-wrap");
+            var coverImage = document.createElement("img");
+            coverImage.src = coverUrl;
+            coverImage.alt = titleT;
+            coverWrap.replaceChild(coverImage, coverWrap.firstElementChild);
+          }
           clickArea.addEventListener("click", function () { openStory(s.id); });
           card.appendChild(clickArea);
 
@@ -2408,6 +2437,14 @@
           '<h2 style="margin:8px 0 6px;">' + tText(s.title) + '</h2>' +
           '<p class="muted" style="margin:0 0 14px; line-height:1.6;">' + tText(s.summary) + '</p>' +
           '<h3 style="margin:0 0 8px; font-size:15px;">📖 अध्याय (Chapters)</h3>';
+        var coverUrl = safeMediaUrl(s.coverUrl);
+        if (coverUrl) {
+          var heroCover = panel.querySelector(".story-hero-cover");
+          var heroImage = document.createElement("img");
+          heroImage.src = coverUrl;
+          heroImage.alt = tText(s.title);
+          heroCover.replaceChild(heroImage, heroCover.firstElementChild);
+        }
 
         (s.chapters || []).forEach(function (ch) {
           var row = document.createElement("div");
@@ -2538,6 +2575,18 @@
         rc.textContent = readerTranslated ? tText(ch.body) : ch.body;
         rc.style.fontSize = (state.settings.fontSize || 19) + "px";
         rc.classList.toggle("paper-mode", !!state.settings.paperMode);
+        var readerAudio = document.getElementById("readerAudio");
+        var audioUrl = safeMediaUrl(ch.audioUrl);
+        readerAudio.pause();
+        if (audioUrl) {
+          readerAudio.src = audioUrl;
+          readerAudio.style.display = "block";
+          readerAudio.load();
+        } else {
+          readerAudio.removeAttribute("src");
+          readerAudio.style.display = "none";
+          readerAudio.load();
+        }
         document.getElementById("paperModeBtn").classList.toggle("active", !!state.settings.paperMode);
         var likeButton = document.getElementById("likeBtn");
         var isSaved = getPassGSavedStories().indexOf(s.id) !== -1;
@@ -2761,11 +2810,13 @@
           document.getElementById("storyTitleInput").value = s.title;
           document.getElementById("storyTagInput").value = s.tag;
           document.getElementById("storySummaryInput").value = s.summary;
+          document.getElementById("storyCoverUrlInput").value = s.coverUrl || "";
         } else {
           document.getElementById("storyModalTitle").textContent = "+ नया कहानी कार्ड";
           document.getElementById("storyTitleInput").value = "";
           document.getElementById("storyTagInput").value = "Crime History";
           document.getElementById("storySummaryInput").value = "";
+          document.getElementById("storyCoverUrlInput").value = "";
         }
         openModal("storyModal");
       }
@@ -2774,6 +2825,7 @@
         document.getElementById("chapterStoryId").value = storyId;
         document.getElementById("chapterTitleInput").value = "";
         document.getElementById("chapterBodyInput").value = "";
+        document.getElementById("chapterAudioUrlInput").value = "";
         openModal("chapterModal");
       }
 
@@ -3045,14 +3097,18 @@
           var title = document.getElementById("storyTitleInput").value.trim();
           var tag = document.getElementById("storyTagInput").value;
           var summary = document.getElementById("storySummaryInput").value.trim();
+          var coverInput = document.getElementById("storyCoverUrlInput").value.trim();
+          var coverUrl = coverInput ? safeMediaUrl(coverInput) : "";
           if (!title) { showToast("शीर्षक लिखें!"); return; }
+          if (coverInput && !coverUrl) { showToast("कवर फोटो के लिए सही HTTP/HTTPS URL डालें"); return; }
           if (id) {
             var s = state.stories.find(function (x) { return x.id === id; });
-            if (s) { s.title = title; s.tag = tag; s.summary = summary; }
+            if (s) { s.title = title; s.tag = tag; s.summary = summary; s.coverUrl = coverUrl; }
           } else {
             var newStory = {
               id: makeUniqueId("s"), countryId: state.settings.countryId, region: state.settings.region,
               tag: tag, title: title, summary: summary, c1: "#b45309", c2: "#0f172a",
+              coverUrl: coverUrl,
               views: 1, likes: 0,
               chapters: [{ id: makeUniqueId("ch"), title: "अध्याय 1", body: summary || "कहानी यहाँ लिखें..." }],
               comments: []
@@ -3077,8 +3133,11 @@
           if (!s) return;
           var title = document.getElementById("chapterTitleInput").value.trim();
           var body = document.getElementById("chapterBodyInput").value.trim();
-          if (!title || !body) { showToast("नाम और कहानी दोनों लिखें!"); return; }
-          var chapter = { id: makeUniqueId("ch"), title: title, body: body };
+          var audioInput = document.getElementById("chapterAudioUrlInput").value.trim();
+          var audioUrl = audioInput ? safeMediaUrl(audioInput) : "";
+          if (!title || (!body && !audioUrl)) { showToast("अध्याय का नाम और कहानी या ऑडियो URL डालें!"); return; }
+          if (audioInput && !audioUrl) { showToast("ऑडियो के लिए सही HTTP/HTTPS URL डालें"); return; }
+          var chapter = { id: makeUniqueId("ch"), title: title, body: body, audioUrl: audioUrl };
           s.chapters.push(chapter);
           closeModal("chapterModal");
           saveState();
