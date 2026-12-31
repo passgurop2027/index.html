@@ -1032,6 +1032,19 @@
       padding-bottom: 115px !important;
     }
   </style>
+  <style>
+    #profileNameInput[readonly] {
+      background: #1f2937 !important;
+      color: #9ca3af !important;
+      border: 1px solid #374151 !important;
+      cursor: not-allowed !important;
+    }
+    #passg-sticky-banner.show-in-chapter {
+      margin-top: 42px !important;
+      position: relative !important;
+      z-index: 10 !important;
+    }
+  </style>
 </head>
 <body>
   <!-- STICKY HEADER -->
@@ -1181,11 +1194,7 @@
         <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap;">
           <div class="avatar-btn" id="profileAvatarPreview" style="width:74px; height:74px; font-size:28px;">U</div>
           <div style="display:flex; flex-direction:column; gap:6px;">
-            <label class="btn btn-blue btn-sm" style="cursor:pointer;">
-              📷 गैलरी से फ़ोटो चुनें
-              <input type="file" id="profilePhotoInput" accept="image/*" style="display:none;" />
-            </label>
-            <span class="muted">नाम और फ़ोटो डालते ही आपका सिंपल लॉगिन सेव हो जाएगा।</span>
+            <span class="muted">नाम सेव होने के बाद लॉक हो जाएगा; बदलने के लिए प्रोफ़ाइल रीसेट करें।</span>
           </div>
         </div>
         <div class="field">
@@ -2142,17 +2151,20 @@
         var logoBox = document.getElementById("brandLogoBox");
         logoBox.innerHTML = state.customLogo ? '<img src="' + state.customLogo + '" alt="Logo"/>' : "PG";
 
-        var av = document.getElementById("headerAvatarBtn");
-        var pv = document.getElementById("profileAvatarPreview");
-        var nameStr = (state.profile && state.profile.name) ? state.profile.name : "U";
-        var initial = nameStr.charAt(0).toUpperCase();
-        var html = (state.profile && state.profile.photo)
-          ? '<img src="' + state.profile.photo + '" alt="Profile"/>'
-          : initial;
-        av.innerHTML = html;
-        if (pv) pv.innerHTML = html;
-        var nameInp = document.getElementById("profileNameInput");
-        if (nameInp) nameInp.value = state.profile.name || "";
+        var savedName = state.profile && state.profile.name ? String(state.profile.name).trim() : "";
+        var initial = savedName ? savedName.charAt(0).toUpperCase() : "U";
+        var avatar = document.getElementById("headerAvatarBtn");
+        var preview = document.getElementById("profileAvatarPreview");
+        avatar.textContent = initial;
+        if (preview) preview.textContent = initial;
+
+        var nameInput = document.getElementById("profileNameInput");
+        if (nameInput) {
+          nameInput.value = state.profile.name || "";
+          nameInput.readOnly = !!savedName && savedName !== "PassG Reader";
+          if (nameInput.readOnly) nameInput.title = "आपका नाम सेव और लॉक हो चुका है";
+          else nameInput.removeAttribute("title");
+        }
       }
 
       function renderCountryRibbon() {
@@ -2855,19 +2867,7 @@
           showToast("टिप्पणी जुड़ गई!");
         });
 
-        // Profile Login & Photo Upload
-        document.getElementById("profilePhotoInput").addEventListener("change", function (e) {
-          var f = e.target.files && e.target.files[0];
-          if (!f) return;
-          var r = new FileReader();
-          r.onload = function () {
-            state.profile.photo = r.result;
-            saveState();
-            renderLogoAndAvatar();
-            showToast("✅ प्रोफ़ाइल फ़ोटो अपडेट हो गई!");
-          };
-          r.readAsDataURL(f);
-        });
+        // Profile name
         document.getElementById("saveProfileBtn").addEventListener("click", function () {
           state.profile.name = document.getElementById("profileNameInput").value.trim() || "PassG Reader";
           saveState();
@@ -2906,6 +2906,7 @@
                 if (!Array.isArray(state.countries)) state.countries = JSON.parse(JSON.stringify(DEFAULT_DATA.countries));
                 if (!state.settings) state.settings = JSON.parse(JSON.stringify(DEFAULT_DATA.settings));
                 if (!state.profile) state.profile = { name: "PassG Reader", photo: "" };
+                state.profile.photo = "";
                 ensureUniqueContentIds();
                 saveState();
                 renderAll();
@@ -3161,6 +3162,10 @@
           if (!Array.isArray(state.countries)) state.countries = JSON.parse(JSON.stringify(DEFAULT_DATA.countries));
           if (!Array.isArray(state.stories)) state.stories = [];
           if (!state.settings) state.settings = JSON.parse(JSON.stringify(DEFAULT_DATA.settings));
+        }
+        if (state.profile && state.profile.photo) {
+          state.profile.photo = "";
+          saveState();
         }
         setTheme(state.settings.theme || "noir");
         startCloudSync();
