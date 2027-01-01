@@ -1138,6 +1138,9 @@
     .header-controls #headerAvatarBtn {
       display: none !important;
     }
+    #onlineUsersBadge {
+      display: none !important;
+    }
     #passg-admin-fullscreen-panel {
       display: none;
       position: relative;
@@ -2085,10 +2088,12 @@
       }
 
       function updateOnlinePresenceBadge(count, unavailable) {
-        ["onlineUsersBadge", "onlineUsersStudioBadge"].forEach(function (id) {
-          var badge = document.getElementById(id);
-          if (badge) badge.textContent = unavailable ? "🟢 अभी ऑनलाइन: उपलब्ध नहीं" : "🟢 अभी ऑनलाइन: " + count;
-        });
+        var badge = document.getElementById("onlineUsersStudioBadge");
+        if (badge) {
+          badge.textContent = isAdmin
+            ? (unavailable ? "🟢 अभी ऑनलाइन: उपलब्ध नहीं" : "🟢 अभी ऑनलाइन: " + count)
+            : "";
+        }
       }
 
       function renderOnlinePresence() {
@@ -2096,6 +2101,33 @@
           onlinePresenceCount,
           !onlinePresenceWriteAvailable || !onlinePresenceReadAvailable
         );
+      }
+
+      function watchOnlineUsers() {
+        if (onlinePresenceUnsubscribe) {
+          onlinePresenceUnsubscribe();
+          onlinePresenceUnsubscribe = null;
+        }
+        if (!isAdmin || !firebaseAuth || !firebaseAuth.currentUser || !cloudDb) {
+          onlinePresenceCount = 0;
+          onlinePresenceReadAvailable = false;
+          renderOnlinePresence();
+          return;
+        }
+        var cutoff = firebase.firestore.Timestamp.fromMillis(Date.now() - 2 * 60 * 1000);
+        onlinePresenceUnsubscribe = cloudDb.collection("presence")
+          .where("lastSeen", ">", cutoff)
+          .onSnapshot(function (snapshot) {
+            onlinePresenceCount = snapshot.size;
+            onlinePresenceReadAvailable = true;
+            onlinePresenceReadFailed = false;
+            renderOnlinePresence();
+          }, function (err) {
+            if (!onlinePresenceReadFailed) console.error("Online presence listener failed:", err);
+            onlinePresenceReadFailed = true;
+            onlinePresenceReadAvailable = false;
+            renderOnlinePresence();
+          });
       }
 
       function startOnlinePresence() {
@@ -2133,23 +2165,6 @@
             onlinePresenceWriteAvailable = false;
             renderOnlinePresence();
           });
-        }
-        function watchOnlineUsers() {
-          if (onlinePresenceUnsubscribe) onlinePresenceUnsubscribe();
-          var cutoff = firebase.firestore.Timestamp.fromMillis(Date.now() - 2 * 60 * 1000);
-          onlinePresenceUnsubscribe = cloudDb.collection("presence")
-            .where("lastSeen", ">", cutoff)
-            .onSnapshot(function (snapshot) {
-              onlinePresenceCount = snapshot.size;
-              onlinePresenceReadAvailable = true;
-              onlinePresenceReadFailed = false;
-              renderOnlinePresence();
-            }, function (err) {
-              if (!onlinePresenceReadFailed) console.error("Online presence listener failed:", err);
-              onlinePresenceReadFailed = true;
-              onlinePresenceReadAvailable = false;
-              renderOnlinePresence();
-            });
         }
         heartbeat();
         watchOnlineUsers();
@@ -4317,6 +4332,7 @@
               typeof user.email === "string" &&
               user.email.toLowerCase() === ADMIN_GOOGLE_EMAIL;
             isAdmin = authorizedUser;
+            watchOnlineUsers();
             if (isAdmin) {
               localStorage.setItem("passg_admin_session", "1");
               localStorage.setItem("passg_is_admin", "true");

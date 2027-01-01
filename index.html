@@ -1159,6 +1159,9 @@
     .header-controls #headerAvatarBtn {
       display: none !important;
     }
+    #onlineUsersBadge {
+      display: none !important;
+    }
     html.is-passg-admin,
     body.is-passg-admin {
       padding: 0 !important;
@@ -1243,7 +1246,7 @@
   <!-- STICKY HEADER -->
   <header class="app-header">
     <div class="header-row">
-      <div class="brand" id="brandTapBtn" title="5 बार टैप करके एडमिन लॉगिन खोलें">
+      <div class="brand">
         <div class="brand-logo" id="brandLogoBox">PG</div>
         <div class="brand-text">
           <span class="brand-name">#PassG</span>
@@ -1713,8 +1716,6 @@
       var currentChapterId = null;
       var readerTranslated = true;
       var pendingPromptType = null; // "country" or "region"
-      var brandTapCount = 0;
-      var brandTapTimer = null;
       var activeAudio = null;
       var isSpeaking = false;
       var voiceSessionId = 0;
@@ -1845,10 +1846,12 @@
       }
 
       function updateOnlinePresenceBadge(count, unavailable) {
-        ["onlineUsersBadge", "onlineUsersStudioBadge"].forEach(function (id) {
-          var badge = document.getElementById(id);
-          if (badge) badge.textContent = unavailable ? "🟢 अभी ऑनलाइन: उपलब्ध नहीं" : "🟢 अभी ऑनलाइन: " + count;
-        });
+        var badge = document.getElementById("onlineUsersStudioBadge");
+        if (badge) {
+          badge.textContent = isAdmin
+            ? (unavailable ? "🟢 अभी ऑनलाइन: उपलब्ध नहीं" : "🟢 अभी ऑनलाइन: " + count)
+            : "";
+        }
       }
 
       function renderOnlinePresence() {
@@ -1856,6 +1859,33 @@
           onlinePresenceCount,
           !onlinePresenceWriteAvailable || !onlinePresenceReadAvailable
         );
+      }
+
+      function watchOnlineUsers() {
+        if (onlinePresenceUnsubscribe) {
+          onlinePresenceUnsubscribe();
+          onlinePresenceUnsubscribe = null;
+        }
+        if (!isAdmin || !firebaseAuth || !firebaseAuth.currentUser || !cloudDb) {
+          onlinePresenceCount = 0;
+          onlinePresenceReadAvailable = false;
+          renderOnlinePresence();
+          return;
+        }
+        var cutoff = firebase.firestore.Timestamp.fromMillis(Date.now() - 2 * 60 * 1000);
+        onlinePresenceUnsubscribe = cloudDb.collection("presence")
+          .where("lastSeen", ">", cutoff)
+          .onSnapshot(function (snapshot) {
+            onlinePresenceCount = snapshot.size;
+            onlinePresenceReadAvailable = true;
+            onlinePresenceReadFailed = false;
+            renderOnlinePresence();
+          }, function (err) {
+            if (!onlinePresenceReadFailed) console.error("Online presence listener failed:", err);
+            onlinePresenceReadFailed = true;
+            onlinePresenceReadAvailable = false;
+            renderOnlinePresence();
+          });
       }
 
       function startOnlinePresence() {
@@ -1893,23 +1923,6 @@
             onlinePresenceWriteAvailable = false;
             renderOnlinePresence();
           });
-        }
-        function watchOnlineUsers() {
-          if (onlinePresenceUnsubscribe) onlinePresenceUnsubscribe();
-          var cutoff = firebase.firestore.Timestamp.fromMillis(Date.now() - 2 * 60 * 1000);
-          onlinePresenceUnsubscribe = cloudDb.collection("presence")
-            .where("lastSeen", ">", cutoff)
-            .onSnapshot(function (snapshot) {
-              onlinePresenceCount = snapshot.size;
-              onlinePresenceReadAvailable = true;
-              onlinePresenceReadFailed = false;
-              renderOnlinePresence();
-            }, function (err) {
-              if (!onlinePresenceReadFailed) console.error("Online presence listener failed:", err);
-              onlinePresenceReadFailed = true;
-              onlinePresenceReadAvailable = false;
-              renderOnlinePresence();
-            });
         }
         heartbeat();
         watchOnlineUsers();
@@ -3285,15 +3298,6 @@
           renderPassGStoryViewer();
         });
 
-        document.getElementById("brandTapBtn").addEventListener("click", function () {
-          brandTapCount++;
-          clearTimeout(brandTapTimer);
-          brandTapTimer = setTimeout(function () { brandTapCount = 0; }, 1600);
-          if (brandTapCount >= 5) {
-            brandTapCount = 0;
-            window.location.href = "admin.html";
-          }
-        });
         // Theme pills
         document.querySelectorAll(".theme-btn").forEach(function (btn) {
           btn.addEventListener("click", function () {
@@ -3673,6 +3677,7 @@
             isAdmin = false;
             localStorage.removeItem("passg_admin_session");
             localStorage.removeItem("passg_is_admin");
+            watchOnlineUsers();
             renderAll();
           });
         }
