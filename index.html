@@ -3445,19 +3445,7 @@
           if (currentStoryId) togglePassGLike(currentStoryId);
         });
         document.getElementById("shareBtn").addEventListener("click", function () {
-          var s = state.stories.find(function (x) { return x.id === currentStoryId; });
-          var text = (s ? tText(s.title) : "#PassG") + " - " + location.href;
-          if (navigator.share) {
-            navigator.share({ title: "#PassG", text: text }).catch(function () {});
-          } else {
-            var ta = document.createElement("textarea");
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand("copy");
-            document.body.removeChild(ta);
-            showToast("लिंक कॉपी हो गया!");
-          }
+          inviteFriendForCoins();
         });
         document.getElementById("postCommentBtn").addEventListener("click", function () {
           var nameInput = document.getElementById("commentNameInput");
@@ -4158,6 +4146,87 @@
   });
 </script>
 
+<!-- कस्टम शेयर पॉप-अप (WhatsApp, Facebook, Telegram, More) -->
+<div id="customShareModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:99995; align-items:flex-end; justify-content:center; padding:14px; font-family:system-ui,sans-serif;">
+  <div style="background:#1e293b; border:1px solid #334155; border-radius:18px; width:100%; max-width:400px; padding:18px; color:#f8fafc;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h3 style="margin:0; font-size:16px; color:#f97316;">शेयर करें और कॉइंस जीतें!</h3>
+      <button onclick="closeShareMenu()" style="background:none; border:none; color:#94a3b8; font-size:22px; cursor:pointer;">×</button>
+    </div>
+    <button onclick="shareToPlatform('whatsapp', 20)" style="width:100%; display:flex; justify-content:space-between; align-items:center; background:#25D366; color:#fff; border:none; padding:12px 14px; border-radius:10px; font-weight:700; font-size:14px; margin-bottom:10px; cursor:pointer;">
+      <span>WhatsApp पर शेयर करें</span>
+      <span style="background:rgba(0,0,0,0.25); padding:3px 9px; border-radius:99px; font-size:12px;">+20 कॉइंस</span>
+    </button>
+    <button onclick="shareToPlatform('facebook', 200)" style="width:100%; display:flex; justify-content:space-between; align-items:center; background:#1877F2; color:#fff; border:none; padding:12px 14px; border-radius:10px; font-weight:700; font-size:14px; margin-bottom:10px; cursor:pointer;">
+      <span>Facebook प्रोफ़ाइल पर शेयर करें</span>
+      <span style="background:rgba(0,0,0,0.25); padding:3px 9px; border-radius:99px; font-size:12px;">+200 कॉइंस</span>
+    </button>
+    <button onclick="shareToPlatform('telegram', 20)" style="width:100%; display:flex; justify-content:space-between; align-items:center; background:#0088cc; color:#fff; border:none; padding:12px 14px; border-radius:10px; font-weight:700; font-size:14px; margin-bottom:10px; cursor:pointer;">
+      <span>Telegram पर शेयर करें</span>
+      <span style="background:rgba(0,0,0,0.25); padding:3px 9px; border-radius:99px; font-size:12px;">+20 कॉइंस</span>
+    </button>
+    <button onclick="shareToPlatform('more', 20)" style="width:100%; display:flex; justify-content:space-between; align-items:center; background:#334155; color:#f8fafc; border:none; padding:12px 14px; border-radius:10px; font-weight:700; font-size:14px; cursor:pointer;">
+      <span>अन्य ऐप्स में शेयर करें...</span>
+      <span style="background:rgba(255,255,255,0.15); padding:3px 9px; border-radius:99px; font-size:12px;">+20 कॉइंस</span>
+    </button>
+    <p id="shareStatusMsg" style="margin:12px 0 0; font-size:12px; color:#cbd5e1; text-align:center;"></p>
+  </div>
+</div>
+
+<script>
+  const APP_SHARE_URL = window.location.href.split("#")[0];
+  const APP_SHARE_TEXT = 'बेहतरीन इतिहास और क्राइम कहानियाँ पढ़ने के लिए #PassG ऐप डाउनलोड करें!';
+
+  function inviteFriendForCoins() {
+    document.getElementById("shareStatusMsg").textContent = "";
+    document.getElementById("customShareModal").style.display = "flex";
+  }
+
+  function closeShareMenu() {
+    document.getElementById("customShareModal").style.display = "none";
+  }
+
+  function shareToPlatform(platform, rewardCoins) {
+    const encodedText = encodeURIComponent(APP_SHARE_TEXT + " " + APP_SHARE_URL);
+    const encodedUrl = encodeURIComponent(APP_SHARE_URL);
+    const encodedOnlyText = encodeURIComponent(APP_SHARE_TEXT);
+
+    if (platform === "whatsapp") {
+      window.open(`https://api.whatsapp.com/send?text=${encodedText}`, "_blank", "noopener");
+    } else if (platform === "facebook") {
+      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`, "_blank", "noopener");
+    } else if (platform === "telegram") {
+      window.open(`https://t.me/share/url?url=${encodedUrl}&text=${encodedOnlyText}`, "_blank", "noopener");
+    } else if (platform === "more") {
+      if (navigator.share) {
+        navigator.share({ title: "#PassG App", text: APP_SHARE_TEXT, url: APP_SHARE_URL }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(APP_SHARE_TEXT + " " + APP_SHARE_URL)
+          .then(() => { document.getElementById("shareStatusMsg").textContent = "लिंक कॉपी हो गया!"; })
+          .catch(() => { document.getElementById("shareStatusMsg").textContent = "लिंक कॉपी नहीं हो सका।"; });
+      }
+    } else {
+      return;
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    const rewardKey = `passg_shared_${platform}_${today}`;
+    if (localStorage.getItem(rewardKey)) {
+      document.getElementById("shareStatusMsg").textContent = `आप आज ${platform} का रिवॉर्ड पहले ही ले चुके हैं। कल फिर पाएँ!`;
+      return;
+    }
+
+    const savedCoins = Number.parseInt(localStorage.getItem("passg_user_coins") || "0", 10);
+    const current = typeof getCoins === "function" ? getCoins() : (Number.isNaN(savedCoins) ? 0 : savedCoins);
+    if (typeof setCoins === "function") {
+      setCoins(current + rewardCoins);
+    } else {
+      localStorage.setItem("passg_user_coins", String(current + rewardCoins));
+    }
+    localStorage.setItem(rewardKey, "1");
+    document.getElementById("shareStatusMsg").textContent = `✅ बधाई हो! आपको +${rewardCoins} कॉइंस मिल गए!`;
+  }
+</script>
 
 </body>
 </html>
