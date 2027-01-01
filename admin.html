@@ -1118,44 +1118,15 @@
     .header-controls #headerAvatarBtn {
       display: none !important;
     }
-    html.is-passg-admin,
-    body.is-passg-admin {
-      padding: 0 !important;
-      margin: 0 !important;
-      overflow: hidden;
-      background: #0b0e14 !important;
-    }
-    html.is-passg-admin > body > header,
-    html.is-passg-admin #aiStatusBar,
-    html.is-passg-admin #adminBar,
-    html.is-passg-admin #searchWrap,
-    html.is-passg-admin > body > main,
-    html.is-passg-admin .bottom-nav,
-    html.is-passg-admin #passg-sticky-banner,
-    html.is-passg-admin #passg-chapter-top-banner,
-    html.is-passg-admin #passg-chapter-ad-modal,
-    body.is-passg-admin > header,
-    body.is-passg-admin #aiStatusBar,
-    body.is-passg-admin #adminBar,
-    body.is-passg-admin #searchWrap,
-    body.is-passg-admin > main,
-    body.is-passg-admin .bottom-nav,
-    body.is-passg-admin #passg-sticky-banner,
-    body.is-passg-admin #passg-chapter-top-banner,
-    body.is-passg-admin #passg-chapter-ad-modal {
-      display: none !important;
-    }
     #passg-admin-fullscreen-panel {
       display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 2000;
-      height: 100vh;
-      height: 100dvh;
-      overflow-y: auto;
+      position: relative;
+      z-index: 20;
       width: 100%;
+      max-width: 980px;
       box-sizing: border-box;
-      padding: 20px 16px 40px;
+      margin: 12px auto 0;
+      padding: 12px;
       color: #f9fafb;
       background: #0b0e14;
       font-family: sans-serif;
@@ -1210,6 +1181,7 @@
         </div>
       </div>
       <div class="header-controls">
+        <span id="onlineUsersBadge" class="muted" aria-live="polite">🟢 अभी ऑनलाइन: —</span>
         <div class="theme-pills">
           <button type="button" class="theme-btn active" data-theme="noir">Noir</button>
           <button type="button" class="theme-btn" data-theme="sepia">Sepia</button>
@@ -1248,6 +1220,7 @@
         <h2 style="margin:0; font-size:20px; color:#f59e0b;">#PassG Admin Studio</h2>
         <div style="font-size:12px; color:#94a3b8;">Firebase से सुरक्षित एडमिन • विज्ञापन बंद • <a href="./" style="color:#60a5fa;">Public ऐप देखें</a></div>
       </div>
+      <span id="onlineUsersStudioBadge" style="font-size:12px; color:#34d399;" aria-live="polite">🟢 अभी ऑनलाइन: —</span>
       <button type="button" class="btn btn-danger btn-sm" id="adminStudioLogoutBtn">Logout</button>
     </div>
     <div id="adminSessionRecovery" style="display:none; position:fixed; inset:0; z-index:2500; background:rgba(11,14,20,.96); align-items:center; justify-content:center; padding:24px; box-sizing:border-box;">
@@ -1274,6 +1247,13 @@
     <div style="background:#111827; border:1px solid #1e293b; border-radius:12px; padding:14px;">
       <div style="color:#a78bfa; font-weight:bold; margin-bottom:8px;">📚 कहानियाँ और अध्याय</div>
       <div id="passg-admin-story-list"></div>
+    </div>
+    <div style="background:#111827; border:1px solid #ec4899; border-radius:12px; padding:14px; margin-top:12px;">
+      <div style="color:#f472b6; font-weight:bold; margin-bottom:8px;">⏱️ प्रोफ़ाइल Story (24 घंटे)</div>
+      <label class="field">कैप्शन / टेक्स्ट<textarea id="adminProfileStoryCaption" class="textarea" maxlength="500" placeholder="अपनी प्रोफ़ाइल Story लिखें..."></textarea></label>
+      <label class="field">फोटो URL (वैकल्पिक)<input type="url" class="input" id="adminProfileStoryImage" placeholder="https://example.com/photo.jpg" /></label>
+      <button type="button" class="btn btn-purple btn-sm" id="adminProfileStoryPostBtn">Story पोस्ट करें</button>
+      <div id="adminProfileStoriesList" style="margin-top:12px;"></div>
     </div>
     <div style="background:#111827; border:1px solid #1e293b; border-radius:12px; padding:14px;">
       <div style="color:#34d399; font-weight:bold; margin-bottom:10px;">📢 ऊपर / नीचे के बैनर</div>
@@ -1407,7 +1387,11 @@
           <button type="button" class="btn btn-danger btn-sm" id="logoutProfileBtn">🚪 Logout / Clear Profile</button>
         </div>
       </div>
-
+      <div class="panel">
+        <h3 style="margin:0 0 8px; color:var(--gold);">#PassG की Stories</h3>
+        <p class="muted" style="margin-top:0;">नई Stories पोस्ट होने के 24 घंटे बाद अपने-आप छिप जाती हैं।</p>
+        <div id="publicProfileStories" style="display:grid; gap:10px;"></div>
+      </div>
       <div class="panel admin-only-storage" id="storage-section">
         <h3 style="margin:0 0 6px;">💾 डेटा स्टोरेज (PassG_DB_V10)</h3>
         <div class="muted" id="storageStatsText">लोड हो रहा है...</div>
@@ -1423,7 +1407,7 @@
       <div id="passg-profile-privacy-section" class="panel" style="margin-top:20px;">
         <h3 style="margin:0 0 8px; font-size:17px; color:var(--gold);">🔒 प्राइवेसी पॉलिसी (Privacy Policy)</h3>
         <p id="passg-privacy-text" style="margin:0 0 12px; font-size:14px; line-height:1.7; color:var(--muted);">
-          #PassG आपकी निजता का सम्मान करता है। देश, क्षेत्र, कहानियाँ, अध्याय और लोगो Firebase Cloud Firestore में रखे जाते हैं और IndexedDB (PassG_DB_V10) में कैश होते हैं। प्रोफ़ाइल, भाषा/थीम, लाइक्स और कमेंट्स इस संस्करण में इसी डिवाइस पर रहते हैं।
+          #PassG आपकी निजता का सम्मान करता है। देश, क्षेत्र, कहानियाँ, अध्याय, प्रोफ़ाइल Stories और लोगो Firebase Cloud Firestore में रखे जाते हैं; प्रोफ़ाइल Stories 24 घंटे बाद छिप जाती हैं। ऑनलाइन गिनती के लिए केवल एक यादृच्छिक browser ID और हाल का समय रखा जाता है। भाषा/थीम, लाइक्स और कमेंट्स इस संस्करण में इसी डिवाइस पर रहते हैं।
         </p>
         <p style="margin:0 0 14px; font-size:14px; line-height:1.7; color:var(--muted);">
           भाषा बदलने पर अनुवाद के लिए Google Translate का उपयोग होता है; Gemini API का उपयोग केवल AI वॉइसओवर के लिए होता है। शहर के आधार पर क्षेत्र चुनने के लिए ऐप ipapi.co को IP-आधारित lookup भेजता है, जिससे सेवा को आपका IP पता दिख सकता है। GPS अनुमति नहीं माँगी जाती।
@@ -1531,8 +1515,10 @@
     <div class="modal">
       <h2 style="margin:0 0 12px;">+ नया अध्याय (Chapter)</h2>
       <input type="hidden" id="chapterStoryId" />
+      <input type="hidden" id="chapterEditId" />
       <div class="field"><label>अध्याय का नाम</label><input type="text" id="chapterTitleInput" class="input" /></div>
       <div class="field"><label>कहानी लिखें</label><textarea id="chapterBodyInput" class="textarea" style="min-height:160px;"></textarea></div>
+      <div class="field"><label>अध्याय फोटो URL (वैकल्पिक)</label><input type="url" id="chapterImageUrlInput" class="input" placeholder="https://example.com/photo.jpg" /></div>
       <div class="field"><label>ऑडियो URL (वैकल्पिक)</label><input type="url" id="chapterAudioUrlInput" class="input" placeholder="https://example.com/audio.mp3" /></div>
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
         <button type="button" class="btn" id="cancelChapterBtn">रद्द करें</button>
@@ -1730,12 +1716,147 @@
       var cloudChapterRecords = {};
       var cloudChapterUnsubscribers = {};
       var cloudSeedPromise = null;
+      var profileStories = [];
+      var profileStoriesUnsubscribe = null;
+      var onlinePresenceUnsubscribe = null;
+      var onlinePresenceStarted = false;
+      var onlinePresenceWriteAvailable = false;
+      var onlinePresenceReadAvailable = false;
+      var onlinePresenceCount = 0;
+      var onlinePresenceWriteFailed = false;
+      var onlinePresenceReadFailed = false;
 
       function makeUniqueId(prefix) {
         var id = window.crypto && typeof window.crypto.randomUUID === "function"
           ? window.crypto.randomUUID()
           : Date.now().toString(36) + Math.random().toString(36).slice(2);
         return prefix + "_" + id;
+      }
+
+      function timestampMillis(value) {
+        if (value && typeof value.toMillis === "function") return value.toMillis();
+        if (value instanceof Date) return value.getTime();
+        var parsed = Number(value);
+        return Number.isFinite(parsed) ? parsed : 0;
+      }
+
+      function renderPublicProfileStories() {
+        var container = document.getElementById("publicProfileStories");
+        if (!container) return;
+        var now = Date.now();
+        var visibleStories = profileStories.filter(function (story) {
+          return timestampMillis(story.expiresAt) > now;
+        }).sort(function (a, b) {
+          return timestampMillis(b.createdAt) - timestampMillis(a.createdAt);
+        });
+        container.replaceChildren();
+        if (!visibleStories.length) {
+          container.textContent = "अभी कोई सक्रिय Story नहीं है।";
+          return;
+        }
+        visibleStories.forEach(function (story) {
+          var card = document.createElement("article");
+          card.style.cssText = "background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;";
+          var imageUrl = safeMediaUrl(story.imageUrl);
+          if (imageUrl) {
+            var image = document.createElement("img");
+            image.src = imageUrl;
+            image.alt = "PassG Story";
+            image.loading = "lazy";
+            image.style.cssText = "width:100%;max-height:360px;object-fit:cover;border-radius:9px;margin-bottom:8px;";
+            card.appendChild(image);
+          }
+          if (story.caption) {
+            var caption = document.createElement("p");
+            caption.textContent = story.caption;
+            caption.style.cssText = "margin:0;line-height:1.6;white-space:pre-wrap;";
+            card.appendChild(caption);
+          }
+          var expiry = document.createElement("div");
+          expiry.className = "muted";
+          expiry.textContent = "पोस्ट के 24 घंटे तक उपलब्ध";
+          expiry.style.marginTop = "6px";
+          card.appendChild(expiry);
+          container.appendChild(card);
+        });
+      }
+
+      function updateOnlinePresenceBadge(count, unavailable) {
+        ["onlineUsersBadge", "onlineUsersStudioBadge"].forEach(function (id) {
+          var badge = document.getElementById(id);
+          if (badge) badge.textContent = unavailable ? "🟢 अभी ऑनलाइन: उपलब्ध नहीं" : "🟢 अभी ऑनलाइन: " + count;
+        });
+      }
+
+      function renderOnlinePresence() {
+        updateOnlinePresenceBadge(
+          onlinePresenceCount,
+          !onlinePresenceWriteAvailable || !onlinePresenceReadAvailable
+        );
+      }
+
+      function startOnlinePresence() {
+        if (onlinePresenceStarted) return;
+        onlinePresenceStarted = true;
+        if (!firebaseAvailable || !cloudDb) {
+          updateOnlinePresenceBadge(0, true);
+          return;
+        }
+        var presenceId;
+        try {
+          presenceId = localStorage.getItem("passg_presence_id");
+          if (!presenceId) {
+            presenceId = makeUniqueId("presence");
+            localStorage.setItem("passg_presence_id", presenceId);
+          }
+        } catch (err) {
+          console.error("Online presence ID could not be stored:", err);
+          updateOnlinePresenceBadge(0, true);
+          return;
+        }
+        function heartbeat() {
+          if (!navigator.onLine) return;
+          cloudDb.collection("presence").doc(presenceId).set({
+            lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+          }).then(function () {
+            onlinePresenceWriteAvailable = true;
+            onlinePresenceWriteFailed = false;
+            renderOnlinePresence();
+          }).catch(function (err) {
+            if (!onlinePresenceWriteFailed) {
+              console.error("Online presence heartbeat failed:", err);
+            }
+            onlinePresenceWriteFailed = true;
+            onlinePresenceWriteAvailable = false;
+            renderOnlinePresence();
+          });
+        }
+        function watchOnlineUsers() {
+          if (onlinePresenceUnsubscribe) onlinePresenceUnsubscribe();
+          var cutoff = firebase.firestore.Timestamp.fromMillis(Date.now() - 2 * 60 * 1000);
+          onlinePresenceUnsubscribe = cloudDb.collection("presence")
+            .where("lastSeen", ">", cutoff)
+            .onSnapshot(function (snapshot) {
+              onlinePresenceCount = snapshot.size;
+              onlinePresenceReadAvailable = true;
+              onlinePresenceReadFailed = false;
+              renderOnlinePresence();
+            }, function (err) {
+              if (!onlinePresenceReadFailed) console.error("Online presence listener failed:", err);
+              onlinePresenceReadFailed = true;
+              onlinePresenceReadAvailable = false;
+              renderOnlinePresence();
+            });
+        }
+        heartbeat();
+        watchOnlineUsers();
+        window.addEventListener("online", heartbeat);
+        window.setInterval(function () {
+          heartbeat();
+          watchOnlineUsers();
+          renderPublicProfileStories();
+          renderAdminProfileStories();
+        }, 60000);
       }
 
       function ensureUniqueContentIds() {
@@ -1801,7 +1922,8 @@
               id: chapter.id,
               title: chapter.title || "",
               body: chapter.body || "",
-              audioUrl: chapter.audioUrl || ""
+              audioUrl: chapter.audioUrl || "",
+              imageUrl: chapter.imageUrl || ""
             });
           }));
         });
@@ -1925,6 +2047,17 @@
         }, function (err) {
           console.error("Firebase stories listener failed:", err);
           showToast("Firebase कहानियाँ पढ़ने में समस्या");
+        });
+
+        profileStoriesUnsubscribe = cloudDb.collection("profileStories").onSnapshot(function (snapshot) {
+          profileStories = snapshot.docs.map(function (doc) {
+            return Object.assign({}, doc.data(), { id: doc.id });
+          });
+          renderPublicProfileStories();
+          renderAdminProfileStories();
+        }, function (err) {
+          console.error("Profile stories listener failed:", err);
+          showToast("Profile Stories पढ़ने में समस्या");
         });
       }
 
@@ -2364,6 +2497,8 @@
         document.getElementById("adminSessionRecovery").style.display =
           showAdminShell && !isAdmin ? "flex" : "none";
         renderAdminDashboard();
+        renderAdminProfileStories();
+        renderPublicProfileStories();
         document.getElementById("homeAddCardBtn").style.display = isAdmin ? "inline-flex" : "none";
         document.getElementById("storyDetailAdminBtns").style.display = isAdmin ? "flex" : "none";
         renderLogoAndAvatar();
@@ -2417,6 +2552,69 @@
           actions.append(editButton, chapterButton);
           row.append(title, actions);
           list.appendChild(row);
+          (story.chapters || []).forEach(function (chapter) {
+            var chapterRow = document.createElement("div");
+            chapterRow.className = "passg-admin-story-row";
+            chapterRow.style.paddingLeft = "18px";
+            var chapterTitle = document.createElement("span");
+            chapterTitle.textContent = "↳ " + (chapter.title || "अध्याय");
+            var chapterActions = document.createElement("div");
+            chapterActions.className = "passg-admin-story-actions";
+            var editChapterButton = document.createElement("button");
+            editChapterButton.type = "button";
+            editChapterButton.className = "btn btn-blue btn-sm";
+            editChapterButton.textContent = "अध्याय एडिट";
+            editChapterButton.addEventListener("click", function () { openChapterModal(story.id, chapter.id); });
+            var deleteChapterButton = document.createElement("button");
+            deleteChapterButton.type = "button";
+            deleteChapterButton.className = "btn btn-danger btn-sm";
+            deleteChapterButton.textContent = "अध्याय हटाएँ";
+            deleteChapterButton.addEventListener("click", function () {
+              requireFirebaseAdmin();
+              cloudDb.collection("stories").doc(story.id).collection("chapters").doc(chapter.id).delete()
+                .then(function () {
+                  story.chapters = (story.chapters || []).filter(function (item) { return item.id !== chapter.id; });
+                  saveState();
+                  renderAll();
+                  showToast("अध्याय हटाया गया");
+                }).catch(cloudWriteFailed);
+            });
+            chapterActions.append(editChapterButton, deleteChapterButton);
+            chapterRow.append(chapterTitle, chapterActions);
+            list.appendChild(chapterRow);
+          });
+        });
+      }
+
+      function renderAdminProfileStories() {
+        var container = document.getElementById("adminProfileStoriesList");
+        if (!container) return;
+        var now = Date.now();
+        var activeStories = profileStories.filter(function (story) {
+          return timestampMillis(story.expiresAt) > now;
+        }).sort(function (a, b) {
+          return timestampMillis(b.createdAt) - timestampMillis(a.createdAt);
+        });
+        container.replaceChildren();
+        if (!activeStories.length) {
+          container.textContent = "अभी कोई सक्रिय Story नहीं है।";
+          return;
+        }
+        activeStories.forEach(function (story) {
+          var row = document.createElement("div");
+          row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #293548;padding:8px 0;";
+          var caption = document.createElement("span");
+          caption.textContent = story.caption || "Photo Story";
+          var removeButton = document.createElement("button");
+          removeButton.type = "button";
+          removeButton.className = "btn btn-danger btn-sm";
+          removeButton.textContent = "हटाएँ";
+          removeButton.addEventListener("click", function () {
+            requireFirebaseAdmin();
+            cloudDb.collection("profileStories").doc(story.id).delete().catch(cloudWriteFailed);
+          });
+          row.append(caption, removeButton);
+          container.appendChild(row);
         });
       }
 
@@ -2790,7 +2988,17 @@
         document.getElementById("readerTitle").textContent = readerTranslated ? tText(ch.title) : ch.title;
         document.getElementById("readerMeta").textContent = tText(s.title) + " • " + (s.views || 0) + " views";
         var rc = document.getElementById("readerContent");
-        rc.textContent = readerTranslated ? tText(ch.body) : ch.body;
+        rc.replaceChildren();
+        var chapterImageUrl = safeMediaUrl(ch.imageUrl);
+        if (chapterImageUrl) {
+          var chapterImage = document.createElement("img");
+          chapterImage.src = chapterImageUrl;
+          chapterImage.alt = tText(ch.title);
+          chapterImage.loading = "lazy";
+          chapterImage.style.cssText = "max-width:100%;max-height:420px;object-fit:contain;display:block;margin:0 auto 14px;border-radius:10px;";
+          rc.appendChild(chapterImage);
+        }
+        rc.appendChild(document.createTextNode(readerTranslated ? tText(ch.body) : ch.body));
         rc.style.fontSize = (state.settings.fontSize || 19) + "px";
         rc.classList.toggle("paper-mode", !!state.settings.paperMode);
         var readerAudio = document.getElementById("readerAudio");
@@ -3036,11 +3244,19 @@
         openModal("storyModal");
       }
 
-      function openChapterModal(storyId) {
+      function openChapterModal(storyId, chapterId) {
+        var story = state.stories.find(function (item) { return item.id === storyId; });
+        var chapter = story && chapterId
+          ? (story.chapters || []).find(function (item) { return item.id === chapterId; })
+          : null;
         document.getElementById("chapterStoryId").value = storyId;
-        document.getElementById("chapterTitleInput").value = "";
-        document.getElementById("chapterBodyInput").value = "";
-        document.getElementById("chapterAudioUrlInput").value = "";
+        document.getElementById("chapterEditId").value = chapter ? chapter.id : "";
+        document.getElementById("chapterTitleInput").value = chapter ? chapter.title || "" : "";
+        document.getElementById("chapterBodyInput").value = chapter ? chapter.body || "" : "";
+        document.getElementById("chapterImageUrlInput").value = chapter ? chapter.imageUrl || "" : "";
+        document.getElementById("chapterAudioUrlInput").value = chapter ? chapter.audioUrl || "" : "";
+        document.querySelector("#chapterModal h2").textContent = chapter ? "अध्याय एडिट करें" : "+ नया अध्याय (Chapter)";
+        document.getElementById("saveChapterBtn").textContent = chapter ? "बदलाव सेव करें" : "चैप्टर जोड़ें";
         openModal("chapterModal");
       }
 
@@ -3419,22 +3635,70 @@
           var sid = document.getElementById("chapterStoryId").value;
           var s = state.stories.find(function (x) { return x.id === sid; });
           if (!s) return;
+          var chapterId = document.getElementById("chapterEditId").value;
           var title = document.getElementById("chapterTitleInput").value.trim();
           var body = document.getElementById("chapterBodyInput").value.trim();
+          var imageInput = document.getElementById("chapterImageUrlInput").value.trim();
+          var imageUrl = imageInput ? safeMediaUrl(imageInput) : "";
           var audioInput = document.getElementById("chapterAudioUrlInput").value.trim();
           var audioUrl = audioInput ? safeMediaUrl(audioInput) : "";
-          if (!title || (!body && !audioUrl)) { showToast("अध्याय का नाम और कहानी या ऑडियो URL डालें!"); return; }
+          if (!title || (!body && !audioUrl && !imageUrl)) { showToast("अध्याय का नाम और कहानी, फोटो या ऑडियो डालें!"); return; }
+          if (imageInput && !imageUrl) { showToast("फोटो के लिए सही HTTP/HTTPS URL डालें"); return; }
           if (audioInput && !audioUrl) { showToast("ऑडियो के लिए सही HTTP/HTTPS URL डालें"); return; }
-          var chapter = { id: makeUniqueId("ch"), title: title, body: body, audioUrl: audioUrl };
-          s.chapters.push(chapter);
-          closeModal("chapterModal");
-          saveState();
-          renderAll();
+          var chapter = {
+            id: chapterId || makeUniqueId("ch"),
+            title: title,
+            body: body,
+            audioUrl: audioUrl,
+            imageUrl: imageUrl
+          };
           try {
             requireFirebaseAdmin();
             await cloudDb.collection("stories").doc(sid).collection("chapters").doc(chapter.id).set(chapter);
-            showToast("✅ नया अध्याय Firebase में जुड़ गया!");
+            if (!Array.isArray(s.chapters)) s.chapters = [];
+            var existingIndex = s.chapters.findIndex(function (item) { return item.id === chapter.id; });
+            if (existingIndex === -1) s.chapters.push(chapter);
+            else s.chapters[existingIndex] = chapter;
+            closeModal("chapterModal");
+            saveState();
+            renderAll();
+            showToast(chapterId ? "अध्याय अपडेट हुआ!" : "✅ नया अध्याय Firebase में जुड़ गया!");
           } catch (err) { cloudWriteFailed(err); }
+        });
+
+        document.getElementById("adminProfileStoryPostBtn").addEventListener("click", async function () {
+          var captionInput = document.getElementById("adminProfileStoryCaption");
+          var imageInput = document.getElementById("adminProfileStoryImage");
+          var caption = captionInput.value.trim();
+          var imageUrlInput = imageInput.value.trim();
+          var imageUrl = imageUrlInput ? safeMediaUrl(imageUrlInput) : "";
+          if (imageUrlInput && !imageUrl) {
+            showToast("फोटो के लिए सही HTTP/HTTPS URL डालें");
+            return;
+          }
+          if (!caption && !imageUrl) {
+            showToast("Story में टेक्स्ट या फोटो डालें");
+            return;
+          }
+          var postButton = document.getElementById("adminProfileStoryPostBtn");
+          postButton.disabled = true;
+          var storyId = makeUniqueId("profile");
+          try {
+            requireFirebaseAdmin();
+            await cloudDb.collection("profileStories").doc(storyId).set({
+              caption: caption,
+              imageUrl: imageUrl,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+              expiresAt: firebase.firestore.Timestamp.fromMillis(Date.now() + 24 * 60 * 60 * 1000)
+            });
+            captionInput.value = "";
+            imageInput.value = "";
+            showToast("✅ आपकी Story 24 घंटे के लिए पोस्ट हो गई!");
+          } catch (err) {
+            cloudWriteFailed(err);
+          } finally {
+            postButton.disabled = false;
+          }
         });
 
         // Custom Logo Upload Modal
@@ -3568,6 +3832,7 @@
         }
         setTheme(state.settings.theme || "noir");
         startCloudSync();
+        startOnlinePresence();
         if (firebaseAuth) {
           firebaseAuth.onAuthStateChanged(function (user) {
             var approvedSession = localStorage.getItem("passg_admin_session") === "1" ||
