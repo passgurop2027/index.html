@@ -4250,7 +4250,11 @@
     if (platform === "whatsapp") {
       window.open(`https://api.whatsapp.com/send?text=${encodedText}`, "_blank", "noopener");
     } else if (platform === "facebook") {
-      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`, "_blank", "noopener");
+      if (typeof navigator.share === "function") {
+        navigator.share({ title: "#PassG App", text: APP_SHARE_TEXT, url: APP_SHARE_URL }).catch(() => {});
+      } else {
+        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`, "_blank", "noopener");
+      }
     } else if (platform === "telegram") {
       window.open(`https://t.me/share/url?url=${encodedUrl}&text=${encodedOnlyText}`, "_blank", "noopener");
     } else if (platform === "more") {
