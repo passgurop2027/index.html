@@ -1185,7 +1185,7 @@
   <!-- STICKY HEADER -->
   <header class="app-header">
     <div class="header-row">
-      <div class="brand" id="brandTapBtn">
+      <div class="brand" id="brandTapBtn" title="5 बार टैप करके एडमिन लॉगिन खोलें">
         <div class="brand-logo" id="brandLogoBox">PG</div>
         <div class="brand-text">
           <span class="brand-name">#PassG</span>
@@ -2007,6 +2007,7 @@
 
       function safeMediaUrl(value) {
         if (!value) return "";
+        if (/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(value)) return value;
         try {
           var url = new URL(value, window.location.href);
           return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
@@ -3133,6 +3134,15 @@
 
       /* ========= BIND ALL EVENT LISTENERS CLEANLY ========= */
       function bindEvents() {
+        document.getElementById("brandTapBtn").addEventListener("click", function () {
+          brandTapCount++;
+          clearTimeout(brandTapTimer);
+          brandTapTimer = setTimeout(function () { brandTapCount = 0; }, 1600);
+          if (brandTapCount >= 5) {
+            brandTapCount = 0;
+            window.location.href = "admin.html";
+          }
+        });
         // Theme pills
         document.querySelectorAll(".theme-btn").forEach(function (btn) {
           btn.addEventListener("click", function () {
