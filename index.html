@@ -3704,9 +3704,9 @@
 <!-- Always Online Overlay (No Internet Screen) -->
 <div id="passg-offline-screen" style="display:none; position:fixed; inset:0; z-index:999999; background:#0b0e14; color:#ffffff; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; font-family:sans-serif;">
   <div style="font-size:48px; margin-bottom:12px;">📶</div>
-  <h2 style="margin:0 0 8px 0; font-size:22px; color:#f59e0b;">इंटरनेट कनेक्शन बंद है</h2>
+  <h2 style="margin:0 0 8px 0; font-size:22px; color:#f59e0b;">आप ऑफलाइन हैं</h2>
   <p style="margin:0 0 20px 0; font-size:15px; color:#cbd5e1; max-width:300px; line-height:1.5;">
-    कृपया <b>#PassG</b> चलाने और ताज़ा कहानियाँ पढ़ने के लिए अपना मोबाइल डेटा या Wi-Fi चालू करें।
+    कृपया अपना मोबाइल डेटा या Wi-Fi चालू करें। इंटरनेट वापस आते ही यह संदेश हट जाएगा।
   </p>
   <button onclick="checkPassGInternet()" style="background:#f59e0b; color:#0b0e14; border:none; padding:12px 28px; border-radius:10px; font-size:15px; font-weight:bold; cursor:pointer;">
     दोबारा कोशिश करें (Retry)
@@ -3714,18 +3714,52 @@
 </div>
 
 <script>
-  function checkPassGInternet() {
+  var passgNetworkCheckSequence = 0;
+
+  async function checkPassGInternet() {
     const offlineScreen = document.getElementById('passg-offline-screen');
-    if (navigator.onLine) {
-      offlineScreen.style.display = 'none';
-      document.body.style.overflow = '';
-    } else {
+    const checkSequence = ++passgNetworkCheckSequence;
+    function showOfflineMessage() {
       offlineScreen.style.display = 'flex';
       document.body.style.overflow = 'hidden';
     }
+    function hideOfflineMessage() {
+      offlineScreen.style.display = 'none';
+      document.body.style.overflow = '';
+    }
+
+    if (!navigator.onLine) {
+      showOfflineMessage();
+      return false;
+    }
+
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const options = { method: 'HEAD', cache: 'no-store' };
+    if (controller) options.signal = controller.signal;
+    let timeoutId;
+    try {
+      await Promise.race([
+        fetch(window.location.origin + window.location.pathname, options),
+        new Promise(function (_, reject) {
+          timeoutId = window.setTimeout(function () {
+            if (controller) controller.abort();
+            reject(new Error('Network check timed out'));
+          }, 4000);
+        })
+      ]);
+      if (checkSequence !== passgNetworkCheckSequence) return false;
+      hideOfflineMessage();
+      return true;
+    } catch (err) {
+      if (checkSequence !== passgNetworkCheckSequence) return false;
+      showOfflineMessage();
+      return false;
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
   }
 
-  // पेज लोड होते ही और इंटरनेट आने-जाने पर तुरंत चेक करें
+  // इंटरनेट न होने पर संदेश दिखाएँ; कनेक्शन लौटने पर वास्तविक साइट कनेक्शन जाँचें।
   window.addEventListener('load', checkPassGInternet);
   window.addEventListener('online', checkPassGInternet);
   window.addEventListener('offline', checkPassGInternet);
