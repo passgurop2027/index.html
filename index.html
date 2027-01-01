@@ -1375,8 +1375,9 @@
 
       <div class="panel">
         <h3 style="margin:0 0 8px; font-size:15px;" id="uiCommentsTitle">💬 टिप्पणियाँ (Comments)</h3>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="commentInput" class="input" placeholder="अपनी राय लिखें..." />
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="commentNameInput" class="input" placeholder="अपना नाम लिखें (जरूरी)" maxlength="40" style="flex:1 1 140px;" />
+          <input type="text" id="commentInput" class="input" placeholder="अपनी राय लिखें..." style="flex:2 1 180px;" />
           <button type="button" class="btn btn-primary btn-sm" id="postCommentBtn">भेजें</button>
         </div>
         <div id="commentsList"></div>
@@ -1625,6 +1626,21 @@
         fr: { sub: "Histoires Historiques & Crime", stories: "Histoires à la Une", home: "Accueil", search: "Rechercher", profile: "Profil", privacy: "Confidentialité", saved: "Enregistrées", country: "🌍 Pays", region: "📍 Région", comments: "💬 Commentaires", original: "Original", translated: "Traduit", searchPh: "Rechercher pays, ville ou histoire...", listen: "Écouter", stop: "Arrêter" }
       };
 
+      var OFFLINE_UI = {
+        hi: { title: "आप अभी ऑफलाइन हैं", text: "कहानियों का आनंद लेने के लिए कृपया अपना इंटरनेट चालू करें। इंटरनेट चालू होने के बाद दोबारा कोशिश करें।", retry: "दोबारा कोशिश करें", name: "अपना नाम लिखें (जरूरी)", comment: "अपनी राय लिखें..." },
+        en: { title: "You are currently offline", text: "Please turn on your internet connection to enjoy the stories. Try again after the internet is restored.", retry: "Try again", name: "Enter your name (required)", comment: "Write your comment..." },
+        ur: { title: "آپ فی الحال آف لائن ہیں", text: "کہانیاں پڑھنے کے لیے براہ کرم انٹرنیٹ چالو کریں۔ انٹرنیٹ واپس آنے کے بعد دوبارہ کوشش کریں۔", retry: "دوبارہ کوشش کریں", name: "اپنا نام لکھیں (ضروری)", comment: "اپنی رائے لکھیں..." },
+        ar: { title: "أنت غير متصل بالإنترنت الآن", text: "يرجى تشغيل الإنترنت للاستمتاع بالقصص. حاول مرة أخرى بعد استعادة الاتصال.", retry: "حاول مرة أخرى", name: "اكتب اسمك (مطلوب)", comment: "اكتب تعليقك..." },
+        mr: { title: "तुम्ही सध्या ऑफलाइन आहात", text: "कथा आनंदाने वाचण्यासाठी कृपया इंटरनेट चालू करा. इंटरनेट सुरू झाल्यावर पुन्हा प्रयत्न करा.", retry: "पुन्हा प्रयत्न करा", name: "तुमचे नाव लिहा (आवश्यक)", comment: "तुमची प्रतिक्रिया लिहा..." },
+        gu: { title: "તમે હમણાં ઑફલાઇન છો", text: "વાર્તાઓનો આનંદ લેવા માટે કૃપા કરીને ઇન્ટરનેટ ચાલુ કરો. ઇન્ટરનેટ પાછું આવે તે પછી ફરી પ્રયાસ કરો.", retry: "ફરી પ્રયાસ કરો", name: "તમારું નામ લખો (જરૂરી)", comment: "તમારી राय લખો..." },
+        bn: { title: "আপনি এখন অফলাইন", text: "গল্প উপভোগ করতে আপনার ইন্টারনেট চালু করুন। ইন্টারনেট ফিরে এলে আবার চেষ্টা করুন।", retry: "আবার চেষ্টা করুন", name: "আপনার নাম লিখুন (প্রয়োজন)", comment: "আপনার মতামত লিখুন..." },
+        pa: { title: "ਤੁਸੀਂ ਹੁਣੇ ਆਫਲਾਈਨ ਹੋ", text: "ਕਹਾਣੀਆਂ ਦਾ ਆਨੰਦ ਲੈਣ ਲਈ ਕਿਰਪਾ ਕਰਕੇ ਇੰਟਰਨੈਟ ਚਾਲੂ ਕਰੋ। ਇੰਟਰਨੈਟ ਵਾਪਸ ਆਉਣ ਤੋਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।", retry: "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ", name: "ਆਪਣਾ ਨਾਮ ਲਿਖੋ (ਲਾਜ਼ਮੀ)", comment: "ਆਪਣਾ ਵਿਚਾਰ ਲਿਖੋ..." },
+        ta: { title: "நீங்கள் இப்போது ஆஃப்லைனில் உள்ளீர்கள்", text: "கதைகளை அனுபவிக்க இணையத்தை இயக்கவும். இணையம் திரும்பிய பிறகு மீண்டும் முயற்சிக்கவும்.", retry: "மீண்டும் முயற்சி செய்", name: "உங்கள் பெயரை எழுதுங்கள் (தேவை)", comment: "உங்கள் கருத்தை எழுதுங்கள்..." },
+        te: { title: "మీరు ఇప్పుడు ఆఫ్‌లైన్‌లో ఉన్నారు", text: "కథలను ఆస్వాదించడానికి ఇంటర్నెట్‌ను ప్రారంభించండి. ఇంటర్నెట్ తిరిగి వచ్చిన తర్వాత మళ్లీ ప్రయత్నించండి.", retry: "మళ్లీ ప్రయత్నించండి", name: "మీ పేరు రాయండి (తప్పనిసరి)", comment: "మీ అభిప్రాయం రాయండి..." },
+        es: { title: "Ahora estás sin conexión", text: "Activa tu internet para disfrutar de las historias. Inténtalo de nuevo cuando se restablezca la conexión.", retry: "Intentar de nuevo", name: "Escribe tu nombre (obligatorio)", comment: "Escribe tu comentario..." },
+        fr: { title: "Vous êtes hors ligne", text: "Activez votre connexion Internet pour profiter des histoires. Réessayez lorsque la connexion est rétablie.", retry: "Réessayer", name: "Saisissez votre nom (obligatoire)", comment: "Écrivez votre commentaire..." }
+      };
+
       /* ========= DEFAULT DATA ========= */
       var DEFAULT_DATA = {
         countries: [
@@ -1727,6 +1743,8 @@
       var cloudStoryRecords = {};
       var cloudChapterRecords = {};
       var cloudChapterUnsubscribers = {};
+      var cloudCommentRecords = {};
+      var cloudCommentUnsubscribers = {};
       var cloudSeedPromise = null;
       var profileStories = [];
       var profileStoriesUnsubscribe = null;
@@ -2056,11 +2074,30 @@
         state.stories = Object.keys(cloudStoryRecords).map(function (storyId) {
           var local = state.stories.find(function (item) { return item.id === storyId; });
           return Object.assign({}, cloudStoryRecords[storyId], {
-            chapters: cloudChapterRecords[storyId] || (local && local.chapters) || []
+            chapters: cloudChapterRecords[storyId] || (local && local.chapters) || [],
+            comments: cloudCommentRecords[storyId] || (local && local.comments) || []
           });
         });
         saveState();
         renderAll();
+      }
+
+      function watchCloudComments(storyId) {
+        if (!firebaseAvailable || cloudCommentUnsubscribers[storyId]) return;
+        cloudCommentUnsubscribers[storyId] = cloudDb.collection("stories").doc(storyId)
+          .collection("comments").onSnapshot(function (snapshot) {
+            cloudCommentRecords[storyId] = snapshot.docs.map(function (commentDoc) {
+              return Object.assign({}, commentDoc.data(), { id: commentDoc.id });
+            }).sort(function (a, b) {
+              var at = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
+              var bt = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+              return bt - at;
+            });
+            applyCloudStories();
+          }, function (err) {
+            console.error("Public comments listener failed:", err);
+            showToast("सार्वजनिक टिप्पणियाँ पढ़ने में समस्या");
+          });
       }
 
       function startCloudSync() {
@@ -2101,10 +2138,16 @@
               cloudChapterUnsubscribers[storyId]();
               delete cloudChapterUnsubscribers[storyId];
               delete cloudChapterRecords[storyId];
+              if (cloudCommentUnsubscribers[storyId]) {
+                cloudCommentUnsubscribers[storyId]();
+                delete cloudCommentUnsubscribers[storyId];
+              }
+              delete cloudCommentRecords[storyId];
             }
           });
           cloudStoryRecords = nextRecords;
           Object.keys(nextRecords).forEach(function (storyId) {
+            watchCloudComments(storyId);
             if (cloudChapterUnsubscribers[storyId]) return;
             cloudChapterUnsubscribers[storyId] = cloudDb.collection("stories").doc(storyId)
               .collection("chapters").onSnapshot(function (chapterSnapshot) {
@@ -2494,6 +2537,12 @@
         document.getElementById("uiCommentsTitle").textContent = ui.comments;
         document.getElementById("searchInput").placeholder = ui.searchPh;
         readerTranslated = code !== "hi";
+        var offlineUi = OFFLINE_UI[code] || OFFLINE_UI.hi;
+        var commentNameInput = document.getElementById("commentNameInput");
+        var commentInput = document.getElementById("commentInput");
+        if (commentNameInput) commentNameInput.placeholder = offlineUi.name;
+        if (commentInput) commentInput.placeholder = offlineUi.comment;
+        if (typeof window.updatePassGOfflineLanguage === "function") window.updatePassGOfflineLanguage(code);
         saveState();
         renderAll();
         if (typeof window.changePassGLanguage === "function") window.changePassGLanguage(code);
@@ -2664,6 +2713,10 @@
           nameInput.readOnly = !!savedName && savedName !== "PassG Reader";
           if (nameInput.readOnly) nameInput.title = "आपका नाम सेव और लॉक हो चुका है";
           else nameInput.removeAttribute("title");
+        }
+        var commentNameInput = document.getElementById("commentNameInput");
+        if (commentNameInput && savedName && savedName !== "PassG Reader") {
+          commentNameInput.value = savedName;
         }
       }
 
@@ -3039,12 +3092,32 @@
         (story.comments || []).forEach(function (c) {
           var div = document.createElement("div");
           div.className = "comment-card";
-          var avHtml = c.photo
-            ? '<img src="' + c.photo + '" alt="U"/>'
-            : (c.author || "U").charAt(0).toUpperCase();
-          div.innerHTML =
-            '<div class="comment-avatar">' + avHtml + '</div>' +
-            '<div><strong>' + c.author + '</strong> <span class="muted" style="font-size:11px;">' + (c.time || "") + '</span><div style="font-size:13px; margin-top:2px;">' + c.text + '</div></div>';
+          var avatar = document.createElement("div");
+          avatar.className = "comment-avatar";
+          if (c.photo) {
+            var image = document.createElement("img");
+            image.src = c.photo;
+            image.alt = "User";
+            avatar.appendChild(image);
+          } else {
+            avatar.textContent = (c.author || "U").charAt(0).toUpperCase();
+          }
+          var body = document.createElement("div");
+          var author = document.createElement("strong");
+          author.textContent = c.author || "User";
+          var time = document.createElement("span");
+          time.className = "muted";
+          time.style.fontSize = "11px";
+          time.textContent = " " + (c.time || "");
+          var text = document.createElement("div");
+          text.style.fontSize = "13px";
+          text.style.marginTop = "2px";
+          text.textContent = c.text || "";
+          body.appendChild(author);
+          body.appendChild(time);
+          body.appendChild(text);
+          div.appendChild(avatar);
+          div.appendChild(body);
           list.appendChild(div);
         });
       }
@@ -3387,22 +3460,51 @@
           }
         });
         document.getElementById("postCommentBtn").addEventListener("click", function () {
+          var nameInput = document.getElementById("commentNameInput");
           var inp = document.getElementById("commentInput");
+          var name = nameInput.value.trim();
           var txt = inp.value.trim();
-          if (!txt) return;
+          if (!name) {
+            showToast("कृपया पहले अपना नाम लिखें");
+            nameInput.focus();
+            return;
+          }
+          if (!txt) {
+            showToast("कृपया टिप्पणी लिखें");
+            inp.focus();
+            return;
+          }
           var s = state.stories.find(function (x) { return x.id === currentStoryId; });
           if (!s) return;
+          state.profile.name = name;
+          nameInput.value = name;
           if (!s.comments) s.comments = [];
-          s.comments.unshift({
-            author: state.profile.name || "PassG Reader",
+          var comment = {
+            id: "comment_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8),
+            author: name,
             photo: state.profile.photo || "",
             text: txt,
             time: "अभी"
-          });
+          };
+          s.comments.unshift(comment);
           inp.value = "";
           saveState();
           renderComments(s);
-          showToast("टिप्पणी जुड़ गई!");
+          renderLogoAndAvatar();
+          if (firebaseAvailable && cloudDb) {
+            cloudDb.collection("stories").doc(s.id).collection("comments").doc(comment.id).set({
+              id: comment.id,
+              author: comment.author,
+              photo: comment.photo,
+              text: comment.text,
+              time: comment.time,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(function () {
+              showToast("टिप्पणी सार्वजनिक रूप से जुड़ गई!");
+            }).catch(cloudWriteFailed);
+          } else {
+            showToast("टिप्पणी इस डिवाइस पर सेव हो गई!");
+          }
         });
 
         // Profile name
@@ -3704,17 +3806,50 @@
 <!-- Always Online Overlay (No Internet Screen) -->
 <div id="passg-offline-screen" style="display:none; position:fixed; inset:0; z-index:999999; background:#0b0e14; color:#ffffff; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; font-family:sans-serif;">
   <div style="font-size:48px; margin-bottom:12px;">📶</div>
-  <h2 style="margin:0 0 8px 0; font-size:22px; color:#f59e0b;">आप अभी ऑफलाइन हैं</h2>
-  <p style="margin:0 0 20px 0; font-size:15px; color:#cbd5e1; max-width:300px; line-height:1.5;">
+  <h2 id="passg-offline-title" style="margin:0 0 8px 0; font-size:22px; color:#f59e0b;">आप अभी ऑफलाइन हैं</h2>
+  <p id="passg-offline-text" style="margin:0 0 20px 0; font-size:15px; color:#cbd5e1; max-width:300px; line-height:1.5;">
     कहानियों का आनंद लेने के लिए कृपया अपना इंटरनेट चालू करें। इंटरनेट चालू होने के बाद दोबारा कोशिश करें।
   </p>
-  <button onclick="checkPassGInternet()" style="background:#f59e0b; color:#0b0e14; border:none; padding:12px 28px; border-radius:10px; font-size:15px; font-weight:bold; cursor:pointer;">
+  <button id="passg-offline-retry" onclick="checkPassGInternet()" style="background:#f59e0b; color:#0b0e14; border:none; padding:12px 28px; border-radius:10px; font-size:15px; font-weight:bold; cursor:pointer;">
     दोबारा कोशिश करें (Retry)
   </button>
 </div>
 
 <script>
   var passgNetworkCheckSequence = 0;
+  var passgOfflineUi = {
+    hi: ["आप अभी ऑफलाइन हैं", "कहानियों का आनंद लेने के लिए कृपया अपना इंटरनेट चालू करें। इंटरनेट चालू होने के बाद दोबारा कोशिश करें।", "दोबारा कोशिश करें"],
+    en: ["You are currently offline", "Please turn on your internet connection to enjoy the stories. Try again after the internet is restored.", "Try again"],
+    ur: ["آپ فی الحال آف لائن ہیں", "کہانیاں پڑھنے کے لیے براہ کرم انٹرنیٹ چالو کریں۔ انٹرنیٹ واپس آنے کے بعد دوبارہ کوشش کریں۔", "دوبارہ کوشش کریں"],
+    ar: ["أنت غير متصل بالإنترنت الآن", "يرجى تشغيل الإنترنت للاستمتاع بالقصص. حاول مرة أخرى بعد استعادة الاتصال.", "حاول مرة أخرى"],
+    mr: ["तुम्ही सध्या ऑफलाइन आहात", "कथा आनंदाने वाचण्यासाठी कृपया इंटरनेट चालू करा. इंटरनेट सुरू झाल्यावर पुन्हा प्रयत्न करा.", "पुन्हा प्रयत्न करा"],
+    gu: ["તમે હમણાં ઑફલાઇન છો", "વાર્તાઓનો આનંદ લેવા માટે કૃપા કરીને ઇન્ટરનેટ ચાલુ કરો. ઇન્ટરનેટ પાછું આવે તે પછી ફરી પ્રયાસ કરો.", "ફરી પ્રયાસ કરો"],
+    bn: ["আপনি এখন অফলাইন", "গল্প উপভোগ করতে আপনার ইন্টারনেট চালু করুন। ইন্টারনেট ফিরে এলে আবার চেষ্টা করুন।", "আবার চেষ্টা করুন"],
+    pa: ["ਤੁਸੀਂ ਹੁਣੇ ਆਫਲਾਈਨ ਹੋ", "ਕਹਾਣੀਆਂ ਦਾ ਆਨੰਦ ਲੈਣ ਲਈ ਕਿਰਪਾ ਕਰਕੇ ਇੰਟਰਨੈਟ ਚਾਲੂ ਕਰੋ। ਇੰਟਰਨੈਟ ਵਾਪਸ ਆਉਣ ਤੋਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।", "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ"],
+    ta: ["நீங்கள் இப்போது ஆஃப்லைனில் உள்ளீர்கள்", "கதைகளை அனுபவிக்க இணையத்தை இயக்கவும். இணையம் திரும்பிய பிறகு மீண்டும் முயற்சிக்கவும்.", "மீண்டும் முயற்சி செய்"],
+    te: ["మీరు ఇప్పుడు ఆఫ్‌లైన్‌లో ఉన్నారు", "కథలను ఆస్వాదించడానికి ఇంటర్నెట్‌ను ప్రారంభించండి. ఇంటర్నెట్ తిరిగి వచ్చిన తర్వాత మళ్లీ ప్రయత్నించండి.", "మళ్లీ ప్రయత్నించండి"],
+    es: ["Ahora estás sin conexión", "Activa tu internet para disfrutar de las historias. Inténtalo de nuevo cuando se restablezca la conexión.", "Intentar de nuevo"],
+    fr: ["Vous êtes hors ligne", "Activez votre connexion Internet pour profiter des histoires. Réessayez lorsque la connexion est rétablie.", "Réessayer"]
+  };
+
+  function updatePassGOfflineLanguage(code) {
+    if (!code) {
+      try {
+        var saved = JSON.parse(localStorage.getItem('passg_fallback_v10') || '{}');
+        code = saved.settings && saved.settings.lang ? saved.settings.lang : 'hi';
+      } catch (err) {
+        code = 'hi';
+      }
+    }
+    var ui = passgOfflineUi[code] || passgOfflineUi.hi;
+    var title = document.getElementById('passg-offline-title');
+    var text = document.getElementById('passg-offline-text');
+    var retry = document.getElementById('passg-offline-retry');
+    if (title) title.textContent = ui[0];
+    if (text) text.textContent = ui[1];
+    if (retry) retry.textContent = ui[2];
+  }
+  window.updatePassGOfflineLanguage = updatePassGOfflineLanguage;
 
   async function checkPassGInternet() {
     const offlineScreen = document.getElementById('passg-offline-screen');
@@ -3760,7 +3895,10 @@
   }
 
   // इंटरनेट न होने पर संदेश दिखाएँ; कनेक्शन लौटने पर वास्तविक साइट कनेक्शन जाँचें।
-  window.addEventListener('load', checkPassGInternet);
+  window.addEventListener('load', function () {
+    updatePassGOfflineLanguage();
+    checkPassGInternet();
+  });
   window.addEventListener('online', checkPassGInternet);
   window.addEventListener('offline', checkPassGInternet);
 

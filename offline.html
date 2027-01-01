@@ -37,11 +37,36 @@
 <body>
   <main>
     <div class="icon" aria-hidden="true">📶</div>
-    <h1>आप अभी ऑफलाइन हैं</h1>
-    <p>कहानियों का आनंद लेने के लिए कृपया अपना इंटरनेट चालू करें। इंटरनेट चालू होने के बाद दोबारा कोशिश करें।</p>
-    <button type="button" onclick="location.reload()">दोबारा कोशिश करें</button>
+    <h1 id="offlineTitle">आप अभी ऑफलाइन हैं</h1>
+    <p id="offlineText">कहानियों का आनंद लेने के लिए कृपया अपना इंटरनेट चालू करें। इंटरनेट चालू होने के बाद दोबारा कोशिश करें।</p>
+    <button id="offlineRetry" type="button" onclick="location.reload()">दोबारा कोशिश करें</button>
   </main>
   <script>
+    var offlineUi = {
+      hi: ["आप अभी ऑफलाइन हैं", "कहानियों का आनंद लेने के लिए कृपया अपना इंटरनेट चालू करें। इंटरनेट चालू होने के बाद दोबारा कोशिश करें।", "दोबारा कोशिश करें"],
+      en: ["You are currently offline", "Please turn on your internet connection to enjoy the stories. Try again after the internet is restored.", "Try again"],
+      ur: ["آپ فی الحال آف لائن ہیں", "کہانیاں پڑھنے کے لیے براہ کرم انٹرنیٹ چالو کریں۔ انٹرنیٹ واپس آنے کے بعد دوبارہ کوشش کریں۔", "دوبارہ کوشش کریں"],
+      ar: ["أنت غير متصل بالإنترنت الآن", "يرجى تشغيل الإنترنت للاستمتاع بالقصص. حاول مرة أخرى بعد استعادة الاتصال.", "حاول مرة أخرى"],
+      mr: ["तुम्ही सध्या ऑफलाइन आहात", "कथा आनंदाने वाचण्यासाठी कृपया इंटरनेट चालू करा. इंटरनेट सुरू झाल्यावर पुन्हा प्रयत्न करा.", "पुन्हा प्रयत्न करा"],
+      gu: ["તમે હમણાં ઑફલાઇન છો", "વાર્તાઓનો આનંદ લેવા માટે કૃપા કરીને ઇન્ટરનેટ ચાલુ કરો. ઇન્ટરનેટ પાછું આવે તે પછી ફરી પ્રયાસ કરો.", "ફરી પ્રયાસ કરો"],
+      bn: ["আপনি এখন অফলাইন", "গল্প উপভোগ করতে আপনার ইন্টারনেট চালু করুন। ইন্টারনেট ফিরে এলে আবার চেষ্টা করুন।", "আবার চেষ্টা করুন"],
+      pa: ["ਤੁਸੀਂ ਹੁਣੇ ਆਫਲਾਈਨ ਹੋ", "ਕਹਾਣੀਆਂ ਦਾ ਆਨੰਦ ਲੈਣ ਲਈ ਕਿਰਪਾ ਕਰਕੇ ਇੰਟਰਨੈਟ ਚਾਲੂ ਕਰੋ। ਇੰਟਰਨੈਟ ਵਾਪਸ ਆਉਣ ਤੋਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।", "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ"],
+      ta: ["நீங்கள் இப்போது ஆஃப்லைனில் உள்ளீர்கள்", "கதைகளை அனுபவிக்க இணையத்தை இயக்கவும். இணையம் திரும்பிய பிறகு மீண்டும் முயற்சிக்கவும்.", "மீண்டும் முயற்சி செய்"],
+      te: ["మీరు ఇప్పుడు ఆఫ్‌లైన్‌లో ఉన్నారు", "కథలను ఆస్వాదించడానికి ఇంటర్నెట్‌ను ప్రారంభించండి. ఇంటర్నెట్ తిరిగి వచ్చిన తర్వాత మళ్లీ ప్రయత్నించండి.", "మళ్లీ ప్రయత్నించండి"],
+      es: ["Ahora estás sin conexión", "Activa tu internet para disfrutar de las historias. Inténtalo de nuevo cuando se restablezca la conexión.", "Intentar de nuevo"],
+      fr: ["Vous êtes hors ligne", "Activez votre connexion Internet pour profiter des histoires. Réessayez lorsque la connexion est rétablie.", "Réessayer"]
+    };
+    var selectedLang = "hi";
+    try {
+      var saved = JSON.parse(localStorage.getItem("passg_fallback_v10") || "{}");
+      selectedLang = saved.settings && saved.settings.lang ? saved.settings.lang : "hi";
+    } catch (err) {}
+    var ui = offlineUi[selectedLang] || offlineUi.hi;
+    document.documentElement.lang = selectedLang;
+    document.getElementById("offlineTitle").textContent = ui[0];
+    document.getElementById("offlineText").textContent = ui[1];
+    document.getElementById("offlineRetry").textContent = ui[2];
+
     window.addEventListener('online', function () {
       location.reload();
     });
