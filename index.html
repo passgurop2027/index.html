@@ -1185,7 +1185,7 @@
   <!-- STICKY HEADER -->
   <header class="app-header">
     <div class="header-row">
-      <div class="brand" id="brandTapBtn" title="5 बार टैप करके एडमिन लॉगिन खोलें">
+      <div class="brand" id="brandTapBtn">
         <div class="brand-logo" id="brandLogoBox">PG</div>
         <div class="brand-text">
           <span class="brand-name">#PassG</span>
@@ -1211,62 +1211,6 @@
       <span id="aiStatusText">Gemini अनुवाद कर रहा है...</span>
     </div>
   </div>
-
-  <!-- ADMIN CONTROL BAR -->
-  <div class="admin-bar" id="adminBar">
-    <div class="admin-bar-inner">
-      <span>🛡️ एडमिन मोड चालू है</span>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary btn-sm" id="adminAddStoryBtn">+ नया कार्ड जोड़ें</button>
-        <button type="button" class="btn btn-blue btn-sm" id="adminLogoBtn">🖼️ लोगो बदलें</button>
-        <button type="button" class="btn btn-emerald btn-sm" id="adminBackupBtn">💾 बैकअप</button>
-        <button type="button" class="btn btn-danger btn-sm" id="adminLogoutBtn">लॉगआउट</button>
-      </div>
-    </div>
-  </div>
-
-  <section id="passg-admin-fullscreen-panel" aria-label="PassG Admin Studio">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid #1e293b; padding-bottom:14px; margin-bottom:18px;">
-      <div>
-        <h2 style="margin:0; font-size:20px; color:#f59e0b;">#PassG Admin Studio</h2>
-        <div style="font-size:12px; color:#94a3b8;">Firebase से सुरक्षित एडमिन • विज्ञापन बंद</div>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" id="adminStudioLogoutBtn">Logout</button>
-    </div>
-    <div id="adminSessionRecovery" style="display:none; position:fixed; inset:0; z-index:2500; background:rgba(11,14,20,.96); align-items:center; justify-content:center; padding:24px; box-sizing:border-box;">
-      <div style="width:100%; max-width:440px; background:#111827; border:1px solid #f59e0b; border-radius:14px; padding:20px; box-sizing:border-box; text-align:center;">
-        <h3 style="margin:0 0 10px; color:#f59e0b;">Admin session reconnect करें</h3>
-        <p style="margin:0 0 16px; color:#cbd5e1; line-height:1.55;">Firebase ने login session restore नहीं किया। Admin panel यहीं रुका रहेगा; दोबारा password अपने-आप नहीं माँगा जाएगा। Firebase में सेव करने के लिए reconnect करें।</p>
-        <button type="button" class="btn btn-primary" id="adminSessionRecoveryLoginBtn">Firebase से reconnect</button>
-      </div>
-    </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
-      <button type="button" class="btn btn-blue btn-sm" id="adminStudioAddCountryBtn">🌍 देश जोड़ें</button>
-      <button type="button" class="btn btn-blue btn-sm" id="adminStudioAddRegionBtn">📍 शहर / क्षेत्र जोड़ें</button>
-      <button type="button" class="btn btn-primary btn-sm" id="adminStudioAddStoryBtn">📖 नई कहानी</button>
-      <button type="button" class="btn btn-blue btn-sm" id="adminStudioLogoBtn">🖼️ लोगो बदलें</button>
-      <button type="button" class="btn btn-emerald btn-sm" id="adminStudioBackupBtn">💾 बैकअप</button>
-    </div>
-    <div style="background:#111827; border:1px solid #f59e0b; border-radius:12px; padding:14px; margin-bottom:12px;">
-      <div style="color:#f59e0b; font-weight:bold; margin-bottom:10px;">🖼️ ऐप का लोगो बदलें</div>
-      <label class="field" for="admin-logo-url-input">लोगो इमेज URL (PNG/WebP/JPG)
-        <input type="url" class="input" id="admin-logo-url-input" placeholder="https://example.com/logo.webp" />
-      </label>
-      <button type="button" class="btn btn-primary btn-sm" id="adminSaveLogoUrlBtn">✅ नया लोगो सेव करें</button>
-    </div>
-    <div style="background:#111827; border:1px solid #1e293b; border-radius:12px; padding:14px;">
-      <div style="color:#a78bfa; font-weight:bold; margin-bottom:8px;">📚 कहानियाँ और अध्याय</div>
-      <div id="passg-admin-story-list"></div>
-    </div>
-    <div style="background:#111827; border:1px solid #1e293b; border-radius:12px; padding:14px;">
-      <div style="color:#34d399; font-weight:bold; margin-bottom:10px;">📢 ऊपर / नीचे के बैनर</div>
-      <label class="field">ऊपर बैनर इमेज URL<input type="url" class="input" id="adminTopBannerImageInput" /></label>
-      <label class="field">ऊपर बैनर लिंक<input type="url" class="input" id="adminTopBannerLinkInput" /></label>
-      <label class="field">नीचे बैनर इमेज URL<input type="url" class="input" id="adminBottomBannerImageInput" /></label>
-      <label class="field">नीचे बैनर लिंक<input type="url" class="input" id="adminBottomBannerLinkInput" /></label>
-      <button type="button" class="btn btn-emerald btn-sm" id="adminStudioSaveBannersBtn">बैनर सेटिंग्स सेव करें</button>
-    </div>
-  </section>
 
   <!-- LIVE SEARCH BAR (ALWAYS VISIBLE) -->
   <div class="search-wrap" id="searchWrap">
@@ -1450,26 +1394,6 @@
       <div class="muted" style="text-align:center;">अपनी पसंदीदा भाषा चुनें (Choose Language)</div>
       <p class="muted" style="margin:10px 0 0; text-align:center; font-size:13px;">आप किस भाषा में कहानियाँ पढ़ना या सुनना पसंद करेंगे?</p>
       <div class="lang-grid" id="welcomeLangGrid"></div>
-    </div>
-  </div>
-
-  <!-- ADMIN LOGIN MODAL -->
-  <div class="modal-backdrop" id="adminLoginModal">
-    <div class="modal">
-      <h2 style="margin:0 0 6px;">🛡️ एडमिन लॉगिन</h2>
-      <div class="muted" style="margin-bottom:12px;">जारी रखने के लिए Firebase admin account से लॉगिन करें</div>
-      <div class="field">
-        <label for="adminEmailInput">Firebase Admin Email</label>
-        <input type="email" id="adminEmailInput" class="input" autocomplete="username" placeholder="admin@example.com" />
-      </div>
-      <div class="field">
-        <label for="adminFirebasePwdInput">Firebase Password</label>
-        <input type="password" id="adminFirebasePwdInput" class="input" autocomplete="current-password" placeholder="Firebase account password" />
-      </div>
-      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
-        <button type="button" class="btn" id="closeAdminLoginBtn">रद्द करें</button>
-        <button type="button" class="btn btn-primary" id="verifyAdminLoginBtn">लॉगिन करें</button>
-      </div>
     </div>
   </div>
 
@@ -2339,13 +2263,12 @@
 
       /* ========= RENDER FUNCTIONS ========= */
       function renderAll() {
-        var savedAdminSession = localStorage.getItem("passg_admin_session") === "1" ||
-          localStorage.getItem("passg_is_admin") === "true";
-        var showAdminShell = isAdmin || savedAdminSession;
-        document.getElementById("adminBar").classList.toggle("active", showAdminShell);
-        window.setPassGAdminView(showAdminShell);
-        document.getElementById("adminSessionRecovery").style.display =
-          showAdminShell && !isAdmin ? "flex" : "none";
+        var showAdminShell = false;
+        window.setPassGAdminView(false);
+        var adminBar = document.getElementById("adminBar");
+        if (adminBar) adminBar.classList.remove("active");
+        var adminSessionRecovery = document.getElementById("adminSessionRecovery");
+        if (adminSessionRecovery) adminSessionRecovery.style.display = "none";
         renderAdminDashboard();
         document.getElementById("homeAddCardBtn").style.display = isAdmin ? "inline-flex" : "none";
         document.getElementById("storyDetailAdminBtns").style.display = isAdmin ? "flex" : "none";
@@ -3042,21 +2965,6 @@
 
       /* ========= BIND ALL EVENT LISTENERS CLEANLY ========= */
       function bindEvents() {
-        // Brand 5-tap secret Admin Login
-        document.getElementById("brandTapBtn").addEventListener("click", function () {
-          brandTapCount++;
-          clearTimeout(brandTapTimer);
-          brandTapTimer = setTimeout(function () { brandTapCount = 0; }, 1600);
-          if (brandTapCount >= 5) {
-            brandTapCount = 0;
-            if (isAdmin) showToast("एडमिन मोड पहले से चालू है");
-            else {
-              document.getElementById("adminFirebasePwdInput").value = "";
-              openModal("adminLoginModal");
-            }
-          }
-        });
-
         // Theme pills
         document.querySelectorAll(".theme-btn").forEach(function (btn) {
           btn.addEventListener("click", function () {
@@ -3214,126 +3122,6 @@
             } catch (err) { showToast("❌ अमान्य JSON फ़ाइल!"); }
           };
           r.readAsText(f);
-        });
-
-        // Admin Control Bar
-        document.getElementById("adminAddStoryBtn").addEventListener("click", function () { openStoryModal(); });
-        document.getElementById("homeAddCardBtn").addEventListener("click", function () { openStoryModal(); });
-        document.getElementById("adminLogoBtn").addEventListener("click", function () { openModal("logoUploadModal"); });
-        document.getElementById("adminBackupBtn").addEventListener("click", exportBackupJSON);
-        document.getElementById("adminStudioAddCountryBtn").addEventListener("click", function () {
-          pendingPromptType = "country";
-          document.getElementById("itemPromptTitle").textContent = "नए देश का नाम जोड़ें";
-          document.getElementById("itemPromptInput").value = "";
-          openModal("itemPromptModal");
-        });
-        document.getElementById("adminStudioAddRegionBtn").addEventListener("click", function () {
-          if (!state.countries.length) {
-            showToast("पहले एक देश जोड़ें");
-            return;
-          }
-          pendingPromptType = "region";
-          document.getElementById("itemPromptTitle").textContent = "नए शहर / क्षेत्र का नाम जोड़ें";
-          document.getElementById("itemPromptInput").value = "";
-          openModal("itemPromptModal");
-        });
-        document.getElementById("adminStudioAddStoryBtn").addEventListener("click", function () { openStoryModal(); });
-        document.getElementById("adminStudioLogoBtn").addEventListener("click", function () { openModal("logoUploadModal"); });
-        document.getElementById("adminStudioBackupBtn").addEventListener("click", exportBackupJSON);
-        document.getElementById("adminSaveLogoUrlBtn").addEventListener("click", async function () {
-          var logoInput = document.getElementById("admin-logo-url-input");
-          var logoUrl = safeMediaUrl(logoInput.value.trim());
-          if (!logoUrl) {
-            showToast("लोगो के लिए सही HTTP/HTTPS image URL डालें");
-            return;
-          }
-          var previousLogo = state.customLogo;
-          state.customLogo = logoUrl;
-          try {
-            await saveCloudAppConfig();
-            saveState();
-            renderLogoAndAvatar();
-            showToast("✅ नया ऐप लोगो Firebase में सेव हो गया!");
-          } catch (err) {
-            state.customLogo = previousLogo;
-            renderLogoAndAvatar();
-            cloudWriteFailed(err);
-          }
-        });
-        document.getElementById("adminStudioSaveBannersBtn").addEventListener("click", async function () {
-          var topImage = safeMediaUrl(document.getElementById("adminTopBannerImageInput").value.trim());
-          var topLink = safeMediaUrl(document.getElementById("adminTopBannerLinkInput").value.trim());
-          var bottomImage = safeMediaUrl(document.getElementById("adminBottomBannerImageInput").value.trim());
-          var bottomLink = safeMediaUrl(document.getElementById("adminBottomBannerLinkInput").value.trim());
-          if (!topImage || !topLink || !bottomImage || !bottomLink) {
-            showToast("सभी बैनर फ़ील्ड में सही HTTP/HTTPS URL डालें");
-            return;
-          }
-          passgDoubleBannerConfig.topImage = topImage;
-          passgDoubleBannerConfig.topLink = topLink;
-          passgDoubleBannerConfig.bottomImage = bottomImage;
-          passgDoubleBannerConfig.bottomLink = bottomLink;
-          try {
-            await saveCloudAppConfig();
-            renderAll();
-            showToast("✅ बैनर सेटिंग्स Firebase में सेव हो गईं!");
-          } catch (err) {
-            cloudWriteFailed(err);
-          }
-        });
-        document.getElementById("adminStudioLogoutBtn").addEventListener("click", function () {
-          document.getElementById("adminLogoutBtn").click();
-        });
-        document.getElementById("adminSessionRecoveryLoginBtn").addEventListener("click", function () {
-          document.getElementById("adminFirebasePwdInput").value = "";
-          openModal("adminLoginModal");
-        });
-        document.getElementById("adminLogoutBtn").addEventListener("click", function () {
-          isAdmin = false;
-          localStorage.removeItem("passg_admin_session");
-          localStorage.removeItem("passg_is_admin");
-          document.documentElement.classList.remove("is-passg-admin");
-          document.body.classList.remove("is-passg-admin");
-          renderAll();
-          firebaseAuth.signOut().then(function () {
-            showToast("एडमिन लॉगआउट हो गया");
-            renderAll();
-          }).catch(cloudWriteFailed);
-        });
-
-        // Admin Login Modal
-        document.getElementById("closeAdminLoginBtn").addEventListener("click", function () {
-          document.getElementById("adminFirebasePwdInput").value = "";
-          closeModal("adminLoginModal");
-        });
-        document.getElementById("verifyAdminLoginBtn").addEventListener("click", async function () {
-          var email = document.getElementById("adminEmailInput").value.trim();
-          var firebasePwd = document.getElementById("adminFirebasePwdInput").value;
-          if (!firebaseAvailable || !firebaseAuth) {
-            showToast("Firebase SDK लोड नहीं हुई; इंटरनेट कनेक्शन जाँचें");
-            return;
-          }
-          if (!email || !firebasePwd) {
-            showToast("Firebase admin email और password भरें");
-            return;
-          }
-          try {
-            await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-            await firebaseAuth.signInWithEmailAndPassword(email, firebasePwd);
-            isAdmin = true;
-            localStorage.setItem("passg_admin_session", "1");
-            localStorage.setItem("passg_is_admin", "true");
-            closeModal("adminLoginModal");
-            document.getElementById("adminFirebasePwdInput").value = "";
-            renderAll();
-            await seedCloudFromLocalIfEmpty();
-            showToast("✅ एडमिन मोड चालू हो गया!");
-          } catch (err) {
-            isAdmin = false;
-            renderAll();
-            console.error("Firebase admin sign-in failed:", err);
-            showToast("❌ Firebase लॉगिन/Rules जाँचें: " + (err.code || "त्रुटि"));
-          }
         });
 
         // Add Country / Region Modal
@@ -3552,18 +3340,10 @@
         startCloudSync();
         if (firebaseAuth) {
           firebaseAuth.onAuthStateChanged(function (user) {
-            var approvedSession = localStorage.getItem("passg_admin_session") === "1" ||
-              localStorage.getItem("passg_is_admin") === "true";
-            isAdmin = !!user && approvedSession;
-            if (isAdmin) {
-              localStorage.setItem("passg_admin_session", "1");
-              localStorage.setItem("passg_is_admin", "true");
-            } else if (user) {
-              localStorage.removeItem("passg_admin_session");
-              localStorage.removeItem("passg_is_admin");
-            }
+            isAdmin = false;
+            localStorage.removeItem("passg_admin_session");
+            localStorage.removeItem("passg_is_admin");
             renderAll();
-            if (isAdmin) seedCloudFromLocalIfEmpty().catch(function () {});
           });
         }
         if (!savedLanguage) {
