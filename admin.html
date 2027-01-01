@@ -1162,12 +1162,6 @@
       cursor: not-allowed !important;
     }
   </style>
-  <script>
-    if (localStorage.getItem("passg_admin_session") === "1" ||
-        localStorage.getItem("passg_is_admin") === "true") {
-      document.documentElement.classList.add("is-passg-admin");
-    }
-  </script>
 </head>
 <body class="passg-admin-page">
   <!-- STICKY HEADER -->
@@ -1222,13 +1216,6 @@
       </div>
       <span id="onlineUsersStudioBadge" style="font-size:12px; color:#34d399;" aria-live="polite">🟢 अभी ऑनलाइन: —</span>
       <button type="button" class="btn btn-danger btn-sm" id="adminStudioLogoutBtn">Logout</button>
-    </div>
-    <div id="adminSessionRecovery" style="display:none; position:fixed; inset:0; z-index:2500; background:rgba(11,14,20,.96); align-items:center; justify-content:center; padding:24px; box-sizing:border-box;">
-      <div style="width:100%; max-width:440px; background:#111827; border:1px solid #f59e0b; border-radius:14px; padding:20px; box-sizing:border-box; text-align:center;">
-        <h3 style="margin:0 0 10px; color:#f59e0b;">Admin session reconnect करें</h3>
-        <p style="margin:0 0 16px; color:#cbd5e1; line-height:1.55;">Firebase ने login session restore नहीं किया। Admin panel यहीं रुका रहेगा; दोबारा password अपने-आप नहीं माँगा जाएगा। Firebase में सेव करने के लिए reconnect करें।</p>
-        <button type="button" class="btn btn-primary" id="adminSessionRecoveryLoginBtn">Firebase से reconnect</button>
-      </div>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
       <button type="button" class="btn btn-blue btn-sm" id="adminStudioAddCountryBtn">🌍 देश जोड़ें</button>
@@ -1388,6 +1375,10 @@
         </div>
       </div>
       <div class="panel">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+          <div class="brand-logo" id="profileBrandLogo" aria-hidden="true" style="width:58px;height:58px;">PG</div>
+          <div class="brand-text"><span class="brand-name">#PassG</span><span class="brand-sub">आधिकारिक प्रोफ़ाइल</span></div>
+        </div>
         <h3 style="margin:0 0 8px; color:var(--gold);">#PassG की Stories</h3>
         <p class="muted" style="margin-top:0;">नई Stories पोस्ट होने के 24 घंटे बाद अपने-आप छिप जाती हैं।</p>
         <div id="publicProfileStories" style="display:grid; gap:10px;"></div>
@@ -1458,15 +1449,19 @@
   <div class="modal-backdrop" id="adminLoginModal">
     <div class="modal">
       <h2 style="margin:0 0 6px;">🛡️ एडमिन लॉगिन</h2>
-      <div class="muted" style="margin-bottom:12px;">जारी रखने के लिए Firebase admin account से लॉगिन करें</div>
+      <div class="muted" style="margin-bottom:12px;">अपने Firebase Authentication admin email और password से लॉगिन करें। इस ऐप का कोई default password नहीं है।</div>
       <div class="field">
         <label for="adminEmailInput">Firebase Admin Email</label>
         <input type="email" id="adminEmailInput" class="input" autocomplete="username" placeholder="admin@example.com" />
       </div>
       <div class="field">
         <label for="adminFirebasePwdInput">Firebase Password</label>
-        <input type="password" id="adminFirebasePwdInput" class="input" autocomplete="current-password" placeholder="Firebase account password" />
+        <div class="pwd-wrap">
+          <input type="password" id="adminFirebasePwdInput" class="input" autocomplete="current-password" placeholder="आपका Firebase admin password" />
+          <button type="button" class="pwd-toggle" id="adminPwdToggleBtn" aria-label="पासवर्ड दिखाएँ" aria-pressed="false">दिखाएँ</button>
+        </div>
       </div>
+      <div class="muted" style="font-size:12px;">पासवर्ड आपको Firebase खाते में सेट/रीसेट करना होगा; यह ऐप उसे देख या वापस नहीं बता सकता।</div>
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
         <button type="button" class="btn" id="closeAdminLoginBtn">रद्द करें</button>
         <button type="button" class="btn btn-primary" id="verifyAdminLoginBtn">लॉगिन करें</button>
@@ -2489,13 +2484,9 @@
 
       /* ========= RENDER FUNCTIONS ========= */
       function renderAll() {
-        var savedAdminSession = localStorage.getItem("passg_admin_session") === "1" ||
-          localStorage.getItem("passg_is_admin") === "true";
-        var showAdminShell = isAdmin || savedAdminSession;
+        var showAdminShell = isAdmin;
         document.getElementById("adminBar").classList.toggle("active", showAdminShell);
         window.setPassGAdminView(showAdminShell);
-        document.getElementById("adminSessionRecovery").style.display =
-          showAdminShell && !isAdmin ? "flex" : "none";
         renderAdminDashboard();
         renderAdminProfileStories();
         renderPublicProfileStories();
@@ -2628,6 +2619,18 @@
           logoBox.appendChild(logoImage);
         } else {
           logoBox.textContent = "PG";
+        }
+        var profileLogo = document.getElementById("profileBrandLogo");
+        if (profileLogo) {
+          profileLogo.replaceChildren();
+          if (state.customLogo) {
+            var profileLogoImage = document.createElement("img");
+            profileLogoImage.src = state.customLogo;
+            profileLogoImage.alt = "#PassG लोगो";
+            profileLogo.appendChild(profileLogoImage);
+          } else {
+            profileLogo.textContent = "PG";
+          }
         }
 
         var savedName = state.profile && state.profile.name ? String(state.profile.name).trim() : "";
@@ -3517,10 +3520,6 @@
         document.getElementById("adminStudioLogoutBtn").addEventListener("click", function () {
           document.getElementById("adminLogoutBtn").click();
         });
-        document.getElementById("adminSessionRecoveryLoginBtn").addEventListener("click", function () {
-          document.getElementById("adminFirebasePwdInput").value = "";
-          openModal("adminLoginModal");
-        });
         document.getElementById("adminLogoutBtn").addEventListener("click", function () {
           isAdmin = false;
           localStorage.removeItem("passg_admin_session");
@@ -3537,8 +3536,15 @@
 
         // Admin Login Modal
         document.getElementById("closeAdminLoginBtn").addEventListener("click", function () {
-          document.getElementById("adminFirebasePwdInput").value = "";
-          closeModal("adminLoginModal");
+          window.location.href = "./";
+        });
+        document.getElementById("adminPwdToggleBtn").addEventListener("click", function () {
+          var passwordInput = document.getElementById("adminFirebasePwdInput");
+          var reveal = passwordInput.type === "password";
+          passwordInput.type = reveal ? "text" : "password";
+          this.textContent = reveal ? "छिपाएँ" : "दिखाएँ";
+          this.setAttribute("aria-label", reveal ? "पासवर्ड छिपाएँ" : "पासवर्ड दिखाएँ");
+          this.setAttribute("aria-pressed", String(reveal));
         });
         document.getElementById("verifyAdminLoginBtn").addEventListener("click", async function () {
           var email = document.getElementById("adminEmailInput").value.trim();
@@ -3841,12 +3847,20 @@
             if (isAdmin) {
               localStorage.setItem("passg_admin_session", "1");
               localStorage.setItem("passg_is_admin", "true");
-            } else if (user) {
+            } else {
               localStorage.removeItem("passg_admin_session");
               localStorage.removeItem("passg_is_admin");
             }
             renderAll();
-            if (isAdmin) seedCloudFromLocalIfEmpty().catch(function () {});
+            if (isAdmin) {
+              closeModal("adminLoginModal");
+              document.getElementById("adminFirebasePwdInput").value = "";
+              seedCloudFromLocalIfEmpty().catch(function () {});
+            } else {
+              var welcome = document.getElementById("welcomeModal");
+              if (welcome) welcome.classList.remove("open");
+              openModal("adminLoginModal");
+            }
           });
         }
         if (!savedLanguage) {

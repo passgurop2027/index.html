@@ -1336,6 +1336,10 @@
         </div>
       </div>
       <div class="panel">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+          <div class="brand-logo" id="profileBrandLogo" aria-hidden="true" style="width:58px;height:58px;">PG</div>
+          <div class="brand-text"><span class="brand-name">#PassG</span><span class="brand-sub">आधिकारिक प्रोफ़ाइल</span></div>
+        </div>
         <h3 style="margin:0 0 8px; color:var(--gold);">#PassG की Stories</h3>
         <p class="muted" style="margin-top:0;">नई Stories पोस्ट होने के 24 घंटे बाद अपने-आप छिप जाती हैं।</p>
         <div id="publicProfileStories" style="display:grid; gap:10px;"></div>
@@ -2488,6 +2492,18 @@
           logoBox.appendChild(logoImage);
         } else {
           logoBox.textContent = "PG";
+        }
+        var profileLogo = document.getElementById("profileBrandLogo");
+        if (profileLogo) {
+          profileLogo.replaceChildren();
+          if (state.customLogo) {
+            var profileLogoImage = document.createElement("img");
+            profileLogoImage.src = state.customLogo;
+            profileLogoImage.alt = "#PassG लोगो";
+            profileLogo.appendChild(profileLogoImage);
+          } else {
+            profileLogo.textContent = "PG";
+          }
         }
 
         var savedName = state.profile && state.profile.name ? String(state.profile.name).trim() : "";
