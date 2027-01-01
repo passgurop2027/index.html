@@ -268,6 +268,29 @@
       flex-shrink: 0;
     }
 
+    #headerAvatarBtn {
+      position: relative;
+      overflow: visible;
+    }
+
+    #headerAvatarBtn::after {
+      content: attr(data-coins);
+      position: absolute;
+      right: -8px;
+      bottom: -5px;
+      min-width: 20px;
+      padding: 2px 4px;
+      border: 1px solid #fff;
+      border-radius: 999px;
+      background: #eab308;
+      color: #0f172a;
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 1;
+      text-align: center;
+      box-sizing: border-box;
+    }
+
     .avatar-btn img {
       width: 100%;
       height: 100%;
@@ -797,8 +820,9 @@
     .chapter-item {
       background: var(--surface-2);
       border: 1.5px solid var(--border);
+      border-left: 6px solid #f97316;
       border-radius: 12px;
-      padding: 12px;
+      padding: 12px 12px 12px 10px;
       margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
@@ -807,8 +831,63 @@
       cursor: pointer;
     }
 
+    .chapter-list .chapter-item:nth-child(5n+1) {
+      border-left-color: #f97316;
+      background: rgba(249, 115, 22, 0.12);
+    }
+
+    .chapter-list .chapter-item:nth-child(5n+2) {
+      border-left-color: #3b82f6;
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .chapter-list .chapter-item:nth-child(5n+3) {
+      border-left-color: #eab308;
+      background: rgba(234, 179, 8, 0.12);
+    }
+
+    .chapter-list .chapter-item:nth-child(5n+4) {
+      border-left-color: #10b981;
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .chapter-list .chapter-item:nth-child(5n+5) {
+      border-left-color: #a855f7;
+      background: rgba(168, 85, 247, 0.12);
+    }
+
     .chapter-item:hover {
-      border-color: var(--gold);
+      border-top-color: var(--gold);
+      border-right-color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+
+    .story-detail-title {
+      display: inline-block;
+      padding: 7px 15px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 9px;
+      color: #fff;
+      background: linear-gradient(135deg, #f97316, #c2410c);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      font-weight: 900;
+    }
+
+    .story-detail-title[data-color-index="1"] {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    }
+
+    .story-detail-title[data-color-index="2"] {
+      color: #0f172a;
+      background: linear-gradient(135deg, #eab308, #ca8a04);
+    }
+
+    .story-detail-title[data-color-index="3"] {
+      background: linear-gradient(135deg, #10b981, #047857);
+    }
+
+    .story-detail-title[data-color-index="4"] {
+      background: linear-gradient(135deg, #a855f7, #7e22ce);
     }
 
     .reader-toolbar {
@@ -867,17 +946,6 @@
       background: #ffffff !important;
       color: #000000 !important;
       border-color: #94a3b8 !important;
-    }
-
-    .voice-select {
-      background: var(--surface);
-      color: var(--text);
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      outline: none;
     }
 
     /* ========= COMMENTS ========= */
@@ -1316,7 +1384,7 @@
           <button type="button" class="theme-btn" data-theme="light">Light</button>
         </div>
         <select class="lang-select notranslate" id="headerLangSelect" aria-label="Language" translate="no"></select>
-        <button type="button" class="avatar-btn" id="headerAvatarBtn" title="Profile">U</button>
+        <button type="button" class="avatar-btn" id="headerAvatarBtn" title="Profile" data-coins="0" aria-label="Profile and coin wallet">U</button>
       </div>
     </div>
     <div class="passg-story-rail" id="passgStoryRail" style="display:none;">
@@ -1411,14 +1479,6 @@
             <button type="button" class="tool-btn" id="paperModeBtn">📄 Paper</button>
           </div>
           <div class="tool-group">
-            <select id="geminiVoiceSelect" class="voice-select" title="Gemini Voice (fallback)">
-              <option value="Kore">🎙️ Kore (Clear)</option>
-              <option value="Zephyr">🎙️ Zephyr (Bright)</option>
-              <option value="Puck">🎙️ Puck (Upbeat)</option>
-              <option value="Charon">🎙️ Charon (Deep)</option>
-              <option value="Aoede">🎙️ Aoede (Warm)</option>
-            </select>
-            <button type="button" class="tool-btn" id="ttsPlayBtn">🔊 सुनें</button>
             <button type="button" class="tool-btn" id="likeBtn">❤️ 0</button>
             <button type="button" class="tool-btn" id="shareBtn">📤 शेयर</button>
           </div>
@@ -1458,6 +1518,24 @@
           <button type="button" class="btn btn-danger btn-sm" id="logoutProfileBtn">🚪 Logout / Clear Profile</button>
         </div>
       </div>
+      <div class="panel" id="profileWalletPanel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h3 style="margin:0;color:var(--gold);">🪙 मेरा Wallet</h3>
+          <strong><span id="profileCoinBalance">0</span> कॉइंस</strong>
+        </div>
+        <p class="muted" id="walletWelcomeMessage" style="margin:8px 0;">नए यूज़र को स्वागत में +20 कॉइंस मिलते हैं।</p>
+        <div class="field">
+          <label for="inviteLinkInput">मेरा Invite Link</label>
+          <input type="url" id="inviteLinkInput" class="input" readonly />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-purple" id="profileInviteButton">👥 Invite करें</button>
+          <button type="button" class="btn btn-blue btn-sm" id="copyInviteLinkBtn">🔗 Link कॉपी</button>
+          <button type="button" class="btn btn-emerald" id="watchRewardAdBtn">विज्ञापन देखें (+20 कॉइंस)</button>
+        </div>
+        <p class="muted" style="margin:10px 0 0;font-size:12px;">डेमो Wallet इसी ब्राउज़र/डिवाइस में सेव होता है। Referral ID लिंक में जाती है, लेकिन दूसरे डिवाइस से पॉइंट यहाँ sync नहीं हो सकते। विज्ञापन रिवॉर्ड डेमो काउंटडाउन पूरा होने पर दिन में एक बार मिलता है; शेयर रिवॉर्ड भी डिवाइस पर हैं।</p>
+        <p id="walletActionStatus" aria-live="polite" style="margin:8px 0 0;font-size:13px;color:var(--gold);"></p>
+      </div>
       <div class="panel">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
           <div class="brand-logo" id="profileBrandLogo" aria-hidden="true" style="width:58px;height:58px;">PG</div>
@@ -1482,10 +1560,10 @@
       <div id="passg-profile-privacy-section" class="panel" style="margin-top:20px;">
         <h3 style="margin:0 0 8px; font-size:17px; color:var(--gold);">🔒 प्राइवेसी पॉलिसी (Privacy Policy)</h3>
         <p id="passg-privacy-text" style="margin:0 0 12px; font-size:14px; line-height:1.7; color:var(--muted);">
-          #PassG आपकी निजता का सम्मान करता है। देश, क्षेत्र, कहानियाँ, अध्याय, प्रोफ़ाइल Stories और लोगो Firebase Cloud Firestore में रखे जाते हैं; प्रोफ़ाइल Stories 24 घंटे बाद छिप जाती हैं। ऑनलाइन गिनती के लिए केवल एक यादृच्छिक browser ID और हाल का समय रखा जाता है। भाषा/थीम, लाइक्स और कमेंट्स इस संस्करण में इसी डिवाइस पर रहते हैं।
+          #PassG आपकी निजता का सम्मान करता है। देश, क्षेत्र, कहानियाँ, अध्याय, प्रोफ़ाइल Stories और लोगो Firebase Cloud Firestore में रखे जाते हैं; प्रोफ़ाइल Stories 24 घंटे बाद छिप जाती हैं। ऑनलाइन गिनती के लिए केवल एक यादृच्छिक browser ID और हाल का समय रखा जाता है। भाषा/थीम, लाइक्स, कमेंट्स और डेमो कॉइंस इसी डिवाइस पर रहते हैं।
         </p>
         <p style="margin:0 0 14px; font-size:14px; line-height:1.7; color:var(--muted);">
-          भाषा बदलने पर अनुवाद के लिए Google Translate का उपयोग होता है; Gemini API का उपयोग केवल AI वॉइसओवर के लिए होता है। शहर के आधार पर क्षेत्र चुनने के लिए ऐप ipapi.co को IP-आधारित lookup भेजता है, जिससे सेवा को आपका IP पता दिख सकता है। GPS अनुमति नहीं माँगी जाती।
+          भाषा बदलने पर अनुवाद के लिए Google Translate का उपयोग होता है। शहर के आधार पर क्षेत्र चुनने के लिए ऐप ipapi.co को IP-आधारित lookup भेजता है, जिससे सेवा को आपका IP पता दिख सकता है। GPS अनुमति नहीं माँगी जाती।
         </p>
         <div style="border-top:1px solid var(--border); padding-top:12px;">
           <h4 style="margin:0 0 8px; font-size:15px;">🎧 कस्टमर केयर व सहायता (Customer Care)</h4>
@@ -1524,7 +1602,7 @@
     <div class="modal">
       <h2 style="margin:0 0 6px; text-align:center;">#PassG में आपका स्वागत है</h2>
       <div class="muted" style="text-align:center;">अपनी पसंदीदा भाषा चुनें (Choose Language)</div>
-      <p class="muted" style="margin:10px 0 0; text-align:center; font-size:13px;">आप किस भाषा में कहानियाँ पढ़ना या सुनना पसंद करेंगे?</p>
+      <p class="muted" style="margin:10px 0 0; text-align:center; font-size:13px;">आप किस भाषा में कहानियाँ पढ़ना पसंद करेंगे?</p>
       <div class="lang-grid" id="welcomeLangGrid"></div>
     </div>
   </div>
@@ -1646,10 +1724,6 @@
         console.error("Firebase SDK unavailable; using local IndexedDB only.");
       }
 
-      /* ========= GEMINI API CONFIGURATION ========= */
-      var apiKey = ""; // Canvas runtime automatically injects the API key
-      var GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts";
-
       /* ========= 12 SUPPORTED LANGUAGES ========= */
       var LANGUAGES = [
         { code: "hi", native: "हिन्दी", eng: "Hindi", dir: "ltr", grad: "linear-gradient(135deg,#f59e0b,#ea580c)" },
@@ -1667,18 +1741,18 @@
       ];
 
       var UI_TEXT = {
-        hi: { sub: "ऐतिहासिक व क्राइम स्टोरीटेलिंग", stories: "प्रमुख कहानियाँ", home: "होम", search: "खोजें", profile: "प्रोफ़ाइल", privacy: "प्राइवेसी", saved: "सेव", country: "🌍 देश (Country)", region: "📍 शहर / क्षेत्र (Region)", comments: "💬 टिप्पणियाँ", original: "मूल भाषा", translated: "अनुवादित", searchPh: "A, अ, H, D या कोई देश/शहर/कहानी खोजें...", listen: "सुनें", stop: "रोकें" },
-        en: { sub: "Historical & Crime Storytelling", stories: "Featured Stories", home: "Home", search: "Search", profile: "Profile", privacy: "Privacy", saved: "Saved", country: "🌍 Country", region: "📍 Region / City", comments: "💬 Comments", original: "Original", translated: "Translated", searchPh: "Search country, city, story or chapter...", listen: "Listen", stop: "Stop" },
-        ur: { sub: "تاریخی اور کرائم کہانیاں", stories: "اہم کہانیاں", home: "ہوم", search: "تلاش", profile: "پروفائل", privacy: "پرائیویسی", saved: "محفوظ", country: "🌍 ملک", region: "📍 شہر", comments: "💬 تبصرے", original: "اصل زبان", translated: "ترجمہ شدہ", searchPh: "ملک، شہر یا کہانی تلاش کریں...", listen: "سنیں", stop: "روکیں" },
-        ar: { sub: "قصص تاريخية وجريمة", stories: "القصص المميزة", home: "الرئيسية", search: "بحث", profile: "الملف الشخصي", privacy: "الخصوصية", saved: "المحفوظة", country: "🌍 الدولة", region: "📍 المدينة", comments: "💬 التعليقات", original: "الأصلية", translated: "مترجم", searchPh: "ابحث عن دولة أو قصة...", listen: "استمع", stop: "إيقاف" },
-        mr: { sub: "ऐतिहासिक व गुन्हेगारी कथा", stories: "प्रमुख कथा", home: "होम", search: "शोधा", profile: "प्रोफाइल", privacy: "गोपनीयता", saved: "सेव्ह", country: "🌍 देश", region: "📍 शहर", comments: "💬 प्रतिक्रिया", original: "मूळ भाषा", translated: "अनुवादित", searchPh: "देश, शहर किंवा कथा शोधा...", listen: "ऐका", stop: "थांबवा" },
-        gu: { sub: "ઐતિહાસિક અને ક્રાઈમ વાર્તાઓ", stories: "મુખ્ય વાર્તાઓ", home: "હોમ", search: "શોધો", profile: "પ્રોફાઇલ", privacy: "પ્રાઇવસી", saved: "સેવ કરેલી", country: "🌍 દેશ", region: "📍 શહેર", comments: "💬 ટિપ્પણીઓ", original: "મૂળ ભાષા", translated: "અનુવાદિત", searchPh: "દેશ, શહેર અથવા વાર્તા શોધો...", listen: "સાંભળો", stop: "રોકો" },
-        bn: { sub: "ঐতিহাসিক ও ক্রাইম গল্প", stories: "প্রধান গল্প", home: "হোম", search: "খুঁজুন", profile: "প্রোফাইল", privacy: "গোপনীয়তা", saved: "সংরক্ষিত", country: "🌍 দেশ", region: "📍 শহর", comments: "💬 মন্তব্য", original: "মূল ভাষা", translated: "অনূদিত", searchPh: "দেশ, শহর বা গল্প খুঁজুন...", listen: "শুনুন", stop: "থামুন" },
-        pa: { sub: "ਇਤਿਹਾਸਕ ਅਤੇ ਕ੍ਰਾਈਮ ਕਹਾਣੀਆਂ", stories: "ਪ੍ਰਮੁੱਖ ਕਹਾਣੀਆਂ", home: "ਹੋਮ", search: "ਖੋਜੋ", profile: "ਪ੍ਰੋਫਾਈਲ", privacy: "ਪ੍ਰਾਈਵੇਸੀ", saved: "ਸੰਭਾਲੀਆਂ", country: "🌍 ਦੇਸ਼", region: "📍 ਸ਼ਹਿਰ", comments: "💬 ਟਿੱਪਣੀਆਂ", original: "ਮੂਲ ਭਾਸ਼ਾ", translated: "ਅਨੁਵਾਦਿਤ", searchPh: "ਦੇਸ਼, ਸ਼ਹਿਰ ਜਾਂ ਕਹਾਣੀ ਖੋਜੋ...", listen: "ਸੁਣੋ", stop: "ਰੋਕੋ" },
-        ta: { sub: "வரலாறு மற்றும் குற்றக் கதைகள்", stories: "முக்கிய கதைகள்", home: "முகப்பு", search: "தேடு", profile: "சுயவிவரம்", privacy: "தனியுரிமை", saved: "சேமிக்கப்பட்டவை", country: "🌍 நாடு", region: "📍 நகரம்", comments: "💬 கருத்துக்கள்", original: "மூல மொழி", translated: "மொழிபெயர்ப்பு", searchPh: "நாடு, நகரம் அல்லது கதை தேடுங்கள்...", listen: "கேளுங்கள்", stop: "நிறுத்து" },
-        te: { sub: "చారిత్రక మరియు క్రైమ్ కథలు", stories: "ప్రధాన కథలు", home: "హోమ్", search: "వెతుకు", profile: "ప్రొఫైల్", privacy: "గోప్యత", saved: "సేవ్ చేసినవి", country: "🌍 దేశం", region: "📍 నగరం", comments: "💬 వ్యాఖ్యలు", original: "అసలు భాష", translated: "అనువాదం", searchPh: "దేశం, నగరం లేదా కథ వెతకండి...", listen: "వినండి", stop: "ఆపండి" },
-        es: { sub: "Historias Históricas y Crimen", stories: "Historias Destacadas", home: "Inicio", search: "Buscar", profile: "Perfil", privacy: "Privacidad", saved: "Guardadas", country: "🌍 País", region: "📍 Región", comments: "💬 Comentarios", original: "Original", translated: "Traducido", searchPh: "Buscar país, ciudad o historia...", listen: "Escuchar", stop: "Detener" },
-        fr: { sub: "Histoires Historiques & Crime", stories: "Histoires à la Une", home: "Accueil", search: "Rechercher", profile: "Profil", privacy: "Confidentialité", saved: "Enregistrées", country: "🌍 Pays", region: "📍 Région", comments: "💬 Commentaires", original: "Original", translated: "Traduit", searchPh: "Rechercher pays, ville ou histoire...", listen: "Écouter", stop: "Arrêter" }
+        hi: { sub: "ऐतिहासिक व क्राइम स्टोरीटेलिंग", stories: "प्रमुख कहानियाँ", home: "होम", search: "खोजें", profile: "प्रोफ़ाइल", privacy: "प्राइवेसी", saved: "सेव", country: "🌍 देश (Country)", region: "📍 शहर / क्षेत्र (Region)", comments: "💬 टिप्पणियाँ", original: "मूल भाषा", translated: "अनुवादित", searchPh: "A, अ, H, D या कोई देश/शहर/कहानी खोजें..." },
+        en: { sub: "Historical & Crime Storytelling", stories: "Featured Stories", home: "Home", search: "Search", profile: "Profile", privacy: "Privacy", saved: "Saved", country: "🌍 Country", region: "📍 Region / City", comments: "💬 Comments", original: "Original", translated: "Translated", searchPh: "Search country, city, story or chapter..." },
+        ur: { sub: "تاریخی اور کرائم کہانیاں", stories: "اہم کہانیاں", home: "ہوم", search: "تلاش", profile: "پروفائل", privacy: "پرائیویسی", saved: "محفوظ", country: "🌍 ملک", region: "📍 شہر", comments: "💬 تبصرے", original: "اصل زبان", translated: "ترجمہ شدہ", searchPh: "ملک، شہر یا کہانی تلاش کریں..." },
+        ar: { sub: "قصص تاريخية وجريمة", stories: "القصص المميزة", home: "الرئيسية", search: "بحث", profile: "الملف الشخصي", privacy: "الخصوصية", saved: "المحفوظة", country: "🌍 الدولة", region: "📍 المدينة", comments: "💬 التعليقات", original: "الأصلية", translated: "مترجم", searchPh: "ابحث عن دولة أو قصة..." },
+        mr: { sub: "ऐतिहासिक व गुन्हेगारी कथा", stories: "प्रमुख कथा", home: "होम", search: "शोधा", profile: "प्रोफाइल", privacy: "गोपनीयता", saved: "सेव्ह", country: "🌍 देश", region: "📍 शहर", comments: "💬 प्रतिक्रिया", original: "मूळ भाषा", translated: "अनुवादित", searchPh: "देश, शहर किंवा कथा शोधा..." },
+        gu: { sub: "ઐતિહાસિક અને ક્રાઈમ વાર્તાઓ", stories: "મુખ્ય વાર્તાઓ", home: "હોમ", search: "શોધો", profile: "પ્રોફાઇલ", privacy: "પ્રાઇવસી", saved: "સેવ કરેલી", country: "🌍 દેશ", region: "📍 શહેર", comments: "💬 ટિપ્પણીઓ", original: "મૂળ ભાષા", translated: "અનુવાદિત", searchPh: "દેશ, શહેર અથવા વાર્તા શોધો..." },
+        bn: { sub: "ঐতিহাসিক ও ক্রাইম গল্প", stories: "প্রধান গল্প", home: "হোম", search: "খুঁজুন", profile: "প্রোফাইল", privacy: "গোপনীয়তা", saved: "সংরক্ষিত", country: "🌍 দেশ", region: "📍 শহর", comments: "💬 মন্তব্য", original: "মূল ভাষা", translated: "অনূদিত", searchPh: "দেশ, শহর বা গল্প খুঁজুন..." },
+        pa: { sub: "ਇਤਿਹਾਸਕ ਅਤੇ ਕ੍ਰਾਈਮ ਕਹਾਣੀਆਂ", stories: "ਪ੍ਰਮੁੱਖ ਕਹਾਣੀਆਂ", home: "ਹੋਮ", search: "ਖੋਜੋ", profile: "ਪ੍ਰੋਫਾਈਲ", privacy: "ਪ੍ਰਾਈਵੇਸੀ", saved: "ਸੰਭਾਲੀਆਂ", country: "🌍 ਦੇਸ਼", region: "📍 ਸ਼ਹਿਰ", comments: "💬 ਟਿੱਪਣੀਆਂ", original: "ਮੂਲ ਭਾਸ਼ਾ", translated: "ਅਨੁਵਾਦਿਤ", searchPh: "ਦੇਸ਼, ਸ਼ਹਿਰ ਜਾਂ ਕਹਾਣੀ ਖੋਜੋ..." },
+        ta: { sub: "வரலாறு மற்றும் குற்றக் கதைகள்", stories: "முக்கிய கதைகள்", home: "முகப்பு", search: "தேடு", profile: "சுயவிவரம்", privacy: "தனியுரிமை", saved: "சேமிக்கப்பட்டவை", country: "🌍 நாடு", region: "📍 நகரம்", comments: "💬 கருத்துக்கள்", original: "மூல மொழி", translated: "மொழிபெயர்ப்பு", searchPh: "நாடு, நகரம் அல்லது கதை தேடுங்கள்..." },
+        te: { sub: "చారిత్రక మరియు క్రైమ్ కథలు", stories: "ప్రధాన కథలు", home: "హోమ్", search: "వెతుకు", profile: "ప్రొఫైల్", privacy: "గోప్యత", saved: "సేవ్ చేసినవి", country: "🌍 దేశం", region: "📍 నగరం", comments: "💬 వ్యాఖ్యలు", original: "అసలు భాష", translated: "అనువాదం", searchPh: "దేశం, నగరం లేదా కథ వెతకండి..." },
+        es: { sub: "Historias Históricas y Crimen", stories: "Historias Destacadas", home: "Inicio", search: "Buscar", profile: "Perfil", privacy: "Privacidad", saved: "Guardadas", country: "🌍 País", region: "📍 Región", comments: "💬 Comentarios", original: "Original", translated: "Traducido", searchPh: "Buscar país, ciudad o historia..." },
+        fr: { sub: "Histoires Historiques & Crime", stories: "Histoires à la Une", home: "Accueil", search: "Rechercher", profile: "Profil", privacy: "Confidentialité", saved: "Enregistrées", country: "🌍 Pays", region: "📍 Région", comments: "💬 Commentaires", original: "Original", translated: "Traduit", searchPh: "Rechercher pays, ville ou histoire..." }
       };
 
       var OFFLINE_UI = {
@@ -1787,12 +1861,6 @@
       var currentChapterId = null;
       var readerTranslated = true;
       var pendingPromptType = null; // "country" or "region"
-      var activeAudio = null;
-      var isSpeaking = false;
-      var voiceSessionId = 0;
-      var voiceLoadTimer = null;
-      var voicesChangedHandler = null;
-      var previousVoicesChangedHandler = null;
       var cloudListenersStarted = false;
       var cloudHasStories = false;
       var cloudStoryRecords = {};
@@ -2353,214 +2421,6 @@
         return text || "";
       }
 
-      /* ========= GEMINI VOICEOVER TTS ========= */
-      function clearVoiceWait() {
-        if (voiceLoadTimer !== null) {
-          clearTimeout(voiceLoadTimer);
-          voiceLoadTimer = null;
-        }
-        var synth = window.speechSynthesis;
-        if (synth && voicesChangedHandler && synth.onvoiceschanged === voicesChangedHandler) {
-          synth.onvoiceschanged = previousVoicesChangedHandler || null;
-        }
-        voicesChangedHandler = null;
-        previousVoicesChangedHandler = null;
-      }
-
-      function stopVoiceover() {
-        voiceSessionId++;
-        clearVoiceWait();
-        isSpeaking = false;
-        if (activeAudio) {
-          try { activeAudio.pause(); activeAudio = null; } catch (err) { console.error("Audio stop failed:", err); }
-        }
-        if (window.speechSynthesis) {
-          try { window.speechSynthesis.cancel(); } catch (err) { console.error("Speech cancellation failed:", err); }
-        }
-        var btn = document.getElementById("ttsPlayBtn");
-        var ui = UI_TEXT[state.settings.lang || "hi"] || UI_TEXT.hi;
-        if (btn) btn.textContent = "🔊 " + ui.listen;
-      }
-
-      function base64ToArrayBuffer(b64) {
-        var binary = atob(b64);
-        var len = binary.length;
-        var bytes = new Uint8Array(len);
-        for (var i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
-        return bytes.buffer;
-      }
-
-      function pcmToWavBlob(pcm16, sampleRate) {
-        var buffer = new ArrayBuffer(44 + pcm16.length * 2);
-        var view = new DataView(buffer);
-        function writeStr(off, str) {
-          for (var i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
-        }
-        writeStr(0, "RIFF");
-        view.setUint32(4, 36 + pcm16.length * 2, true);
-        writeStr(8, "WAVE");
-        writeStr(12, "fmt ");
-        view.setUint32(16, 16, true);
-        view.setUint16(20, 1, true);
-        view.setUint16(22, 1, true);
-        view.setUint32(24, sampleRate, true);
-        view.setUint32(28, sampleRate * 2, true);
-        view.setUint16(32, 2, true);
-        view.setUint16(34, 16, true);
-        writeStr(36, "data");
-        view.setUint32(40, pcm16.length * 2, true);
-        for (var i = 0; i < pcm16.length; i++) view.setInt16(44 + i * 2, pcm16[i], true);
-        return new Blob([buffer], { type: "audio/wav" });
-      }
-
-      function togglePassGVoiceover() {
-        var synth = window.speechSynthesis;
-        if (isSpeaking || (synth && (synth.speaking || synth.pending))) {
-          stopVoiceover();
-          return;
-        }
-
-        var readerContent = document.getElementById("readerContent");
-        var text = readerContent ? (readerContent.innerText || readerContent.textContent).trim() : "";
-        if (!text) {
-          showToast("पढ़ने के लिए कहानी का टेक्स्ट नहीं मिला।");
-          return;
-        }
-
-        var ui = UI_TEXT[state.settings.lang || "hi"] || UI_TEXT.hi;
-        var btn = document.getElementById("ttsPlayBtn");
-        var session = ++voiceSessionId;
-        if (synth && typeof window.SpeechSynthesisUtterance === "function") {
-          startPassGBrowserSpeech(text, btn, ui, session);
-        } else {
-          playGeminiVoiceoverFallback(text, btn, ui, session);
-        }
-      }
-
-      function startPassGBrowserSpeech(text, btn, ui, session) {
-        var synth = window.speechSynthesis;
-        var started = false;
-        var fallbackStarted = false;
-        var locales = { hi: "hi-IN", en: "en-US", ur: "ur-PK", ar: "ar-SA", mr: "mr-IN", gu: "gu-IN", bn: "bn-IN", pa: "pa-IN", ta: "ta-IN", te: "te-IN", es: "es-ES", fr: "fr-FR" };
-        var locale = locales[state.settings.lang || "hi"] || "hi-IN";
-        isSpeaking = true;
-        if (btn) btn.textContent = "⏳ चालू हो रहा है...";
-
-        function fallbackToGemini(error) {
-          if (session !== voiceSessionId || fallbackStarted) return;
-          fallbackStarted = true;
-          clearVoiceWait();
-          isSpeaking = false;
-          try { synth.cancel(); } catch (cancelError) { console.error("Speech cancellation failed:", cancelError); }
-          console.error("Browser speech failed:", error);
-          playGeminiVoiceoverFallback(text, btn, ui, session);
-        }
-
-        function speakNow() {
-          if (session !== voiceSessionId || started || !isSpeaking) return;
-          started = true;
-          clearVoiceWait();
-          var voices = [];
-          try { voices = synth.getVoices(); } catch (err) { console.error("Speech voices could not be loaded:", err); }
-          var languageCode = locale.split("-")[0].toLowerCase();
-          var voice = voices.find(function (item) { return (item.lang || "").toLowerCase() === locale.toLowerCase(); }) ||
-            voices.find(function (item) { return (item.lang || "").toLowerCase().indexOf(languageCode + "-") === 0; }) ||
-            voices.find(function (item) { return (item.lang || "").toLowerCase().indexOf("hi-") === 0; }) ||
-            voices.find(function (item) { return (item.lang || "").toLowerCase().indexOf("en-") === 0; }) || voices[0];
-          var utterance = new window.SpeechSynthesisUtterance(text);
-          if (voice) utterance.voice = voice;
-          utterance.lang = voice && voice.lang ? voice.lang : locale;
-          utterance.rate = 0.95;
-          utterance.pitch = 1.0;
-          utterance.onstart = function () {
-            if (session !== voiceSessionId) return;
-            isSpeaking = true;
-            if (btn) btn.textContent = "⏹ रोकें";
-          };
-          utterance.onend = function () {
-            if (session !== voiceSessionId) return;
-            clearVoiceWait();
-            isSpeaking = false;
-            if (btn) btn.textContent = "🔊 " + ui.listen;
-          };
-          utterance.onerror = function (event) {
-            fallbackToGemini(event.error || "speech synthesis error");
-          };
-
-          try {
-            synth.cancel();
-            if (synth.paused && typeof synth.resume === "function") synth.resume();
-            synth.speak(utterance);
-          } catch (err) {
-            fallbackToGemini(err);
-          }
-        }
-
-        var voices = [];
-        try { voices = synth.getVoices(); } catch (err) { console.error("Speech voices are not ready yet:", err); }
-        if (voices.length) {
-          speakNow();
-          return;
-        }
-
-        var previousHandler = synth.onvoiceschanged;
-        previousVoicesChangedHandler = previousHandler;
-        voicesChangedHandler = function (event) {
-          if (typeof previousHandler === "function") {
-            try { previousHandler.call(synth, event); } catch (err) { console.error("Previous voice-change handler failed:", err); }
-          }
-          if (session !== voiceSessionId || started) return;
-          var loadedVoices = [];
-          try { loadedVoices = synth.getVoices(); } catch (err) { console.error("Speech voices are still unavailable:", err); }
-          if (loadedVoices.length) speakNow();
-        };
-        synth.onvoiceschanged = voicesChangedHandler;
-        voiceLoadTimer = setTimeout(speakNow, 3000);
-      }
-
-      async function playGeminiVoiceoverFallback(text, btn, ui, session) {
-        if (session !== voiceSessionId) return;
-        isSpeaking = true;
-        if (btn) btn.textContent = "⏳ " + ui.stop;
-        var voiceSelect = document.getElementById("geminiVoiceSelect");
-        var voice = voiceSelect ? voiceSelect.value || "Kore" : "Kore";
-        try {
-          var url = "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_TTS_MODEL + ":generateContent?key=" + apiKey;
-          var payload = {
-            contents: [{ parts: [{ text: text.slice(0, 1200) }] }],
-            generationConfig: {
-              responseModalities: ["AUDIO"],
-              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } }
-            },
-            model: GEMINI_TTS_MODEL
-          };
-          var res = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-          if (!res.ok) throw new Error("Gemini TTS API error: HTTP " + res.status);
-          var data = await res.json();
-          if (session !== voiceSessionId) return;
-          var part = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0];
-          if (!part || !part.inlineData || !part.inlineData.data) throw new Error("Gemini did not return audio data");
-          var rateMatch = String(part.inlineData.mimeType || "").match(/rate=(\d+)/);
-          var rate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-          var pcmBuf = base64ToArrayBuffer(part.inlineData.data);
-          var wavBlob = pcmToWavBlob(new Int16Array(pcmBuf), rate);
-          activeAudio = new Audio(URL.createObjectURL(wavBlob));
-          activeAudio.onended = function () { if (session === voiceSessionId) stopVoiceover(); };
-          activeAudio.onerror = function () { if (session === voiceSessionId) stopVoiceover(); };
-          if (btn) btn.textContent = "⏹️ " + ui.stop;
-          await activeAudio.play();
-        } catch (err) {
-          if (session !== voiceSessionId) return;
-          console.error("Gemini voiceover fallback failed:", err);
-          stopVoiceover();
-          showToast("वॉइसओवर शुरू नहीं हो सका। डिवाइस की speech voice या इंटरनेट जाँचें।");
-        }
-      }
-
       /* ========= THEME & LANGUAGE ========= */
       function setTheme(theme) {
         state.settings.theme = theme;
@@ -2642,7 +2502,6 @@
       }
 
       function switchTab(tab) {
-        stopVoiceover();
         document.querySelectorAll(".bnav-btn").forEach(function (b) { b.classList.remove("active"); });
         document.getElementById("searchDropdown").style.display = "none";
         if (tab === "home") {
@@ -2760,6 +2619,7 @@
         var avatar = document.getElementById("headerAvatarBtn");
         var preview = document.getElementById("profileAvatarPreview");
         avatar.textContent = initial;
+        if (typeof window.refreshPassGWallet === "function") window.refreshPassGWallet();
         if (preview) preview.textContent = initial;
 
         var nameInput = document.getElementById("profileNameInput");
@@ -2980,12 +2840,22 @@
         var s = state.stories.find(function (x) { return x.id === id; });
         if (!s) return;
         var panel = document.getElementById("storyDetailPanel");
+        var visibleStories = state.stories.filter(function (story) {
+          return story.countryId === state.settings.countryId &&
+            (!state.settings.region || story.region === state.settings.region);
+        });
+        var storyIndex = visibleStories.indexOf(s);
+        if (storyIndex < 0) storyIndex = state.stories.indexOf(s);
+        var colorIndex = Math.max(0, storyIndex) % 5;
         panel.innerHTML =
           '<div class="story-hero-cover">' + makeCoverSVG(tText(s.title), s.c1 || "#f59e0b", s.c2 || "#0f172a") + '</div>' +
           '<span class="search-badge story">' + tText(s.tag) + '</span>' +
-          '<h2 style="margin:8px 0 6px;">' + tText(s.title) + '</h2>' +
+          '<h2 class="story-detail-title" data-color-index="' + colorIndex + '" style="margin:8px 0 6px;">' + tText(s.title) + '</h2>' +
           '<p class="muted" style="margin:0 0 14px; line-height:1.6;">' + tText(s.summary) + '</p>' +
           '<h3 style="margin:0 0 8px; font-size:15px;">📖 अध्याय (Chapters)</h3>';
+        var chapterList = document.createElement("div");
+        chapterList.className = "chapter-list";
+        panel.appendChild(chapterList);
         var coverUrl = safeMediaUrl(s.coverUrl);
         if (coverUrl) {
           var heroCover = panel.querySelector(".story-hero-cover");
@@ -3000,7 +2870,7 @@
           row.className = "chapter-item";
           row.innerHTML = '<strong>' + tText(ch.title) + '</strong><span>→</span>';
           row.addEventListener("click", function () { openChapter(s.id, ch.id); });
-          panel.appendChild(row);
+          chapterList.appendChild(row);
         });
       }
 
@@ -3468,7 +3338,6 @@
         // Story / Reader navigation
         document.getElementById("backToHomeBtn").addEventListener("click", function () { switchTab("home"); });
         document.getElementById("backToStoryBtn").addEventListener("click", function () {
-          stopVoiceover();
           openStory(currentStoryId);
         });
         document.getElementById("detailAddChapterBtn").addEventListener("click", function () { openChapterModal(currentStoryId); });
@@ -3496,7 +3365,6 @@
           if (typeof window.changePassGLanguage === "function") window.changePassGLanguage(targetLang);
           renderChapterReader();
         });
-        document.getElementById("ttsPlayBtn").addEventListener("click", togglePassGVoiceover);
         document.getElementById("likeBtn").addEventListener("click", function () {
           if (currentStoryId) togglePassGLike(currentStoryId);
         });
@@ -4203,26 +4071,26 @@
 </script>
 
 <!-- कस्टम शेयर पॉप-अप (WhatsApp, Facebook, Telegram, More) -->
-<div id="customShareModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:99995; align-items:flex-end; justify-content:center; padding:14px; font-family:system-ui,sans-serif;">
+<div id="customShareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:99995; align-items:flex-end; justify-content:center; padding:14px; font-family:system-ui,sans-serif; touch-action:manipulation;">
   <div style="background:#1e293b; border:1px solid #334155; border-radius:18px; width:100%; max-width:400px; padding:18px; color:#f8fafc;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-      <h3 style="margin:0; font-size:16px; color:#f97316;">शेयर करें और कॉइंस जीतें!</h3>
-      <button onclick="closeShareMenu()" style="background:none; border:none; color:#94a3b8; font-size:22px; cursor:pointer;">×</button>
+      <h3 id="shareModalTitle" style="margin:0; font-size:16px; color:#f97316;">शेयर करें और कॉइंस जीतें!</h3>
+      <button type="button" onclick="closeShareMenu()" style="background:none; border:none; color:#94a3b8; font-size:22px; cursor:pointer;">×</button>
     </div>
-    <button onclick="shareToPlatform('whatsapp', 20)" style="width:100%; display:flex; justify-content:space-between; align-items:center; background:#25D366; color:#fff; border:none; padding:12px 14px; border-radius:10px; font-weight:700; font-size:14px; margin-bottom:10px; cursor:pointer;">
+    <button type="button" onclick="shareToPlatform('whatsapp', 20)" style="width:100%; display:flex; justify-content:space-between; align-items:center; background:#25D366; color:#fff; border:none; padding:12px 14px; border-radius:10px; font-weight:700; font-size:14px; margin-bottom:10px; cursor:pointer;">
       <span>WhatsApp पर शेयर करें</span>
       <span style="background:rgba(0,0,0,0.25); padding:3px 9px; border-radius:99px; font-size:12px;">+20 कॉइंस</span>
     </button>
-    <button onclick="shareToPlatform('facebook', 200)" style="width:100%; display:flex; justify-content:space-between; align-items:center; background:#1877F2; color:#fff; border:none; padding:12px 14px; border-radius:10px; font-weight:700; font-size:14px; margin-bottom:10px; cursor:pointer;">
+    <button type="button" onclick="shareToPlatform('facebook', 200)" style="width:100%; display:flex; justify-content:space-between; align-items:center; background:#1877F2; color:#fff; border:none; padding:12px 14px; border-radius:10px; font-weight:700; font-size:14px; margin-bottom:10px; cursor:pointer;">
       <span>Facebook प्रोफ़ाइल पर शेयर करें</span>
       <span style="background:rgba(0,0,0,0.25); padding:3px 9px; border-radius:99px; font-size:12px;">+200 कॉइंस</span>
     </button>
-    <button onclick="shareToPlatform('telegram', 20)" style="width:100%; display:flex; justify-content:space-between; align-items:center; background:#0088cc; color:#fff; border:none; padding:12px 14px; border-radius:10px; font-weight:700; font-size:14px; margin-bottom:10px; cursor:pointer;">
+    <button type="button" onclick="shareToPlatform('telegram', 20)" style="width:100%; display:flex; justify-content:space-between; align-items:center; background:#0088cc; color:#fff; border:none; padding:12px 14px; border-radius:10px; font-weight:700; font-size:14px; margin-bottom:10px; cursor:pointer;">
       <span>Telegram पर शेयर करें</span>
       <span style="background:rgba(0,0,0,0.25); padding:3px 9px; border-radius:99px; font-size:12px;">+20 कॉइंस</span>
     </button>
-    <button onclick="shareToPlatform('more', 20)" style="width:100%; display:flex; justify-content:space-between; align-items:center; background:#334155; color:#f8fafc; border:none; padding:12px 14px; border-radius:10px; font-weight:700; font-size:14px; cursor:pointer;">
-      <span>अन्य ऐप्स में शेयर करें...</span>
+    <button type="button" onclick="shareToPlatform('more', 20)" style="width:100%; display:flex; justify-content:space-between; align-items:center; background:#334155; color:#f8fafc; border:none; padding:12px 14px; border-radius:10px; font-weight:700; font-size:14px; cursor:pointer;">
+      <span>फोन के अन्य ऐप्स में शेयर करें...</span>
       <span style="background:rgba(255,255,255,0.15); padding:3px 9px; border-radius:99px; font-size:12px;">+20 कॉइंस</span>
     </button>
     <p id="shareStatusMsg" style="margin:12px 0 0; font-size:12px; color:#cbd5e1; text-align:center;"></p>
@@ -4230,62 +4098,254 @@
 </div>
 
 <script>
-  const APP_SHARE_URL = window.location.href.split("#")[0];
   const APP_SHARE_TEXT = 'बेहतरीन इतिहास और क्राइम कहानियाँ पढ़ने के लिए #PassG ऐप डाउनलोड करें!';
+  const PASSG_COIN_KEY = "passg_user_coins";
+  const PASSG_PROFILE_ID_KEY = "passg_local_profile_id";
+  const PASSG_WELCOME_KEY = "passg_welcome_bonus_awarded";
+  const PASSG_WELCOME_COINS = 20;
+  const PASSG_AD_REWARD_COINS = 20;
+  let passgAdRewardPending = false;
+
+  function getPassGLocalProfileId() {
+    let id = localStorage.getItem(PASSG_PROFILE_ID_KEY);
+    if (!id) {
+      id = window.crypto && typeof window.crypto.randomUUID === "function"
+        ? window.crypto.randomUUID()
+        : Date.now().toString(36) + Math.random().toString(36).slice(2);
+      localStorage.setItem(PASSG_PROFILE_ID_KEY, id);
+    }
+    return id;
+  }
+
+  function getPassGInviteUrl() {
+    const url = new URL(window.location.href);
+    url.hash = "";
+    url.searchParams.set("ref", getPassGLocalProfileId());
+    return url.toString();
+  }
+
+  function getPassGCoins() {
+    const stored = Number.parseInt(localStorage.getItem(PASSG_COIN_KEY) || "0", 10);
+    return Number.isFinite(stored) && stored > 0 ? stored : 0;
+  }
+
+  function getPassGToday() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function refreshPassGWallet() {
+    const balance = getPassGCoins();
+    const profileBalance = document.getElementById("profileCoinBalance");
+    const avatar = document.getElementById("headerAvatarBtn");
+    const inviteLink = document.getElementById("inviteLinkInput");
+    const adButton = document.getElementById("watchRewardAdBtn");
+    if (profileBalance) profileBalance.textContent = String(balance);
+    if (avatar) {
+      avatar.dataset.coins = String(balance);
+      avatar.setAttribute("aria-label", `Profile and wallet: ${balance} coins`);
+    }
+    if (inviteLink) inviteLink.value = getPassGInviteUrl();
+    if (adButton) {
+      const claimed = localStorage.getItem(`passg_ad_reward_${getPassGToday()}`) === "1";
+      adButton.disabled = claimed || passgAdRewardPending;
+      adButton.textContent = passgAdRewardPending
+        ? "विज्ञापन चल रहा है..."
+        : claimed ? "आज का विज्ञापन रिवॉर्ड मिल गया" : "विज्ञापन देखें (+20 कॉइंस)";
+    }
+  }
+
+  window.refreshPassGWallet = refreshPassGWallet;
+
+  function addPassGCoins(amount) {
+    const balance = getPassGCoins() + amount;
+    localStorage.setItem(PASSG_COIN_KEY, String(balance));
+    refreshPassGWallet();
+    return balance;
+  }
+
+  function setPassGWalletStatus(message) {
+    const status = document.getElementById("walletActionStatus");
+    if (status) status.textContent = message;
+  }
+
+  function setPassGShareStatus(message) {
+    const status = document.getElementById("shareStatusMsg");
+    if (status) status.textContent = message;
+    setPassGWalletStatus(message);
+  }
+
+  function awardPassGShareCoins(platform, amount) {
+    const rewardKey = `passg_shared_${platform}_${getPassGToday()}`;
+    if (localStorage.getItem(rewardKey) === "1") {
+      setPassGShareStatus(`आप आज ${platform} का रिवॉर्ड पहले ही ले चुके हैं। कल फिर पाएँ!`);
+      return false;
+    }
+    localStorage.setItem(rewardKey, "1");
+    const balance = addPassGCoins(amount);
+    setPassGShareStatus(`✅ +${amount} कॉइंस Wallet में जुड़ गए। कुल ${balance} कॉइंस।`);
+    return true;
+  }
+
+  function shareWithPhone(platform, amount, inviteUrl, fallback) {
+    const finish = () => awardPassGShareCoins(platform, amount);
+    const handleError = function (err) {
+      if (err && err.name === "AbortError") {
+        setPassGShareStatus("शेयर रद्द हुआ; कॉइंस नहीं जोड़े गए।");
+        return;
+      }
+      fallback();
+    };
+    try {
+      Promise.resolve(navigator.share({ title: "#PassG App", text: APP_SHARE_TEXT, url: inviteUrl }))
+        .then(finish)
+        .catch(handleError);
+    } catch (err) {
+      handleError(err);
+    }
+  }
+
+  function copyPassGText(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      return navigator.clipboard.writeText(text);
+    }
+    const field = document.createElement("textarea");
+    field.value = text;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.appendChild(field);
+    field.select();
+    const copied = typeof document.execCommand === "function" && document.execCommand("copy");
+    document.body.removeChild(field);
+    return copied ? Promise.resolve() : Promise.reject(new Error("Clipboard copy failed"));
+  }
+
+  function copyPassGInviteLink() {
+    copyPassGText(getPassGInviteUrl())
+      .then(() => setPassGWalletStatus("✅ Invite link कॉपी हो गया।"))
+      .catch(() => setPassGWalletStatus("Link कॉपी नहीं हो सका; उसे दबाकर कॉपी करें।"));
+  }
+
+  function openPassGShareTarget(url) {
+    const popup = typeof window.open === "function" ? window.open(url, "_blank") : null;
+    if (popup) {
+      popup.opener = null;
+    } else if (window.location && typeof window.location.assign === "function") {
+      window.location.assign(url);
+    } else {
+      setPassGShareStatus("इस ब्राउज़र में यह शेयर लिंक नहीं खुल सका।");
+    }
+  }
 
   function inviteFriendForCoins() {
-    document.getElementById("shareStatusMsg").textContent = "";
-    document.getElementById("customShareModal").style.display = "flex";
+    const status = document.getElementById("shareStatusMsg");
+    const modal = document.getElementById("customShareModal");
+    if (!status || !modal) return;
+    status.textContent = "";
+    modal.style.display = "flex";
   }
 
   function closeShareMenu() {
-    document.getElementById("customShareModal").style.display = "none";
+    const modal = document.getElementById("customShareModal");
+    if (modal) modal.style.display = "none";
   }
 
   function shareToPlatform(platform, rewardCoins) {
-    const encodedText = encodeURIComponent(APP_SHARE_TEXT + " " + APP_SHARE_URL);
-    const encodedUrl = encodeURIComponent(APP_SHARE_URL);
+    const inviteUrl = getPassGInviteUrl();
+    const encodedText = encodeURIComponent(APP_SHARE_TEXT + " " + inviteUrl);
+    const encodedUrl = encodeURIComponent(inviteUrl);
     const encodedOnlyText = encodeURIComponent(APP_SHARE_TEXT);
+    const rewardKey = `passg_shared_${platform}_${getPassGToday()}`;
+    if (localStorage.getItem(rewardKey) === "1") {
+      setPassGShareStatus(`आप आज ${platform} का रिवॉर्ड पहले ही ले चुके हैं। कल फिर पाएँ!`);
+      return;
+    }
 
     if (platform === "whatsapp") {
-      window.open(`https://api.whatsapp.com/send?text=${encodedText}`, "_blank", "noopener");
+      openPassGShareTarget(`https://api.whatsapp.com/send?text=${encodedText}`);
+      awardPassGShareCoins(platform, rewardCoins);
     } else if (platform === "facebook") {
       if (typeof navigator.share === "function") {
-        navigator.share({ title: "#PassG App", text: APP_SHARE_TEXT, url: APP_SHARE_URL }).catch(() => {});
+        shareWithPhone(platform, rewardCoins, inviteUrl, function () {
+          setPassGShareStatus("फोन का शेयर मेनू नहीं खुला; Facebook लिंक खोला जा रहा है।");
+          openPassGShareTarget(`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`);
+          awardPassGShareCoins(platform, rewardCoins);
+        });
       } else {
-        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`, "_blank", "noopener");
+        openPassGShareTarget(`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`);
+        awardPassGShareCoins(platform, rewardCoins);
       }
     } else if (platform === "telegram") {
-      window.open(`https://t.me/share/url?url=${encodedUrl}&text=${encodedOnlyText}`, "_blank", "noopener");
+      openPassGShareTarget(`https://t.me/share/url?url=${encodedUrl}&text=${encodedOnlyText}`);
+      awardPassGShareCoins(platform, rewardCoins);
     } else if (platform === "more") {
-      if (navigator.share) {
-        navigator.share({ title: "#PassG App", text: APP_SHARE_TEXT, url: APP_SHARE_URL }).catch(() => {});
-      } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(APP_SHARE_TEXT + " " + APP_SHARE_URL)
-          .then(() => { document.getElementById("shareStatusMsg").textContent = "लिंक कॉपी हो गया!"; })
-          .catch(() => { document.getElementById("shareStatusMsg").textContent = "लिंक कॉपी नहीं हो सका।"; });
+      if (typeof navigator.share === "function") {
+        shareWithPhone(platform, rewardCoins, inviteUrl, function () {
+          setPassGShareStatus("फोन का शेयर मेनू नहीं खुला; Invite Link कॉपी करें।");
+          copyPassGText(APP_SHARE_TEXT + " " + inviteUrl)
+            .then(() => awardPassGShareCoins(platform, rewardCoins))
+            .catch(() => setPassGShareStatus("लिंक कॉपी नहीं हो सका।"));
+        });
+      } else {
+        copyPassGText(APP_SHARE_TEXT + " " + inviteUrl)
+          .then(() => {
+            setPassGShareStatus("लिंक कॉपी हो गया।");
+            awardPassGShareCoins(platform, rewardCoins);
+          })
+          .catch(() => setPassGShareStatus("लिंक कॉपी नहीं हो सका।"));
       }
     } else {
       return;
     }
+  }
 
-    const today = new Date().toISOString().slice(0, 10);
-    const rewardKey = `passg_shared_${platform}_${today}`;
-    if (localStorage.getItem(rewardKey)) {
-      document.getElementById("shareStatusMsg").textContent = `आप आज ${platform} का रिवॉर्ड पहले ही ले चुके हैं। कल फिर पाएँ!`;
+  function claimPassGAdReward() {
+    const rewardKey = `passg_ad_reward_${getPassGToday()}`;
+    if (localStorage.getItem(rewardKey) === "1") {
+      setPassGWalletStatus("आज का विज्ञापन रिवॉर्ड पहले ही मिल चुका है।");
+      refreshPassGWallet();
       return;
     }
-
-    const savedCoins = Number.parseInt(localStorage.getItem("passg_user_coins") || "0", 10);
-    const current = typeof getCoins === "function" ? getCoins() : (Number.isNaN(savedCoins) ? 0 : savedCoins);
-    if (typeof setCoins === "function") {
-      setCoins(current + rewardCoins);
-    } else {
-      localStorage.setItem("passg_user_coins", String(current + rewardCoins));
+    if (passgAdRewardPending) return;
+    if (document.body.classList.contains("is-passg-admin") ||
+        typeof passgAdConfig === "undefined" || !passgAdConfig.chapterAdEnabled ||
+        typeof window.showPassGChapterAd !== "function") {
+      setPassGWalletStatus("अभी rewarded ad उपलब्ध नहीं है।");
+      return;
     }
-    localStorage.setItem(rewardKey, "1");
-    document.getElementById("shareStatusMsg").textContent = `✅ बधाई हो! आपको +${rewardCoins} कॉइंस मिल गए!`;
+    passgAdRewardPending = true;
+    refreshPassGWallet();
+    window.showPassGChapterAd(function () {
+      passgAdRewardPending = false;
+      if (localStorage.getItem(rewardKey) === "1") {
+        refreshPassGWallet();
+        return;
+      }
+      localStorage.setItem(rewardKey, "1");
+      const balance = addPassGCoins(PASSG_AD_REWARD_COINS);
+      setPassGWalletStatus(`✅ डेमो विज्ञापन पूरा हुआ: +${PASSG_AD_REWARD_COINS} कॉइंस। कुल ${balance} कॉइंस।`);
+    });
   }
+
+  function initializePassGWallet() {
+    const profileId = getPassGLocalProfileId();
+    const referralId = new URLSearchParams(window.location.search).get("ref");
+    if (referralId && referralId !== profileId && !localStorage.getItem("passg_referred_by")) {
+      localStorage.setItem("passg_referred_by", referralId);
+    }
+    if (localStorage.getItem(PASSG_WELCOME_KEY) !== "1") {
+      localStorage.setItem(PASSG_WELCOME_KEY, "1");
+      const balance = addPassGCoins(PASSG_WELCOME_COINS);
+      setPassGWalletStatus(`🎉 स्वागत बोनस: +${PASSG_WELCOME_COINS} कॉइंस। कुल ${balance} कॉइंस।`);
+    } else {
+      refreshPassGWallet();
+    }
+  }
+
+  document.getElementById("profileInviteButton").addEventListener("click", inviteFriendForCoins);
+  document.getElementById("copyInviteLinkBtn").addEventListener("click", copyPassGInviteLink);
+  document.getElementById("watchRewardAdBtn").addEventListener("click", claimPassGAdReward);
+  initializePassGWallet();
 </script>
 
 </body>
