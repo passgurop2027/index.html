@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e14">
+  <title>आप ऑफलाइन हैं | #PassG</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px;
+      display: grid;
+      place-items: center;
+      background: #0b0e14;
+      color: #fff;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      text-align: center;
+    }
+    main { max-width: 360px; }
+    .icon { margin-bottom: 12px; font-size: 48px; }
+    h1 { margin: 0 0 12px; color: #f59e0b; font-size: 24px; }
+    p { margin: 0 0 20px; color: #cbd5e1; line-height: 1.6; }
+    button {
+      padding: 12px 24px;
+      border: 0;
+      border-radius: 10px;
+      background: #f59e0b;
+      color: #0b0e14;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="icon" aria-hidden="true">📶</div>
+    <h1>आप अभी ऑफलाइन हैं</h1>
+    <p>कहानियों का आनंद लेने के लिए कृपया अपना इंटरनेट चालू करें। इंटरनेट चालू होने के बाद दोबारा कोशिश करें।</p>
+    <button type="button" onclick="location.reload()">दोबारा कोशिश करें</button>
+  </main>
+  <script>
+    window.addEventListener('online', function () {
+      location.reload();
+    });
+  </script>
+</body>
+</html>

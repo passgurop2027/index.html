@@ -3704,9 +3704,9 @@
 <!-- Always Online Overlay (No Internet Screen) -->
 <div id="passg-offline-screen" style="display:none; position:fixed; inset:0; z-index:999999; background:#0b0e14; color:#ffffff; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; font-family:sans-serif;">
   <div style="font-size:48px; margin-bottom:12px;">📶</div>
-  <h2 style="margin:0 0 8px 0; font-size:22px; color:#f59e0b;">आप ऑफलाइन हैं</h2>
+  <h2 style="margin:0 0 8px 0; font-size:22px; color:#f59e0b;">आप अभी ऑफलाइन हैं</h2>
   <p style="margin:0 0 20px 0; font-size:15px; color:#cbd5e1; max-width:300px; line-height:1.5;">
-    कृपया अपना मोबाइल डेटा या Wi-Fi चालू करें। इंटरनेट वापस आते ही यह संदेश हट जाएगा।
+    कहानियों का आनंद लेने के लिए कृपया अपना इंटरनेट चालू करें। इंटरनेट चालू होने के बाद दोबारा कोशिश करें।
   </p>
   <button onclick="checkPassGInternet()" style="background:#f59e0b; color:#0b0e14; border:none; padding:12px 28px; border-radius:10px; font-size:15px; font-weight:bold; cursor:pointer;">
     दोबारा कोशिश करें (Retry)
@@ -3763,6 +3763,15 @@
   window.addEventListener('load', checkPassGInternet);
   window.addEventListener('online', checkPassGInternet);
   window.addEventListener('offline', checkPassGInternet);
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register(new URL('sw.js', document.baseURI))
+        .catch(function (err) {
+          console.error('Offline fallback registration failed:', err);
+        });
+    });
+  }
 </script>
 
 <!-- Google Translate Hidden Container -->
