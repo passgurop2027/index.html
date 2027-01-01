@@ -1023,11 +1023,20 @@
     body.passg-admin-page:not(.is-passg-admin) #searchWrap,
     body.passg-admin-page:not(.is-passg-admin) > main,
     body.passg-admin-page:not(.is-passg-admin) .bottom-nav,
+    body.passg-admin-page:not(.is-passg-admin) > header,
     body.passg-admin-page:not(.is-passg-admin) #google_translate_element {
       display: none !important;
     }
-    body.passg-admin-page:not(.is-passg-admin) > header .header-controls {
-      display: none !important;
+    body.passg-admin-page:not(.is-passg-admin) #adminLoginModal {
+      display: flex !important;
+      background: var(--bg);
+      z-index: 4000;
+    }
+    #adminLoginModal .modal {
+      max-width: 350px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: none;
     }
   </style>
   <style>
@@ -1416,20 +1425,12 @@
   <!-- ADMIN LOGIN MODAL -->
   <div class="modal-backdrop" id="adminLoginModal">
     <div class="modal">
-      <h2 style="margin:0 0 6px;">🛡️ एडमिन लॉगिन</h2>
-      <div class="muted" style="margin-bottom:12px;">अपने Firebase Authentication admin email और password से लॉगिन करें। इस ऐप का कोई default password नहीं है।</div>
-      <div class="field">
-        <label for="adminEmailInput">Firebase Admin Email</label>
-        <input type="email" id="adminEmailInput" class="input" autocomplete="username" placeholder="admin@example.com" />
-      </div>
-      <div class="field">
-        <label for="adminFirebasePwdInput">Firebase Password</label>
-        <input type="password" id="adminFirebasePwdInput" class="input" autocomplete="current-password" placeholder="आपका Firebase admin password" />
-      </div>
-      <div class="muted" style="font-size:12px;">पासवर्ड आपको Firebase खाते में सेट/रीसेट करना होगा; यह ऐप उसे देख या वापस नहीं बता सकता।</div>
-      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
-        <button type="button" class="btn" id="closeAdminLoginBtn">रद्द करें</button>
-        <button type="button" class="btn btn-primary" id="verifyAdminLoginBtn">लॉगिन करें</button>
+      <h2 style="margin:0 0 6px;color:var(--gold);">#PassG Admin Login</h2>
+      <div class="muted" style="margin-bottom:16px;">अपने Google खाते से सुरक्षित रूप से लॉगिन करें। पासवर्ड यहाँ नहीं माँगा जाएगा।</div>
+      <button type="button" class="btn btn-primary" id="googleAdminLoginBtn" style="width:100%;padding:11px;font-size:14px;">Google से लॉगिन करें</button>
+      <p id="adminLoginError" class="muted" role="alert" style="font-size:12px;margin:12px 0 0;"></p>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+        <button type="button" class="btn" id="closeAdminLoginBtn">Public ऐप</button>
       </div>
     </div>
   </div>
@@ -1533,6 +1534,7 @@
         messagingSenderId: "910233784750",
         appId: "1:910233784750:web:b03212fe9096d944cf783f"
       };
+      var ADMIN_GOOGLE_EMAIL = "passgurop@gmail.com";
       var firebaseAvailable = typeof firebase !== "undefined";
       var firebaseAuth = null;
       var cloudDb = null;
@@ -3486,20 +3488,6 @@
 
       /* ========= BIND ALL EVENT LISTENERS CLEANLY ========= */
       function bindEvents() {
-        // Brand 5-tap secret Admin Login
-        document.getElementById("brandTapBtn").addEventListener("click", function () {
-          brandTapCount++;
-          clearTimeout(brandTapTimer);
-          brandTapTimer = setTimeout(function () { brandTapCount = 0; }, 1600);
-          if (brandTapCount >= 5) {
-            brandTapCount = 0;
-            if (isAdmin) showToast("एडमिन मोड पहले से चालू है");
-            else {
-              document.getElementById("adminFirebasePwdInput").value = "";
-              openModal("adminLoginModal");
-            }
-          }
-        });
         document.getElementById("adminCountryFilter").addEventListener("change", function () {
           renderAdminLocationControls(this.value, "all", "all");
           renderStoriesGrid();
@@ -3798,33 +3786,35 @@
         document.getElementById("closeAdminLoginBtn").addEventListener("click", function () {
           window.location.href = "./";
         });
-        document.getElementById("verifyAdminLoginBtn").addEventListener("click", async function () {
-          var email = document.getElementById("adminEmailInput").value.trim();
-          var firebasePwd = document.getElementById("adminFirebasePwdInput").value;
+        document.getElementById("googleAdminLoginBtn").addEventListener("click", async function () {
+          var loginButton = this;
+          var loginError = document.getElementById("adminLoginError");
+          loginError.textContent = "";
           if (!firebaseAvailable || !firebaseAuth) {
-            showToast("Firebase SDK लोड नहीं हुई; इंटरनेट कनेक्शन जाँचें");
+            loginError.textContent = "Firebase लोड नहीं हुई; इंटरनेट कनेक्शन जाँचें।";
             return;
           }
-          if (!email || !firebasePwd) {
-            showToast("Firebase admin email और password भरें");
-            return;
-          }
+          loginButton.disabled = true;
           try {
             await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-            await firebaseAuth.signInWithEmailAndPassword(email, firebasePwd);
-            isAdmin = true;
+            var provider = new firebase.auth.GoogleAuthProvider();
+            var result = await firebaseAuth.signInWithPopup(provider);
+            var signedInEmail = (result.user.email || "").toLowerCase();
+            if (signedInEmail !== ADMIN_GOOGLE_EMAIL) {
+              await firebaseAuth.signOut();
+              loginError.textContent = "इस Google खाते को Admin access नहीं है।";
+              return;
+            }
             localStorage.setItem("passg_admin_session", "1");
             localStorage.setItem("passg_is_admin", "true");
-            closeModal("adminLoginModal");
-            document.getElementById("adminFirebasePwdInput").value = "";
-            renderAll();
-            await seedCloudFromLocalIfEmpty();
-            showToast("✅ एडमिन मोड चालू हो गया!");
+            showToast("✅ Admin में लॉगिन हो गया!");
           } catch (err) {
-            isAdmin = false;
-            renderAll();
-            console.error("Firebase admin sign-in failed:", err);
-            showToast("❌ Firebase लॉगिन/Rules जाँचें: " + (err.code || "त्रुटि"));
+            console.error("Google admin sign-in failed:", err);
+            loginError.textContent = err.code === "auth/unauthorized-domain"
+              ? "Firebase Console में इस साइट का domain Authorized Domains में जोड़ें।"
+              : "Google लॉगिन पूरा नहीं हुआ: " + (err.code || "कनेक्शन जाँचें");
+          } finally {
+            loginButton.disabled = false;
           }
         });
 
@@ -4147,9 +4137,10 @@
         startOnlinePresence();
         if (firebaseAuth) {
           firebaseAuth.onAuthStateChanged(function (user) {
-            var approvedSession = localStorage.getItem("passg_admin_session") === "1" ||
-              localStorage.getItem("passg_is_admin") === "true";
-            isAdmin = !!user && approvedSession;
+            var authorizedUser = !!user &&
+              typeof user.email === "string" &&
+              user.email.toLowerCase() === ADMIN_GOOGLE_EMAIL;
+            isAdmin = authorizedUser;
             if (isAdmin) {
               localStorage.setItem("passg_admin_session", "1");
               localStorage.setItem("passg_is_admin", "true");
@@ -4158,9 +4149,14 @@
               localStorage.removeItem("passg_is_admin");
             }
             renderAll();
+            if (user && !authorizedUser) {
+              document.getElementById("adminLoginError").textContent =
+                "इस Google खाते को Admin access नहीं है। passgurop@gmail.com से लॉगिन करें।";
+              firebaseAuth.signOut().catch(cloudWriteFailed);
+              return;
+            }
             if (isAdmin) {
               closeModal("adminLoginModal");
-              document.getElementById("adminFirebasePwdInput").value = "";
               seedCloudFromLocalIfEmpty().catch(function () {});
             }
           });
