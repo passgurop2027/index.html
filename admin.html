@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="hi" dir="ltr">
 <head>
   <meta charset="UTF-8" />
@@ -118,6 +117,65 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    .passg-story-rail {
+      max-width: 980px;
+      margin: 8px auto 0;
+      padding: 0 12px;
+    }
+
+    .passg-story-button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .passg-story-ring {
+      width: 62px;
+      height: 62px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(#f59e0b, #ec4899, #8b5cf6, #f59e0b);
+      box-shadow: 0 2px 10px rgba(236, 72, 153, 0.3);
+    }
+
+    .passg-story-thumb {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 2px solid var(--surface);
+      border-radius: 50%;
+      background: var(--surface-2);
+      color: var(--gold);
+      font-weight: 900;
+    }
+
+    .passg-story-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #passgStoryViewerImage {
+      display: none;
+      width: 100%;
+      max-height: 65vh;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #000;
     }
 
     .brand-text {
@@ -1156,6 +1214,12 @@
         <button type="button" class="avatar-btn" id="headerAvatarBtn" title="Profile">U</button>
       </div>
     </div>
+    <div class="passg-story-rail" id="passgStoryRail" style="display:none;">
+      <button type="button" class="passg-story-button" id="passgStoryButton" aria-label="PassG Story देखें">
+        <span class="passg-story-ring"><span class="passg-story-thumb" id="passgStoryThumb">PG</span></span>
+        <span>PassG Story</span>
+      </button>
+    </div>
   </header>
 
   <!-- GEMINI TRANSLATION STATUS -->
@@ -1206,7 +1270,8 @@
     <div style="background:#111827; border:1px solid #ec4899; border-radius:12px; padding:14px; margin-top:12px;">
       <div style="color:#f472b6; font-weight:bold; margin-bottom:8px;">⏱️ प्रोफ़ाइल Story (24 घंटे)</div>
       <label class="field">कैप्शन / टेक्स्ट<textarea id="adminProfileStoryCaption" class="textarea" maxlength="500" placeholder="अपनी प्रोफ़ाइल Story लिखें..."></textarea></label>
-      <label class="field">फोटो URL (वैकल्पिक)<input type="url" class="input" id="adminProfileStoryImage" placeholder="https://example.com/photo.jpg" /></label>
+      <label class="field">गैलरी से फोटो चुनें (वैकल्पिक)<input type="file" class="input" id="adminProfileStoryImage" accept="image/*" /><span class="muted" style="display:block;margin-top:5px;">फोटो अपने-आप छोटा करके सभी यूज़र को दिखेगा।</span></label>
+      <div id="adminProfileStoryPreview" style="margin:0 0 10px;"></div>
       <button type="button" class="btn btn-purple btn-sm" id="adminProfileStoryPostBtn">Story पोस्ट करें</button>
       <div id="adminProfileStoriesList" style="margin-top:12px;"></div>
     </div>
@@ -1518,6 +1583,21 @@
   </div>
 
   <div class="toast" id="toast"></div>
+  <div class="modal-backdrop" id="passgStoryViewerModal" role="dialog" aria-modal="true" aria-label="PassG Story">
+    <div class="modal" style="background:#08090d; border-color:#ec4899; color:#fff;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <strong id="passgStoryViewerHeading">#PassG Story</strong>
+        <button type="button" class="btn btn-sm" id="passgStoryViewerCloseBtn">✕</button>
+      </div>
+      <img id="passgStoryViewerImage" alt="PassG Story" />
+      <p id="passgStoryViewerCaption" style="white-space:pre-wrap; line-height:1.6;"></p>
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <button type="button" class="btn btn-sm" id="passgStoryPreviousBtn">← पिछली</button>
+        <span class="muted" id="passgStoryViewerExpiry" style="align-self:center;">24 घंटे तक उपलब्ध</span>
+        <button type="button" class="btn btn-sm" id="passgStoryNextBtn">अगली →</button>
+      </div>
+    </div>
+  </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -1697,6 +1777,8 @@
       var selectedStoryState = "";
       var profileStories = [];
       var profileStoriesUnsubscribe = null;
+      var profileStoryViewerIndex = 0;
+      var pendingProfileStoryImage = "";
       var onlinePresenceUnsubscribe = null;
       var onlinePresenceStarted = false;
       var onlinePresenceWriteAvailable = false;
@@ -1919,6 +2001,9 @@
         }).sort(function (a, b) {
           return timestampMillis(b.createdAt) - timestampMillis(a.createdAt);
         });
+        renderPassGStoryBubble(visibleStories);
+        var viewer = document.getElementById("passgStoryViewerModal");
+        if (viewer && viewer.classList.contains("open")) renderPassGStoryViewer();
         container.replaceChildren();
         if (!visibleStories.length) {
           container.textContent = "अभी कोई सक्रिय Story नहीं है।";
@@ -1949,6 +2034,54 @@
           card.appendChild(expiry);
           container.appendChild(card);
         });
+      }
+
+      function getActivePassGStories() {
+        var now = Date.now();
+        return profileStories.filter(function (story) {
+          return timestampMillis(story.expiresAt) > now;
+        }).sort(function (a, b) {
+          return timestampMillis(b.createdAt) - timestampMillis(a.createdAt);
+        });
+      }
+
+      function renderPassGStoryBubble(stories) {
+        var rail = document.getElementById("passgStoryRail");
+        var thumb = document.getElementById("passgStoryThumb");
+        if (!rail || !thumb) return;
+        var latest = stories[0];
+        rail.style.display = latest ? "block" : "none";
+        if (!latest) return;
+        thumb.replaceChildren();
+        var imageUrl = safeMediaUrl(latest.imageUrl) || safeMediaUrl(state.customLogo);
+        if (imageUrl) {
+          var image = document.createElement("img");
+          image.src = imageUrl;
+          image.alt = "PassG Story";
+          thumb.appendChild(image);
+        } else {
+          thumb.textContent = "PG";
+        }
+      }
+
+      function renderPassGStoryViewer() {
+        var stories = getActivePassGStories();
+        if (!stories.length) {
+          closeModal("passgStoryViewerModal");
+          return;
+        }
+        profileStoryViewerIndex = (profileStoryViewerIndex + stories.length) % stories.length;
+        var story = stories[profileStoryViewerIndex];
+        var image = document.getElementById("passgStoryViewerImage");
+        var imageUrl = safeMediaUrl(story.imageUrl);
+        image.style.display = imageUrl ? "block" : "none";
+        if (imageUrl) image.src = imageUrl;
+        else image.removeAttribute("src");
+        document.getElementById("passgStoryViewerCaption").textContent = story.caption || "";
+        document.getElementById("passgStoryViewerHeading").textContent =
+          "#PassG Story " + (profileStoryViewerIndex + 1) + " / " + stories.length;
+        document.getElementById("passgStoryPreviousBtn").disabled = stories.length < 2;
+        document.getElementById("passgStoryNextBtn").disabled = stories.length < 2;
       }
 
       function updateOnlinePresenceBadge(count, unavailable) {
@@ -3488,6 +3621,26 @@
 
       /* ========= BIND ALL EVENT LISTENERS CLEANLY ========= */
       function bindEvents() {
+        document.getElementById("passgStoryButton").addEventListener("click", function () {
+          profileStoryViewerIndex = 0;
+          renderPassGStoryViewer();
+          openModal("passgStoryViewerModal");
+        });
+        document.getElementById("passgStoryViewerCloseBtn").addEventListener("click", function () {
+          closeModal("passgStoryViewerModal");
+        });
+        document.getElementById("passgStoryViewerModal").addEventListener("click", function (event) {
+          if (event.target === this) closeModal("passgStoryViewerModal");
+        });
+        document.getElementById("passgStoryPreviousBtn").addEventListener("click", function () {
+          profileStoryViewerIndex--;
+          renderPassGStoryViewer();
+        });
+        document.getElementById("passgStoryNextBtn").addEventListener("click", function () {
+          profileStoryViewerIndex++;
+          renderPassGStoryViewer();
+        });
+
         document.getElementById("adminCountryFilter").addEventListener("change", function () {
           renderAdminLocationControls(this.value, "all", "all");
           renderStoriesGrid();
@@ -3972,13 +4125,16 @@
           var captionInput = document.getElementById("adminProfileStoryCaption");
           var imageInput = document.getElementById("adminProfileStoryImage");
           var caption = captionInput.value.trim();
-          var imageUrlInput = imageInput.value.trim();
-          var imageUrl = imageUrlInput ? safeMediaUrl(imageUrlInput) : "";
-          if (imageUrlInput && !imageUrl) {
-            showToast("फोटो के लिए सही HTTP/HTTPS URL डालें");
-            return;
+          var imageFile = imageInput.files && imageInput.files[0];
+          if (imageFile && !pendingProfileStoryImage) {
+            try {
+              pendingProfileStoryImage = await compressGalleryImage(imageFile);
+            } catch (err) {
+              showToast(err.message || "फ़ोटो तैयार नहीं हो सकी");
+              return;
+            }
           }
-          if (!caption && !imageUrl) {
+          if (!caption && !pendingProfileStoryImage) {
             showToast("Story में टेक्स्ट या फोटो डालें");
             return;
           }
@@ -3989,17 +4145,37 @@
             requireFirebaseAdmin();
             await cloudDb.collection("profileStories").doc(storyId).set({
               caption: caption,
-              imageUrl: imageUrl,
+              imageUrl: pendingProfileStoryImage,
               createdAt: firebase.firestore.FieldValue.serverTimestamp(),
               expiresAt: firebase.firestore.Timestamp.fromMillis(Date.now() + 24 * 60 * 60 * 1000)
             });
             captionInput.value = "";
             imageInput.value = "";
+            pendingProfileStoryImage = "";
+            document.getElementById("adminProfileStoryPreview").replaceChildren();
             showToast("✅ आपकी Story 24 घंटे के लिए पोस्ट हो गई!");
           } catch (err) {
             cloudWriteFailed(err);
           } finally {
             postButton.disabled = false;
+          }
+        });
+        document.getElementById("adminProfileStoryImage").addEventListener("change", async function () {
+          var file = this.files && this.files[0];
+          var preview = document.getElementById("adminProfileStoryPreview");
+          pendingProfileStoryImage = "";
+          preview.replaceChildren();
+          if (!file) return;
+          try {
+            pendingProfileStoryImage = await compressGalleryImage(file);
+            var image = document.createElement("img");
+            image.src = pendingProfileStoryImage;
+            image.alt = "Story फोटो प्रीव्यू";
+            image.style.cssText = "max-width:160px;max-height:160px;object-fit:cover;border-radius:10px;";
+            preview.appendChild(image);
+          } catch (err) {
+            this.value = "";
+            showToast(err.message || "फ़ोटो तैयार नहीं हो सकी");
           }
         });
 
