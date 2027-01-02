@@ -1,0 +1,2788 @@
+<!DOCTYPE html>
+<html lang="hi" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>#PassG - Admin Studio</title>
+  <style>
+    /* ========= CRIME NOIR / SEPIA / LIGHT THEMES (MATCHES SCREENSHOT) ========= */
+    :root {
+      --bg: #0b0d14;
+      --surface: #141724;
+      --surface-2: #1e2235;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #f59e0b;
+      --gold-2: #ea580c;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
+      --emerald: #10b981;
+      --pink: #ec4899;
+      --danger: #ef4444;
+      --border: #2a3048;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --radius: 16px;
+    }
+
+    body.theme-sepia {
+      --bg: #f4ebd0;
+      --surface: #fbf5e6;
+      --surface-2: #ecdec0;
+      --text: #2a1e12;
+      --muted: #6b533b;
+      --border: #d5c19a;
+      --shadow: 0 8px 22px rgba(74, 52, 29, 0.14);
+    }
+
+    body.theme-light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --shadow: 0 8px 22px rgba(15, 23, 42, 0.1);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", Arial, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    body { padding-bottom: 90px; top: 0 !important; }
+
+    /* ========= ADMIN LOGIN GATE ========= */
+    body.passg-admin-page:not(.is-passg-admin) > header,
+    body.passg-admin-page:not(.is-passg-admin) > main,
+    body.passg-admin-page:not(.is-passg-admin) .bottom-nav,
+    body.passg-admin-page:not(.is-passg-admin) #welcomeModal,
+    body.passg-admin-page:not(.is-passg-admin) #google_translate_element {
+      display: none !important;
+    }
+
+    body.passg-admin-page:not(.is-passg-admin) #adminLoginModal {
+      display: flex !important;
+      background: var(--bg);
+      z-index: 4000;
+    }
+
+    /* ========= HEADER (EXACT CLEAN SCREENSHOT LOOK) ========= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border);
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fbbf24, #f97316, #dc2626);
+      color: #fff;
+      font-weight: 900;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+
+    .brand-name {
+      font-weight: 900;
+      font-size: 20px;
+      background: linear-gradient(90deg, #fbbf24, #fb923c, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    .online-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .theme-pills {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .theme-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .theme-btn[data-theme="noir"].active { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; }
+    .theme-btn[data-theme="sepia"].active { background: linear-gradient(135deg, #f59e0b, #b45309); color: #fff; }
+    .theme-btn[data-theme="light"].active { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; }
+
+    .lang-select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      outline: none;
+      cursor: pointer;
+      min-width: 126px;
+    }
+
+    /* ========= 24H STORY BUBBLE ========= */
+    .story-rail { max-width: 980px; margin: 6px auto 0; display: none; }
+    .story-rail-btn {
+      display: inline-flex; align-items: center; gap: 8px; border: 0; padding: 0;
+      background: transparent; color: var(--text); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .story-ring {
+      width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%;
+      background: conic-gradient(#f59e0b, #ec4899, #8b5cf6, #f59e0b);
+    }
+    .story-thumb {
+      width: 34px; height: 34px; display: grid; place-items: center; overflow: hidden;
+      border: 2px solid var(--surface); border-radius: 50%; background: var(--surface-2);
+      color: var(--gold); font-size: 11px; font-weight: 900;
+    }
+    .story-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* ========= MAIN CONTAINER & VIEWS ========= */
+    .container { max-width: 980px; margin: 0 auto; padding: 12px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* ========= LIVE SEARCH BAR ========= */
+    .search-wrap { position: relative; margin-bottom: 12px; z-index: 45; }
+    .search-box {
+      display: flex; align-items: center; background: var(--surface);
+      border: 2px solid var(--gold); border-radius: 14px; padding: 0 12px; gap: 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+    }
+    .search-input {
+      width: 100%; border: none; background: transparent; color: var(--text);
+      padding: 11px 0; font-size: 14px; font-weight: 700; outline: none;
+    }
+    .search-clear {
+      border: none; background: rgba(239, 68, 68, 0.22); color: var(--danger);
+      border-radius: 50%; width: 26px; height: 26px; font-size: 12px; font-weight: 900;
+      cursor: pointer; display: none; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .search-dropdown {
+      position: absolute; left: 0; right: 0; top: calc(100% + 6px);
+      background: var(--surface); border: 2px solid var(--gold); border-radius: 14px;
+      box-shadow: var(--shadow); max-height: 330px; overflow-y: auto; z-index: 95; display: none;
+    }
+    .search-item {
+      padding: 10px 13px; border-bottom: 1px solid var(--border); cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-weight: 700; font-size: 13px;
+    }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: rgba(245, 158, 11, 0.14); }
+    .search-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .search-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .search-badge {
+      font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+      color: #fff; white-space: nowrap; flex-shrink: 0;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    }
+    .search-badge.country { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+    .search-badge.sub { background: linear-gradient(135deg, #8b5cf6, #ec4899); }
+    .search-badge.state { background: linear-gradient(135deg, #10b981, #059669); }
+    .search-badge.actor { background: linear-gradient(135deg, #ec4899, #be185d); }
+    .search-badge.story { background: linear-gradient(135deg, #8b5cf6, #3b82f6); }
+    .search-badge.chap { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+
+    /* ========= COLORFUL FILTER STRIP CARD (CLEAN, SINGLE BOX LIKE SCREENSHOT) ========= */
+    .filter-card {
+      background: var(--surface);
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .filter-group { display: flex; flex-direction: column; gap: 5px; }
+
+    .bar-label {
+      font-size: 11px; font-weight: 800; color: var(--gold);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .bar-label.sub-label { color: #c4b5fd; }
+    .bar-label.state-label { color: #34d399; }
+    body.theme-light .bar-label.sub-label, body.theme-sepia .bar-label.sub-label { color: #6d28d9; }
+    body.theme-light .bar-label.state-label, body.theme-sepia .bar-label.state-label { color: #047857; }
+
+    .filter-strip { display: flex; align-items: center; gap: 7px; }
+    .pill-row {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: none; align-items: center; flex: 1; min-width: 0;
+    }
+    .pill-row::-webkit-scrollbar { display: none; }
+
+    .pill-wrap {
+      display: inline-flex; align-items: center; border-radius: 999px;
+      background: var(--surface-2); border: 1.5px solid var(--border);
+      flex-shrink: 0; overflow: hidden;
+    }
+    .pill-wrap.active-main { background: linear-gradient(135deg, #f59e0b, #ea580c); border-color: #fde68a; }
+    .pill-wrap.active-sub { background: linear-gradient(135deg, #8b5cf6, #ec4899); border-color: #f5d0fe; }
+    .pill-wrap.active-state { background: linear-gradient(135deg, #10b981, #059669); border-color: #a7f3d0; }
+
+    .pill-btn {
+      border: none; background: transparent; color: var(--text);
+      padding: 7px 12px; font-size: 13px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .pill-wrap.active-main .pill-btn,
+    .pill-wrap.active-sub .pill-btn,
+    .pill-wrap.active-state .pill-btn { color: #fff; }
+
+    .pill-count {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+      font-size: 10px; font-weight: 900; background: rgba(148, 163, 184, 0.24); color: inherit;
+    }
+    .pill-wrap.active-main .pill-count,
+    .pill-wrap.active-sub .pill-count,
+    .pill-wrap.active-state .pill-count { background: rgba(255, 255, 255, 0.26); color: #fff; }
+
+    .pill-del {
+      border: none; background: rgba(239, 68, 68, 0.92); color: #fff;
+      font-weight: 900; font-size: 12px; padding: 0 8px; align-self: stretch; cursor: pointer;
+    }
+
+    .pill-add-btn {
+      border: 1.5px dashed var(--gold); background: rgba(245, 158, 11, 0.14);
+      color: var(--gold); padding: 6px 11px; border-radius: 999px;
+      font-size: 12px; font-weight: 900; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .pill-add-btn.sub { border-color: var(--purple); background: rgba(139, 92, 246, 0.14); color: #c4b5fd; }
+    .pill-add-btn.state { border-color: var(--emerald); background: rgba(16, 185, 129, 0.14); color: #34d399; }
+    body.theme-light .pill-add-btn.sub, body.theme-sepia .pill-add-btn.sub { color: #6d28d9; }
+    body.theme-light .pill-add-btn.state, body.theme-sepia .pill-add-btn.state { color: #047857; }
+
+    /* ========= SINGLE ACTION BAR + COLORFUL STORY CARDS ========= */
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 10px 0; gap: 8px; flex-wrap: wrap;
+    }
+    .section-title { font-size: 17px; font-weight: 900; margin: 0; display: inline-flex; align-items: center; gap: 7px; }
+    .muted { color: var(--muted); font-size: 13px; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }
+    @media (min-width: 720px) { .cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 350px) { .cards-grid { grid-template-columns: 1fr; } }
+
+    .story-card {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .story-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+
+    .card-cover-wrap { position: relative; width: 100%; height: 130px; overflow: hidden; background: #1e293b; }
+    .card-cover-wrap svg, .card-cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-tag-overlay {
+      position: absolute; top: 7px; left: 7px; font-size: 10px; font-weight: 800; color: #fff;
+      background: rgba(11, 13, 20, 0.72); border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 3px 8px; border-radius: 999px;
+    }
+    .card-chap-badge {
+      position: absolute; top: 7px; right: 7px; font-size: 10px; font-weight: 800; color: #fff;
+      background: linear-gradient(135deg, #10b981, #059669); padding: 3px 8px; border-radius: 999px;
+    }
+    .card-body { padding: 10px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; gap: 6px; }
+    .card-title { font-size: 14px; font-weight: 900; margin: 0 0 3px; line-height: 1.3; }
+    .card-summary {
+      font-size: 11px; color: var(--muted); line-height: 1.4; margin: 0;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .card-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; font-weight: 700; color: var(--muted);
+      border-top: 1px solid var(--border); padding-top: 6px;
+    }
+
+    /* ========= BUTTONS ========= */
+    .btn {
+      border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text);
+      padding: 9px 13px; border-radius: 12px; font-size: 13px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; border-color: #fde68a; }
+    .btn-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; border-color: #93c5fd; }
+    .btn-purple { background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; border-color: #e9d5ff; }
+    .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border-color: #6ee7b7; }
+    .btn-danger { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; border-color: #fca5a5; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+
+    /* ========= PANELS, CHAPTER STUDIO & READER ========= */
+    .panel {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); margin-bottom: 13px;
+    }
+    .story-hero-cover { width: 100%; max-height: 220px; border-radius: 12px; margin-bottom: 12px; border: 1.5px solid var(--border); overflow: hidden; }
+    .story-hero-cover img, .story-hero-cover svg { width: 100%; height: 210px; object-fit: cover; display: block; }
+
+    .inline-chapter-box {
+      background: var(--surface-2); border: 1.5px solid var(--emerald);
+      border-radius: 14px; padding: 13px; margin: 12px 0;
+    }
+    .inline-chapter-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .inline-chapter-head h3 { margin: 0; font-size: 15px; color: var(--emerald); }
+
+    .chapter-item {
+      background: var(--surface-2); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 11px 12px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .chapter-item:hover { border-color: var(--gold); }
+    .chapter-item-main { flex: 1; min-width: 150px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .chapter-item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .reader-toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      padding: 10px; background: var(--surface-2); border: 1.5px solid var(--border);
+      border-radius: 12px; margin-bottom: 12px;
+    }
+    .tool-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tool-btn {
+      border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 7px 10px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .tool-btn.active { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; border-color: #fde68a; }
+    .reader-content {
+      padding: 18px; border-radius: 14px; border: 1.5px solid var(--border);
+      line-height: 1.85; white-space: pre-wrap; font-size: 19px; font-weight: 600;
+      background: var(--surface-2); color: var(--text);
+    }
+    .reader-content.paper-mode { background: #ffffff !important; color: #000000 !important; border-color: #94a3b8 !important; }
+
+    /* ========= COMMENTS ========= */
+    .comment-card {
+      display: flex; gap: 10px; padding: 10px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border); margin-top: 8px; align-items: flex-start;
+    }
+    .comment-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, #f59e0b, #ec4899); color: #fff; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* ========= FORMS ========= */
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 800; margin-bottom: 4px; color: var(--muted); }
+    .input, .textarea, .select {
+      width: 100%; background: var(--surface-2); color: var(--text);
+      border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      font-size: 14px; outline: none; font-family: inherit;
+    }
+    .input:focus, .textarea:focus, .select:focus { border-color: var(--gold); }
+    .textarea { min-height: 88px; resize: vertical; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 560px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    .toggle-row { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; margin-bottom: 8px; cursor: pointer; }
+
+    .meter-bar { width: 100%; height: 12px; border-radius: 999px; background: var(--surface-2); border: 1.5px solid var(--border); overflow: hidden; margin: 8px 0; }
+    .meter-fill { height: 100%; background: linear-gradient(90deg, #10b981, #3b82f6, #f59e0b); width: 5%; }
+
+    /* ========= BOTTOM NAV (EXACT 4 COLORFUL TABS FROM SCREENSHOT) ========= */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 80;
+      background: var(--surface); border-top: 1.5px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 7px 8px;
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .bnav-btn {
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 6px 4px; font-size: 11px; font-weight: 800; cursor: pointer; border-radius: 12px;
+    }
+    .bnav-btn .bnav-icon { font-size: 18px; line-height: 1; }
+    .bnav-btn#navHomeBtn.active { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
+    .bnav-btn#navSearchBtn.active { background: linear-gradient(135deg, #3b82f6, #06b6d4); color: #fff; }
+    .bnav-btn#navProfileBtn.active { background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; }
+    .bnav-btn#navSavedBtn.active { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+
+    /* ========= MODALS & LANGUAGE PICKER ========= */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(5, 7, 15, 0.86); z-index: 120;
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto;
+      background: var(--surface); border: 2px solid var(--gold); border-radius: 20px;
+      padding: 18px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .lang-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 14px; }
+    @media (min-width: 440px) { .lang-grid { grid-template-columns: repeat(3, 1fr); } }
+    .lang-card-btn {
+      border: 2px solid rgba(255, 255, 255, 0.24); border-radius: 14px; padding: 12px 8px;
+      color: #fff; font-weight: 800; cursor: pointer; text-align: center;
+    }
+    .lang-card-btn .l-native { display: block; font-size: 15px; font-weight: 900; }
+    .lang-card-btn .l-eng { display: block; font-size: 11px; opacity: 0.92; }
+
+    #passgStoryViewerImage { display: none; width: 100%; max-height: 65vh; object-fit: contain; border-radius: 12px; background: #000; }
+
+    /* ========= TOAST ========= */
+    .toast {
+      position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(135deg, #1e293b, #0f172a); color: #fff;
+      border: 1.5px solid var(--gold); padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 800; z-index: 200; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); max-width: 92vw; text-align: center;
+    }
+    .toast.show { opacity: 1; }
+
+    /* ========= GOOGLE TRANSLATE BANNER HIDE ========= */
+    iframe.goog-te-banner-frame,
+    .goog-te-banner-frame.skiptranslate,
+    .goog-te-gadget-simple,
+    #goog-gt-tt,
+    .goog-te-balloon-frame,
+    .VIpgJd-ZVi9od-ORHb-OEVmcd {
+      display: none !important; visibility: hidden !important; height: 0 !important;
+    }
+    .goog-text-highlight { background-color: transparent !important; box-shadow: none !important; }
+  </style>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+<body class="passg-admin-page">
+  <!-- ========= CLEAN HEADER (NO DOUBLE ADMIN BAR!) ========= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand" id="brandTapBtn" title="#PassG Home">
+          <div class="brand-logo" id="brandLogoBox">PG</div>
+          <div class="brand-text">
+            <span class="brand-name">#PassG</span>
+            <span class="brand-sub">Historical and crime storytelling</span>
+          </div>
+        </div>
+        <span class="online-pill" id="onlineUsersBadge" aria-live="polite">🟢 अभी ऑनलाइन: —</span>
+      </div>
+
+      <div class="header-controls">
+        <div class="theme-pills notranslate" translate="no">
+          <button type="button" class="theme-btn active" data-theme="noir">Noir</button>
+          <button type="button" class="theme-btn" data-theme="sepia">Sepia</button>
+          <button type="button" class="theme-btn" data-theme="light">Light</button>
+        </div>
+        <!-- Language selector is explicitly marked notranslate so it NEVER translates itself -->
+        <select class="lang-select notranslate" id="headerLangSelect" aria-label="Language" translate="no"></select>
+      </div>
+
+      <div class="story-rail" id="passgStoryRail">
+        <button type="button" class="story-rail-btn" id="passgStoryButton">
+          <span class="story-ring"><span class="story-thumb" id="passgStoryThumb">PG</span></span>
+          <span>PassG Story</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ========= 1. HOME VIEW (RULES 1-5) ========= -->
+    <section class="view active" id="viewHome">
+      <!-- RULE 11: Live Letter-by-Letter Search Bar (Empty by default) -->
+      <div class="search-wrap" id="searchWrap">
+        <div class="search-box">
+          <span style="font-size:17px;">🔍</span>
+          <input type="text" id="searchInput" class="search-input" placeholder="A, अ, B, Bollywood या कोई कहानी खोजें..." autocomplete="off" />
+          <button type="button" class="search-clear" id="searchClearBtn" title="Clear">✕</button>
+        </div>
+        <div class="search-dropdown" id="searchDropdown"></div>
+      </div>
+
+      <!-- RULES 2, 3, 4: SINGLE CLEAN COLORFUL FILTER CARD -->
+      <div class="filter-card">
+        <!-- Main Category / Country Strip -->
+        <div class="filter-group">
+          <div class="bar-label">
+            <span>🌍 Country / Category</span>
+            <span id="activeMainSummary">All</span>
+          </div>
+          <div class="filter-strip">
+            <div class="pill-row" id="mainFilterRibbon"></div>
+            <button type="button" class="pill-add-btn" id="addMainFilterBtn">+ Add</button>
+          </div>
+        </div>
+
+        <!-- Dynamic Sub-Strip (Bharat sub-categories / Bollywood & Hollywood Heroes / Other Cities) -->
+        <div class="filter-group" id="subFilterGroup">
+          <div class="bar-label sub-label">
+            <span id="subFilterLabel">📍 Sub-Category</span>
+            <span id="activeSubSummary">All</span>
+          </div>
+          <div class="filter-strip">
+            <div class="pill-row" id="subFilterRibbon"></div>
+            <button type="button" class="pill-add-btn sub" id="addSubFilterBtn">+ Add</button>
+          </div>
+        </div>
+
+        <!-- Third Dynamic Strip: States inside Bharat -> All India Crime History -->
+        <div class="filter-group" id="stateFilterGroup" style="display:none;">
+          <div class="bar-label state-label">
+            <span>🗺️ राज्य चुनें (States)</span>
+            <span id="activeStateSummary">All States</span>
+          </div>
+          <div class="filter-strip">
+            <div class="pill-row" id="stateFilterRibbon"></div>
+            <button type="button" class="pill-add-btn state" id="addStateFilterBtn">+ Add</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RULE 5: ONLY ONE "+ Add Story Card" BUTTON ON HOME -->
+      <div class="section-head">
+        <h2 class="section-title">
+          <span>प्रमुख कहानियाँ</span>
+          <span class="muted" id="storiesCountBadge">(0)</span>
+        </h2>
+        <button type="button" class="btn btn-primary btn-sm" id="homeAddCardBtn">+ Add Story Card</button>
+      </div>
+
+      <div class="cards-grid" id="storiesGrid"></div>
+    </section>
+
+    <!-- ========= 2. SEARCH TAB VIEW (RULE 11) ========= -->
+    <section class="view" id="viewSearch">
+      <div class="search-wrap">
+        <div class="search-box">
+          <span style="font-size:17px;">🔍</span>
+          <input type="text" id="searchTabInput" class="search-input" placeholder="कोई भी अक्षर लिखें (जैसे A, अ, H, B)..." autocomplete="off" />
+        </div>
+      </div>
+      <div class="section-head">
+        <h2 class="section-title">🔎 Search Results</h2>
+        <span class="muted" id="searchResultCount"></span>
+      </div>
+      <div id="searchTabResults"></div>
+    </section>
+
+    <!-- ========= 3. STORY CARD VIEW + NO-JUMP INLINE CHAPTERS (RULES 5 & 6) ========= -->
+    <section class="view" id="viewStory">
+      <div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" id="backToHomeBtn">← होम</button>
+        <div id="storyDetailAdminBtns" style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-blue btn-sm" id="detailEditStoryBtn">✏️ Edit Card</button>
+          <button type="button" class="btn btn-danger btn-sm" id="detailDeleteStoryBtn">🗑️ Delete Card</button>
+        </div>
+      </div>
+
+      <div class="panel" id="storyDetailHero"></div>
+
+      <!-- INLINE CHAPTER STUDIO (AUTO STORY TITLE + NUMBER, ZERO SCROLL JUMP) -->
+      <div class="inline-chapter-box" id="inlineChapterBox">
+        <div class="inline-chapter-head">
+          <h3 id="inlineChapterFormTitle">➕ नया अध्याय जोड़ें</h3>
+          <button type="button" class="btn btn-sm" id="inlineChapterCancelEditBtn" style="display:none;">रद्द करें</button>
+        </div>
+        <input type="hidden" id="inlineChapterEditId" />
+        <div class="field">
+          <label for="inlineChapterTitleInput">अध्याय का नाम (Auto-filled with Story Title)</label>
+          <input type="text" id="inlineChapterTitleInput" class="input" />
+        </div>
+        <div class="field">
+          <label for="inlineChapterBodyInput">कहानी लिखें</label>
+          <textarea id="inlineChapterBodyInput" class="textarea" style="min-height:135px;" placeholder="इस अध्याय की कहानी यहाँ लिखें..."></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="inlineChapterImageUrlInput">फोटो URL (वैकल्पिक)</label>
+            <input type="url" id="inlineChapterImageUrlInput" class="input" placeholder="https://example.com/photo.jpg" />
+          </div>
+          <div class="field">
+            <label for="inlineChapterAudioUrlInput">ऑडियो URL (वैकल्पिक)</label>
+            <input type="url" id="inlineChapterAudioUrlInput" class="input" placeholder="https://example.com/audio.mp3" />
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="button" class="btn btn-emerald" id="inlineChapterSaveBtn">✅ Save Chapter</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-head" style="margin-top:0;">
+          <h3 style="margin:0; font-size:15px;">📖 अध्याय (Chapters)</h3>
+          <span class="muted" id="storyChaptersCount">0 अध्याय</span>
+        </div>
+        <div id="storyChaptersList"></div>
+      </div>
+    </section>
+
+    <!-- ========= 4. CHAPTER READER VIEW ========= -->
+    <section class="view" id="viewReader">
+      <div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" id="backToStoryBtn">← कहानी पर वापस</button>
+        <button type="button" class="btn btn-purple btn-sm notranslate" translate="no" id="readerLangToggleBtn">🌐 Original Hindi</button>
+      </div>
+      <div class="panel">
+        <h2 id="readerTitle" style="margin:0 0 6px; font-size:20px;"></h2>
+        <div class="muted" id="readerMeta" style="margin-bottom:10px;"></div>
+        <div class="reader-toolbar">
+          <div class="tool-group">
+            <button type="button" class="tool-btn" id="fontMinusBtn">A-</button>
+            <button type="button" class="tool-btn" id="fontPlusBtn">A+</button>
+            <button type="button" class="tool-btn" id="paperModeBtn">📄 Paper</button>
+          </div>
+          <div class="tool-group">
+            <button type="button" class="tool-btn" id="ttsPlayBtn">🔊 सुनें</button>
+            <button type="button" class="tool-btn" id="likeBtn">🤍 0</button>
+            <button type="button" class="tool-btn" id="shareBtn">📤 शेयर</button>
+          </div>
+        </div>
+        <div class="reader-content" id="readerContent"></div>
+        <audio id="readerAudio" controls style="display:none; width:100%; margin-top:12px;"></audio>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin:0 0 8px; font-size:15px;">💬 टिप्पणियाँ (Comments)</h3>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="commentInput" class="input" placeholder="अपनी राय लिखें..." />
+          <button type="button" class="btn btn-primary btn-sm" id="postCommentBtn">भेजें</button>
+        </div>
+        <div id="commentsList"></div>
+      </div>
+    </section>
+
+    <!-- ========= 5. PROFILE TAB (RULE 7: ALL SETTINGS ONLY HERE!) ========= -->
+    <section class="view" id="viewProfile">
+      <!-- Profile Identity & Changing Settings -->
+      <div class="panel">
+        <h2 style="margin:0 0 12px;">👤 प्रोफ़ाइल व सेटिंग्स</h2>
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap;">
+          <div class="brand-logo" id="profileAvatarPreview" style="width:58px; height:58px; border-radius:50%; background:linear-gradient(135deg,#3b82f6,#8b5cf6);">A</div>
+          <div>
+            <div style="font-weight:900; font-size:15px;">#PassG Admin</div>
+            <div class="muted" id="adminEmailLabel">passgurop@gmail.com</div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="profileNameInput">प्रोफ़ाइल नाम</label>
+          <input type="text" id="profileNameInput" class="input" placeholder="अपना नाम लिखें..." />
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="saveProfileBtn">💾 Save Profile</button>
+          <button type="button" class="btn btn-sm" id="resetProfileNameBtn">नाम रीसेट</button>
+        </div>
+      </div>
+
+      <!-- 24h Story Settings -->
+      <div class="panel">
+        <h3 style="margin:0 0 8px; color:#f472b6;">⏱️ प्रोफ़ाइल Story (24 घंटे)</h3>
+        <div class="field">
+          <label for="adminProfileStoryCaption">कैप्शन / टेक्स्ट</label>
+          <textarea id="adminProfileStoryCaption" class="textarea" maxlength="500" placeholder="नई Story लिखें..."></textarea>
+        </div>
+        <div class="field">
+          <label for="adminProfileStoryImage">गैलरी से फोटो चुनें (वैकल्पिक)</label>
+          <input type="file" class="input" id="adminProfileStoryImage" accept="image/*" />
+        </div>
+        <div id="adminProfileStoryPreview" style="margin-bottom:10px;"></div>
+        <button type="button" class="btn btn-purple btn-sm" id="adminProfileStoryPostBtn">➕ Story पोस्ट करें</button>
+        <div id="adminProfileStoriesList" style="margin-top:12px;"></div>
+      </div>
+
+      <!-- Change App Logo (URL + Gallery + Reset) -->
+      <div class="panel">
+        <h3 style="margin:0 0 8px; color:var(--gold);">🖼️ Change App Logo</h3>
+        <div class="field">
+          <label for="adminLogoUrlInput">Logo Image URL (PNG / WebP / JPG)</label>
+          <input type="url" class="input" id="adminLogoUrlInput" placeholder="https://example.com/logo.webp" />
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="adminSaveLogoUrlBtn">✅ Save Logo URL</button>
+          <label class="btn btn-blue btn-sm" style="cursor:pointer;">
+            📁 गैलरी से चुनें
+            <input type="file" id="logoFileInput" accept="image/*" style="display:none;" />
+          </label>
+          <button type="button" class="btn btn-danger btn-sm" id="resetLogoBtn">Default PG</button>
+        </div>
+      </div>
+
+      <!-- Ads / Sponsor Banner Settings -->
+      <div class="panel">
+        <h3 style="margin:0 0 10px; color:#34d399;">📢 Ads / Sponsor Banner सेटिंग्स</h3>
+        <label class="toggle-row"><input type="checkbox" id="adminTopBannerEnabled" checked /> Top Sponsor Banner चालू रखें</label>
+        <div class="grid-2">
+          <div class="field"><label for="adminTopBannerImageInput">Top Banner Image URL</label><input type="url" class="input" id="adminTopBannerImageInput" /></div>
+          <div class="field"><label for="adminTopBannerLinkInput">Top Banner Link</label><input type="url" class="input" id="adminTopBannerLinkInput" /></div>
+        </div>
+        <label class="toggle-row"><input type="checkbox" id="adminBottomBannerEnabled" checked /> Bottom Sponsor Banner चालू रखें</label>
+        <div class="grid-2">
+          <div class="field"><label for="adminBottomBannerImageInput">Bottom Banner Image URL</label><input type="url" class="input" id="adminBottomBannerImageInput" /></div>
+          <div class="field"><label for="adminBottomBannerLinkInput">Bottom Banner Link</label><input type="url" class="input" id="adminBottomBannerLinkInput" /></div>
+        </div>
+        <button type="button" class="btn btn-emerald btn-sm" id="adminSaveBannersBtn">💾 Banner सेटिंग्स सेव करें</button>
+      </div>
+
+      <!-- Privacy Policy Settings -->
+      <div class="panel">
+        <h3 style="margin:0 0 8px; color:var(--gold);">🔒 Privacy Policy सेटिंग्स</h3>
+        <div class="field">
+          <label for="adminPrivacyInput">Privacy Policy Text</label>
+          <textarea id="adminPrivacyInput" class="textarea" style="min-height:110px;"></textarea>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="adminSavePrivacyBtn">💾 Save Privacy Policy</button>
+          <a href="mailto:passgurop@gmail.com" style="color:var(--gold); font-size:12px; font-weight:800; text-decoration:none;">✉️ passgurop@gmail.com</a>
+        </div>
+      </div>
+
+      <!-- Backup & Logout -->
+      <div class="panel">
+        <h3 style="margin:0 0 6px;">💾 Backup, स्टोरेज व Logout</h3>
+        <div class="muted" id="storageStatsText">लोड हो रहा है...</div>
+        <div class="meter-bar"><div class="meter-fill" id="storageMeterFill"></div></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <button type="button" class="btn btn-emerald btn-sm" id="exportBackupBtn">⬇️ Export Backup (.json)</button>
+          <label class="btn btn-blue btn-sm" style="cursor:pointer;">
+            ⬆️ Restore (.json)
+            <input type="file" id="importBackupInput" accept=".json,application/json" style="display:none;" />
+          </label>
+          <button type="button" class="btn btn-danger btn-sm" id="adminLogoutBtn">🚪 Logout</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========= 6. SAVE TAB ========= -->
+    <section class="view" id="viewSavedStories">
+      <div class="panel">
+        <h2 style="margin:0 0 12px; font-size:20px; color:var(--gold);">❤️ सेव की गई कहानियाँ</h2>
+        <div id="passg-saved-list" style="display:grid; gap:10px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========= BOTTOM NAV (EXACT SCREENSHOT COLORS) ========= -->
+  <nav class="bottom-nav">
+    <button type="button" class="bnav-btn active" id="navHomeBtn">
+      <span class="bnav-icon">🏠</span><span>home</span>
+    </button>
+    <button type="button" class="bnav-btn" id="navSearchBtn">
+      <span class="bnav-icon">🔍</span><span>Search</span>
+    </button>
+    <button type="button" class="bnav-btn" id="navProfileBtn">
+      <span class="bnav-icon">👤</span><span>profile</span>
+    </button>
+    <button type="button" class="bnav-btn" id="navSavedBtn">
+      <span class="bnav-icon">❤️</span><span>save</span>
+    </button>
+  </nav>
+
+  <!-- ========= FIRST-TIME LANGUAGE SELECTOR MODAL (RULE 8 & 10 - NOTRANSLATE!) ========= -->
+  <div class="modal-backdrop notranslate" id="welcomeModal" translate="no">
+    <div class="modal" style="max-width:440px;">
+      <h2 style="margin:0 0 6px; text-align:center; color:var(--gold);">#PassG में आपका स्वागत है</h2>
+      <div class="muted" style="text-align:center;">अपनी पसंदीदा भाषा चुनें (Choose Language)</div>
+      <div class="lang-grid" id="welcomeLangGrid"></div>
+    </div>
+  </div>
+
+  <!-- ========= GOOGLE ADMIN LOGIN MODAL ========= -->
+  <div class="modal-backdrop notranslate" id="adminLoginModal" translate="no">
+    <div class="modal" style="max-width:360px;">
+      <h2 style="margin:0 0 6px; color:var(--gold);">#PassG Admin Login</h2>
+      <div class="muted" style="margin-bottom:16px;">अपने Google खाते (passgurop@gmail.com) से लॉगिन करें।</div>
+      <button type="button" class="btn btn-primary" id="googleAdminLoginBtn" style="width:100%; padding:11px; font-size:14px;">Google से लॉगिन करें</button>
+      <p id="adminLoginError" class="muted" role="alert" style="font-size:12px; color:#f87171; margin:12px 0 0;"></p>
+      <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn btn-sm" id="closeAdminLoginBtn">Public ऐप</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========= ADD FILTER ITEM MODAL ========= -->
+  <div class="modal-backdrop" id="itemPromptModal">
+    <div class="modal" style="max-width:400px;">
+      <h2 id="itemPromptTitle" style="margin:0 0 6px;">+ Add</h2>
+      <div class="muted" id="itemPromptHint" style="margin-bottom:10px;"></div>
+      <div class="field"><input type="text" id="itemPromptInput" class="input" placeholder="यहाँ नाम लिखें..." /></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn" id="cancelItemPromptBtn">रद्द करें</button>
+        <button type="button" class="btn btn-primary" id="saveItemPromptBtn">जोड़ें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========= ADD / EDIT STORY CARD MODAL ========= -->
+  <div class="modal-backdrop" id="storyModal">
+    <div class="modal">
+      <h2 id="storyModalTitle" style="margin:0 0 12px;">+ Add Story Card</h2>
+      <input type="hidden" id="editStoryId" />
+      <div class="field">
+        <label for="storyTitleInput">Card Name / Title *</label>
+        <input type="text" id="storyTitleInput" class="input" placeholder="जैसे: Haji Mastan" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="storyTagInput">Tag / श्रेणी</label>
+          <select id="storyTagInput" class="select">
+            <option value="Crime History">Crime History</option>
+            <option value="History">History</option>
+            <option value="Tirth Sthal">Tirth Sthal</option>
+            <option value="Bollywood">Bollywood</option>
+            <option value="Hollywood">Hollywood</option>
+            <option value="General">General</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="storyColorSelect">Card Color (Noir)</label>
+          <select id="storyColorSelect" class="select">
+            <option value="orange">Orange / Amber</option>
+            <option value="purple">Purple / Royal</option>
+            <option value="red">Red / Crimson</option>
+            <option value="green">Green / Emerald</option>
+            <option value="blue">Blue / Midnight</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="storySummaryInput">संक्षिप्त सारांश (Summary)</label>
+        <textarea id="storySummaryInput" class="textarea" placeholder="कहानी का परिचय..."></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="storyCoverUrlInput">Logo / Cover Image URL (Optional)</label>
+          <input type="url" id="storyCoverUrlInput" class="input" placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label for="storyCoverFileInput">या गैलरी से चुनें</label>
+          <input type="file" id="storyCoverFileInput" class="input" accept="image/*" />
+        </div>
+      </div>
+      <div id="storyCoverPreview" class="muted" style="margin-bottom:10px;"></div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="storyCountrySelect">Country / Category (Optional)</label>
+          <select id="storyCountrySelect" class="select"></select>
+        </div>
+        <div class="field">
+          <label for="storySubSelect">Sub-Category / Hero (Optional)</label>
+          <select id="storySubSelect" class="select"></select>
+        </div>
+      </div>
+      <div class="field" id="storyStateFieldWrap" style="display:none;">
+        <label for="storyStateSelect">State / राज्य (Optional)</label>
+        <select id="storyStateSelect" class="select"></select>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn" id="cancelStoryBtn">रद्द करें</button>
+        <button type="button" class="btn btn-primary" id="saveStoryBtn">Save Story Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========= 24H STORY VIEWER ========= -->
+  <div class="modal-backdrop" id="passgStoryViewerModal" role="dialog" aria-modal="true">
+    <div class="modal" style="background:#08090d; border-color:#ec4899; color:#fff;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <strong id="passgStoryViewerHeading">#PassG Story</strong>
+        <button type="button" class="btn btn-sm" id="passgStoryViewerCloseBtn">✕</button>
+      </div>
+      <img id="passgStoryViewerImage" alt="PassG Story" />
+      <p id="passgStoryViewerCaption" style="white-space:pre-wrap; line-height:1.6;"></p>
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <button type="button" class="btn btn-sm" id="passgStoryPreviousBtn">← पिछली</button>
+        <span class="muted" style="align-self:center;">24 घंटे तक उपलब्ध</span>
+        <button type="button" class="btn btn-sm" id="passgStoryNextBtn">अगली →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- ========= FIREBASE SDKs (EXACT ORIGINAL) ========= -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========= SAFE OLDER-WEBVIEW POLYFILLS ========= */
+      if (typeof Element !== "undefined" && !Element.prototype.replaceChildren) {
+        Element.prototype.replaceChildren = function () {
+          while (this.firstChild) this.removeChild(this.firstChild);
+          for (var i = 0; i < arguments.length; i++) {
+            var n = arguments[i];
+            this.appendChild(typeof n === "string" ? document.createTextNode(n) : n);
+          }
+        };
+      }
+      if (typeof Element !== "undefined" && !Element.prototype.append) {
+        Element.prototype.append = function () {
+          for (var i = 0; i < arguments.length; i++) {
+            var n = arguments[i];
+            this.appendChild(typeof n === "string" ? document.createTextNode(n) : n);
+          }
+        };
+      }
+      function reportBootIssue(msg) {
+        var errEl = document.getElementById("adminLoginError");
+        if (errEl && !document.body.classList.contains("is-passg-admin")) {
+          errEl.textContent = "समस्या: " + String(msg || "कृपया पेज रिफ्रेश करें।");
+        }
+      }
+      window.addEventListener("error", function (ev) {
+        console.error("PassG error:", ev && ev.message);
+        if (ev && ev.message && ev.message.indexOf("Script error") === -1) {
+          reportBootIssue(ev.message);
+        }
+      });
+      window.addEventListener("unhandledrejection", function (ev) {
+        var reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "";
+        console.error("PassG rejection:", reason);
+      });
+
+      /* ========= FIREBASE CONFIGURATION (EXACT ORIGINAL - UNTOUCHED) ========= */
+      var firebaseConfig = {
+        apiKey: "AIzaSyDsrGUf_dLsLUm4ScfjEYOcoIoGMdoORYU",
+        authDomain: "passg-4d66b.firebaseapp.com",
+        projectId: "passg-4d66b",
+        messagingSenderId: "910233784750",
+        appId: "1:910233784750:web:b03212fe9096d944cf783f"
+      };
+      var ADMIN_GOOGLE_EMAIL = "passgurop@gmail.com";
+      var firebaseAvailable = false;
+      var firebaseAuth = null;
+      var cloudDb = null;
+      try {
+        if (typeof firebase !== "undefined" && firebase && typeof firebase.initializeApp === "function") {
+          var firebaseApp = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+          firebaseAuth = firebaseApp.auth();
+          cloudDb = firebaseApp.firestore();
+          firebaseAvailable = Boolean(firebaseAuth && cloudDb);
+          if (typeof cloudDb.enablePersistence === "function") {
+            cloudDb.enablePersistence({ synchronizeTabs: true }).catch(function (err) {
+              if (err && err.code !== "failed-precondition" && err.code !== "unimplemented") {
+                console.error("Firestore offline cache unavailable:", err);
+              }
+            });
+          }
+        }
+      } catch (fbErr) {
+        console.error("Firebase init failed:", fbErr);
+        firebaseAvailable = false;
+        firebaseAuth = null;
+        cloudDb = null;
+      }
+
+      /* ========= CONSTANTS ========= */
+      var CRIME_HISTORY_SUB = "All India Crime History";
+      var TIRTH_STHAL_SUB = "Bharat Tirth Sthal";
+      var CARD_PALETTES = {
+        orange: { c1: "#d97706", c2: "#1e1b4b" },
+        purple: { c1: "#7c3aed", c2: "#1e1b4b" },
+        red: { c1: "#dc2626", c2: "#111827" },
+        green: { c1: "#059669", c2: "#0f172a" },
+        blue: { c1: "#2563eb", c2: "#0f172a" }
+      };
+      var PALETTE_CYCLE = ["orange", "purple", "red", "green", "blue"];
+
+      var LANGUAGES = [
+        { code: "hi", native: "हिन्दी", eng: "Hindi", dir: "ltr", grad: "linear-gradient(135deg,#f59e0b,#ea580c)" },
+        { code: "en", native: "English", eng: "English", dir: "ltr", grad: "linear-gradient(135deg,#3b82f6,#1d4ed8)" },
+        { code: "ur", native: "اردو", eng: "Urdu", dir: "rtl", grad: "linear-gradient(135deg,#10b981,#047857)" },
+        { code: "ar", native: "العربية", eng: "Arabic", dir: "rtl", grad: "linear-gradient(135deg,#22c55e,#15803d)" },
+        { code: "mr", native: "मराठी", eng: "Marathi", dir: "ltr", grad: "linear-gradient(135deg,#f97316,#c2410c)" },
+        { code: "gu", native: "ગુજરાતી", eng: "Gujarati", dir: "ltr", grad: "linear-gradient(135deg,#eab308,#ca8a04)" },
+        { code: "bn", native: "বাংলা", eng: "Bengali", dir: "ltr", grad: "linear-gradient(135deg,#06b6d4,#0e7490)" },
+        { code: "pa", native: "ਪੰਜਾਬੀ", eng: "Punjabi", dir: "ltr", grad: "linear-gradient(135deg,#ec4899,#be185d)" },
+        { code: "ta", native: "தமிழ்", eng: "Tamil", dir: "ltr", grad: "linear-gradient(135deg,#8b5cf6,#6d28d9)" },
+        { code: "te", native: "తెలుగు", eng: "Telugu", dir: "ltr", grad: "linear-gradient(135deg,#14b8a6,#0f766e)" },
+        { code: "es", native: "Español", eng: "Spanish", dir: "ltr", grad: "linear-gradient(135deg,#ef4444,#b91c1c)" },
+        { code: "fr", native: "Français", eng: "French", dir: "ltr", grad: "linear-gradient(135deg,#6366f1,#4338ca)" }
+      ];
+
+      /* ========= DEFAULT DATA (RULES 2, 3, 4) ========= */
+      var DEFAULT_DATA = {
+        countries: [
+          {
+            id: "in",
+            name: "Bharat",
+            regions: [CRIME_HISTORY_SUB, TIRTH_STHAL_SUB],
+            states: [
+              { name: "Uttar Pradesh", cities: [] },
+              { name: "Bihar", cities: [] },
+              { name: "Maharashtra", cities: ["Mumbai"] },
+              { name: "Gujarat", cities: ["Ahmedabad"] }
+            ]
+          },
+          { id: "bollywood", name: "Bollywood", isHeroMode: true, regions: ["Amitabh Bachchan"], states: [] },
+          { id: "hollywood", name: "Hollywood", isHeroMode: true, regions: [], states: [] },
+          { id: "us", name: "USA", regions: ["New York", "Chicago"], states: [] },
+          { id: "ar", name: "Arab Countries", regions: ["Dubai"], states: [] },
+          { id: "uk", name: "London/UK", regions: ["London"], states: [] },
+          { id: "au", name: "Australia", regions: ["Sydney"], states: [] }
+        ],
+        stories: [
+          {
+            id: "s_mastan", countryId: "in", subCategory: CRIME_HISTORY_SUB, state: "Maharashtra", region: CRIME_HISTORY_SUB, tag: "Crime History",
+            title: "Haji Mastan", c1: "#d97706", c2: "#1e1b4b", views: 1420, likes: 184,
+            summary: "1960–70 के दशक में मुंबई डॉक से शुरुआत कर बॉलीवुड और अंडरवर्ल्ड तक पहुँचने वाला नाम।",
+            chapters: [
+              { id: "c1", title: "Haji Mastan Chapter 1", body: "मुंबई के पुराने बंदरगाह पर हाजी मस्तान की शुरुआत एक साधारण कुली के रूप में हुई थी।" }
+            ],
+            comments: [{ author: "Rohan", text: "बहुत ही जानकारीपूर्ण इतिहास!", time: "2h ago" }]
+          },
+          {
+            id: "s_dawood", countryId: "in", subCategory: CRIME_HISTORY_SUB, state: "Maharashtra", region: CRIME_HISTORY_SUB, tag: "Crime History",
+            title: "Dawood Ibrahim", c1: "#dc2626", c2: "#111827", views: 2310, likes: 245,
+            summary: "डोंगरी से निकलकर 1980 के दशक में डी-कंपनी बनाने वाले सबसे विवादित किरदार का इतिहास।",
+            chapters: [{ id: "c1", title: "Dawood Ibrahim Chapter 1", body: "1980 के दशक में मुंबई की गलियों में डी-कंपनी का उदय हुआ।" }],
+            comments: []
+          },
+          {
+            id: "s_vardha", countryId: "in", subCategory: CRIME_HISTORY_SUB, state: "Maharashtra", region: CRIME_HISTORY_SUB, tag: "Crime History",
+            title: "Varadarajan Mudaliar", c1: "#7c3aed", c2: "#1e1b4b", views: 980, likes: 112,
+            summary: "माटुंगा और धारावी में वर्धा भाई के नाम से मशहूर दक्षिण मुंबई के प्रभावशाली व्यक्ति की कहानी।",
+            chapters: [{ id: "c1", title: "Varadarajan Mudaliar Chapter 1", body: "वरदराजन मुदलियार को लोग वर्धा भाई के नाम से जानते थे।" }],
+            comments: []
+          },
+          {
+            id: "s_karim", countryId: "in", subCategory: CRIME_HISTORY_SUB, state: "Maharashtra", region: CRIME_HISTORY_SUB, tag: "Crime History",
+            title: "Karim Lala", c1: "#059669", c2: "#0f172a", views: 1195, likes: 158,
+            summary: "पठान गैंग के सरगना और पुराने मुंबई में अपने अलग रुतबे के लिए जाने गए।",
+            chapters: [{ id: "c1", title: "Karim Lala Chapter 1", body: "करीम लाला 1960 के दशक में मुंबई के सबसे पुराने और प्रभावशाली नेताओं में से एक थे।" }],
+            comments: []
+          }
+        ],
+        profile: { name: "PassG Admin", photo: "" },
+        customLogo: "",
+        privacyPolicy: "#PassG आपकी निजता का सम्मान करता है। सभी कहानियाँ, अध्याय, श्रेणियाँ और सेटिंग्स Firebase Cloud Firestore में सुरक्षित रहती हैं। सहायता के लिए: passgurop@gmail.com",
+        settings: { lang: "hi", theme: "noir", fontSize: 19, paperMode: false }
+      };
+
+      var passgDoubleBannerConfig = {
+        topEnabled: true,
+        topImage: "https://via.placeholder.com/320x50/1f2937/f59e0b?text=Top+Sponsor+Banner",
+        topLink: "https://passgurop2027.github.io/",
+        bottomEnabled: true,
+        bottomImage: "https://via.placeholder.com/320x50/1f2937/f59e0b?text=Bottom+Sponsor+Banner",
+        bottomLink: "https://passgurop2027.github.io/"
+      };
+
+      /* ========= APP STATE ========= */
+      var DB_NAME = "PassG_DB_V10";
+      var STORE_NAME = "app_state";
+      var PASSG_SAVED_KEY = "passg_liked_stories";
+      var db = null;
+      var state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      var isAdmin = false;
+      var activeMainFilter = "all";
+      var activeSubFilter = "all";
+      var activeStateFilter = "all";
+      var hasManualFilter = false;
+      var currentStoryId = null;
+      var currentChapterId = null;
+      var readerTranslated = true;
+      var pendingPromptType = null; // "main" | "sub" | "state"
+      var pendingStoryCover = "";
+      var pendingProfileStoryImage = "";
+      var profileStories = [];
+      var profileStoryViewerIndex = 0;
+      var cloudListenersStarted = false;
+      var cloudHasStories = false;
+      var cloudStoryRecords = {};
+      var cloudChapterRecords = {};
+      var cloudChapterUnsubscribers = {};
+      var cloudSeedPromise = null;
+      var onlinePresenceUnsubscribe = null;
+      var onlinePresenceStarted = false;
+      var isSpeaking = false;
+      var voiceSessionId = 0;
+
+      /* ========= RULE 6: NATURAL NUMERIC CHAPTER SORTING ========= */
+      function sortChaptersNumerically(chapters) {
+        if (!Array.isArray(chapters)) return [];
+        return chapters.sort(function (a, b) {
+          var titleA = a.title || a.name || "";
+          var titleB = b.title || b.name || "";
+          var mA = titleA.match(/\d+/);
+          var mB = titleB.match(/\d+/);
+          var numA = parseInt(mA ? mA[0] : "999999", 10);
+          var numB = parseInt(mB ? mB[0] : "999999", 10);
+          if (numA !== numB) return numA - numB;
+          return titleA.localeCompare(titleB, undefined, { numeric: true });
+        });
+      }
+      window.sortChaptersNumerically = sortChaptersNumerically;
+
+      function sortChaptersNaturally(chapters) {
+        return Array.isArray(chapters) ? sortChaptersNumerically(chapters.slice()) : [];
+      }
+
+      /* ========= RULE 6: AUTO CHAPTER NAMING WITH STORY TITLE (e.g. "Haji Mastan Chapter 2") ========= */
+      function getNextChapterTitle(story) {
+        var storyTitle = story && story.title ? String(story.title).trim() : "Story";
+        var chapters = story && Array.isArray(story.chapters) ? sortChaptersNaturally(story.chapters) : [];
+        if (!chapters.length) return storyTitle + " Chapter 1";
+        var maxNum = 0;
+        chapters.forEach(function (ch) {
+          var m = String(ch.title || ch.name || "").match(/\d+/g);
+          if (m && m.length) {
+            var n = parseInt(m[m.length - 1], 10);
+            if (n > maxNum) maxNum = n;
+          }
+        });
+        var nextNum = maxNum > 0 ? maxNum + 1 : chapters.length + 1;
+        return storyTitle + " Chapter " + nextNum;
+      }
+
+      /* ========= COUNTRY KEY & CATEGORY HELPERS ========= */
+      function countryKey(id, name) {
+        var i = String(id || "").toLowerCase().trim();
+        var n = String(name || "").toLowerCase().trim();
+        if (i === "in" || i === "bharat" || i === "india" || /bharat|india|भारत/.test(n)) return "in";
+        if (i === "bollywood" || /bollywood|बॉलीवुड/.test(n)) return "bollywood";
+        if (i === "hollywood" || /hollywood|हॉलीवुड/.test(n)) return "hollywood";
+        if (i === "us" || i === "usa" || /usa|america|united states|अमेरिका/.test(n)) return "us";
+        if (i === "ar" || i === "ae" || i === "uae" || /arab|dubai|uae|अरब|दुबई/.test(n)) return "ar";
+        if (i === "uk" || i === "gb" || /uk|london|britain|england|लंदन|यूके/.test(n)) return "uk";
+        if (i === "au" || /australia|sydney|ऑस्ट्रेलिया/.test(n)) return "au";
+        return i || n;
+      }
+
+      function isBharatCountry(c) { return c && countryKey(c.id, c.name) === "in"; }
+      function isHeroCategory(c) { return c && (Boolean(c.isHeroMode) || countryKey(c.id, c.name) === "bollywood" || countryKey(c.id, c.name) === "hollywood"); }
+
+      function ensureDefaultStructure() {
+        if (!Array.isArray(state.countries)) {
+          state.countries = JSON.parse(JSON.stringify(DEFAULT_DATA.countries));
+        } else {
+          state.countries = state.countries.filter(function (c) {
+            return c && typeof c === "object" && c.id && c.name;
+          });
+        }
+        if (!Array.isArray(state.stories)) state.stories = [];
+        // Ensure Bharat has "All India Crime History" and "Bharat Tirth Sthal"
+        var bharat = state.countries.find(isBharatCountry);
+        if (!bharat) {
+          bharat = JSON.parse(JSON.stringify(DEFAULT_DATA.countries[0]));
+          state.countries.unshift(bharat);
+        }
+        if (!Array.isArray(bharat.regions)) bharat.regions = [];
+        if (!Array.isArray(bharat.states)) bharat.states = [];
+        bharat.states = bharat.states.filter(function (s) { return s && typeof s === "object" && s.name; });
+        if (bharat.regions.indexOf(CRIME_HISTORY_SUB) === -1) bharat.regions.unshift(CRIME_HISTORY_SUB);
+        if (bharat.regions.indexOf(TIRTH_STHAL_SUB) === -1) bharat.regions.push(TIRTH_STHAL_SUB);
+        ["Uttar Pradesh", "Bihar"].forEach(function (stName) {
+          if (!bharat.states.some(function (s) { return s.name === stName; })) {
+            bharat.states.push({ name: stName, cities: [] });
+          }
+        });
+        // Ensure Bollywood & Hollywood exist
+        if (!state.countries.some(function (c) { return countryKey(c.id, c.name) === "bollywood"; })) {
+          state.countries.splice(1, 0, { id: "bollywood", name: "Bollywood", isHeroMode: true, regions: ["Amitabh Bachchan"], states: [] });
+        }
+        if (!state.countries.some(function (c) { return countryKey(c.id, c.name) === "hollywood"; })) {
+          state.countries.splice(2, 0, { id: "hollywood", name: "Hollywood", isHeroMode: true, regions: [], states: [] });
+        }
+      }
+
+      /* ========= UTILITIES ========= */
+      function makeUniqueId(prefix) {
+        var id = window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+        return prefix + "_" + id;
+      }
+      function timestampMillis(v) {
+        if (v && typeof v.toMillis === "function") return v.toMillis();
+        if (v instanceof Date) return v.getTime();
+        var n = Number(v);
+        return Number.isFinite(n) ? n : 0;
+      }
+      function safeMediaUrl(v) {
+        if (!v) return "";
+        if (/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(v)) return v;
+        try {
+          var u = new URL(v, window.location.href);
+          return u.protocol === "http:" || u.protocol === "https:" ? u.href : "";
+        } catch (e) { return ""; }
+      }
+      function makeCoverSVG(label, c1, c2) {
+        var safe = String(label || "PassG").replace(/[<>&'"]/g, "").slice(0, 26);
+        var gid = "g_" + Math.floor(Math.random() * 100000);
+        return '<svg viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="' + c1 + '"/><stop offset="100%" stop-color="' + c2 + '"/></linearGradient></defs>' +
+          '<rect width="400" height="240" fill="url(#' + gid + ')"/>' +
+          '<circle cx="340" cy="40" r="70" fill="rgba(255,255,255,0.09)"/>' +
+          '<circle cx="60" cy="200" r="85" fill="rgba(0,0,0,0.2)"/>' +
+          '<text x="200" y="132" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="24" font-weight="900">' + safe + '</text></svg>';
+      }
+      function compressGalleryImage(file) {
+        return new Promise(function (resolve, reject) {
+          if (!file || !file.type || file.type.indexOf("image/") !== 0) { reject(new Error("कृपया image फ़ाइल चुनें")); return; }
+          var reader = new FileReader();
+          reader.onerror = function () { reject(new Error("फ़ोटो पढ़ी नहीं जा सकी")); };
+          reader.onload = function () {
+            var img = new Image();
+            img.onerror = function () { reject(new Error("यह फ़ोटो फ़ॉर्मेट मान्य नहीं है")); };
+            img.onload = function () {
+              var scale = Math.min(1, 1100 / Math.max(img.naturalWidth, img.naturalHeight));
+              var canvas = document.createElement("canvas");
+              canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+              canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+              canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+              var q = 0.82, url = canvas.toDataURL("image/jpeg", q);
+              while (url.length * 0.75 > 620 * 1024 && q > 0.4) { q -= 0.1; url = canvas.toDataURL("image/jpeg", q); }
+              resolve(url);
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      function showToast(msg) {
+        var el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg; el.classList.add("show");
+        clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove("show"); }, 2600);
+      }
+      function openModal(id) { var el = document.getElementById(id); if (el) el.classList.add("open"); }
+      function closeModal(id) { var el = document.getElementById(id); if (el) el.classList.remove("open"); }
+
+      /* ========= INDEXEDDB (SAFE, NEVER HANGS OR CRASHES) ========= */
+      function safeJsonParse(raw) {
+        if (!raw || typeof raw !== "string") return null;
+        try { return JSON.parse(raw); } catch (e) { return null; }
+      }
+      function readLocalFallbackState() {
+        try {
+          var raw = localStorage.getItem("passg_fallback_v10");
+          var parsed = safeJsonParse(raw);
+          if (raw && !parsed) localStorage.removeItem("passg_fallback_v10");
+          return parsed;
+        } catch (e) { return null; }
+      }
+      function openDB() {
+        return new Promise(function (resolve) {
+          if (!window.indexedDB) { resolve(null); return; }
+          var done = false;
+          function finish(val) { if (!done) { done = true; resolve(val); } }
+          var timer = setTimeout(function () { finish(null); }, 1500);
+          try {
+            var req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = function (e) {
+              try {
+                if (!e.target.result.objectStoreNames.contains(STORE_NAME)) e.target.result.createObjectStore(STORE_NAME);
+              } catch (err) {}
+            };
+            req.onsuccess = function (e) { clearTimeout(timer); finish(e.target.result); };
+            req.onerror = function () { clearTimeout(timer); finish(null); };
+            req.onblocked = function () { clearTimeout(timer); finish(null); };
+          } catch (e) { clearTimeout(timer); finish(null); }
+        });
+      }
+      function saveState() {
+        try { localStorage.setItem("passg_fallback_v10", JSON.stringify(state)); } catch (e) {}
+        if (db) { try { db.transaction(STORE_NAME, "readwrite").objectStore(STORE_NAME).put(state, "main"); } catch (e) {} }
+        updateStorageMeter();
+      }
+      function loadState() {
+        return new Promise(function (resolve) {
+          var done = false;
+          function finish(val) { if (!done) { done = true; resolve(val); } }
+          if (db) {
+            var timer = setTimeout(function () { finish(readLocalFallbackState()); }, 1500);
+            try {
+              var req = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get("main");
+              req.onsuccess = function () {
+                clearTimeout(timer);
+                finish(req.result ? req.result : readLocalFallbackState());
+              };
+              req.onerror = function () {
+                clearTimeout(timer);
+                finish(readLocalFallbackState());
+              };
+              return;
+            } catch (e) { clearTimeout(timer); }
+          }
+          finish(readLocalFallbackState());
+        });
+      }
+      function updateStorageMeter() {
+        var bytes = 0; try { bytes = JSON.stringify(state).length; } catch (e) {}
+        var kb = (bytes / 1024).toFixed(1);
+        var pct = Math.min(100, Math.max(4, Math.round((bytes / (5 * 1024 * 1024)) * 100)));
+        var txt = document.getElementById("storageStatsText");
+        var fill = document.getElementById("storageMeterFill");
+        if (txt) txt.textContent = "उपयोग: " + kb + " KB • कहानियाँ: " + state.stories.length + " • श्रेणियाँ: " + state.countries.length;
+        if (fill) fill.style.width = pct + "%";
+      }
+
+      /* ========= ADMIN AUTH & FIRESTORE (EXACT ORIGINAL SCHEMA) ========= */
+      function setPassGAdminView(enabled) {
+        var on = Boolean(enabled);
+        document.documentElement.classList.toggle("is-passg-admin", on);
+        document.body.classList.toggle("is-passg-admin", on);
+      }
+      function requireFirebaseAdmin() {
+        if (!firebaseAvailable || !isAdmin || !firebaseAuth || !firebaseAuth.currentUser) throw new Error("Firebase admin login required");
+      }
+      function cloudWriteFailed(err) {
+        console.error("Firebase save failed:", err);
+        showToast("❌ Firebase सेव नहीं हुआ: " + (err && err.code ? err.code : "Rules/नेटवर्क जाँचें"));
+      }
+      function saveCloudAppConfig() {
+        requireFirebaseAdmin();
+        var config = {
+          countries: state.countries,
+          customLogo: state.customLogo || "",
+          privacyPolicy: state.privacyPolicy || "",
+          bannerSettings: Object.assign({}, passgDoubleBannerConfig),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        if (new Blob([JSON.stringify(config)]).size > 900 * 1024) return Promise.reject(new Error("Config बहुत बड़ा है; छोटा लोगो चुनें।"));
+        return cloudDb.collection("appConfig").doc("main").set(config, { merge: true });
+      }
+      function saveCloudStory(story) {
+        requireFirebaseAdmin();
+        var storyData = Object.assign({}, story);
+        var chapters = Array.isArray(storyData.chapters) ? storyData.chapters : [];
+        delete storyData.chapters;
+        storyData.id = story.id;
+        if (new Blob([JSON.stringify(storyData)]).size > 900 * 1024) return Promise.reject(new Error("कार्ड बहुत बड़ा है; छोटी फ़ोटो चुनें।"));
+        var ref = cloudDb.collection("stories").doc(story.id);
+        return ref.set(storyData).then(function () {
+          return Promise.all(chapters.map(function (ch) {
+            return ref.collection("chapters").doc(ch.id).set({
+              id: ch.id, title: ch.title || "", body: ch.body || "", audioUrl: ch.audioUrl || "", imageUrl: ch.imageUrl || ""
+            });
+          }));
+        });
+      }
+      async function deleteCloudStory(storyId) {
+        requireFirebaseAdmin();
+        var ref = cloudDb.collection("stories").doc(storyId);
+        var snap = await ref.collection("chapters").get({ source: "server" });
+        await Promise.all(snap.docs.map(function (d) { return d.ref.delete(); }));
+        await ref.delete();
+      }
+      async function seedCloudFromLocalIfEmpty() {
+        if (!firebaseAvailable || !isAdmin || !firebaseAuth || !firebaseAuth.currentUser || cloudSeedPromise) return cloudSeedPromise;
+        cloudSeedPromise = (async function () {
+          var sSnap = await cloudDb.collection("stories").limit(1).get({ source: "server" });
+          var cSnap = await cloudDb.collection("appConfig").doc("main").get({ source: "server" });
+          if (!cSnap.exists) await saveCloudAppConfig();
+          if (sSnap.empty) {
+            for (var i = 0; i < state.stories.length; i++) await saveCloudStory(state.stories[i]);
+          }
+        })().catch(function (err) { cloudSeedPromise = null; cloudWriteFailed(err); });
+        return cloudSeedPromise;
+      }
+      function applyCloudStories() {
+        if (!cloudHasStories) return;
+        state.stories = Object.keys(cloudStoryRecords).map(function (sid) {
+          var local = state.stories.find(function (x) { return x.id === sid; });
+          return Object.assign({}, cloudStoryRecords[sid], {
+            chapters: sortChaptersNaturally(cloudChapterRecords[sid] || (local && local.chapters) || [])
+          });
+        });
+        saveState();
+        renderAll(true);
+      }
+      function startCloudSync() {
+        if (!firebaseAvailable || cloudListenersStarted) return;
+        cloudListenersStarted = true;
+        cloudDb.collection("appConfig").doc("main").onSnapshot(function (snap) {
+          if (!snap.exists) return;
+          var cfg = snap.data() || {};
+          if (Array.isArray(cfg.countries)) state.countries = cfg.countries;
+          if (typeof cfg.customLogo === "string") state.customLogo = cfg.customLogo;
+          if (typeof cfg.privacyPolicy === "string") state.privacyPolicy = cfg.privacyPolicy;
+          if (cfg.bannerSettings && typeof cfg.bannerSettings === "object") Object.assign(passgDoubleBannerConfig, cfg.bannerSettings);
+          ensureDefaultStructure();
+          saveState();
+          renderAll(true);
+        });
+        cloudDb.collection("stories").onSnapshot(function (snap) {
+          if (snap.empty && !cloudHasStories) { if (isAdmin) seedCloudFromLocalIfEmpty(); return; }
+          cloudHasStories = true;
+          var next = {};
+          snap.docs.forEach(function (d) { next[d.id] = Object.assign({}, d.data(), { id: d.id }); });
+          Object.keys(cloudChapterUnsubscribers).forEach(function (sid) {
+            if (!next[sid]) { cloudChapterUnsubscribers[sid](); delete cloudChapterUnsubscribers[sid]; delete cloudChapterRecords[sid]; }
+          });
+          cloudStoryRecords = next;
+          Object.keys(next).forEach(function (sid) {
+            if (cloudChapterUnsubscribers[sid]) return;
+            cloudChapterUnsubscribers[sid] = cloudDb.collection("stories").doc(sid).collection("chapters").onSnapshot(function (cSnap) {
+              cloudChapterRecords[sid] = sortChaptersNaturally(cSnap.docs.map(function (cd) { return Object.assign({}, cd.data(), { id: cd.id }); }));
+              applyCloudStories();
+            });
+          });
+          applyCloudStories();
+        });
+        cloudDb.collection("profileStories").onSnapshot(function (snap) {
+          profileStories = snap.docs.map(function (d) { return Object.assign({}, d.data(), { id: d.id }); });
+          renderProfileStoriesBubble();
+          renderAdminProfileStories();
+        });
+      }
+
+      /* ========= RULE 1: LIVE ACTIVE USERS (ONLINE COUNT) ========= */
+      function watchOnlineUsers() {
+        if (onlinePresenceUnsubscribe) { onlinePresenceUnsubscribe(); onlinePresenceUnsubscribe = null; }
+        var badge = document.getElementById("onlineUsersBadge");
+        if (!firebaseAvailable || !cloudDb || !isAdmin) { if (badge) badge.textContent = "🟢 अभी ऑनलाइन: —"; return; }
+        var cutoff = firebase.firestore.Timestamp.fromMillis(Date.now() - 2 * 60 * 1000);
+        onlinePresenceUnsubscribe = cloudDb.collection("presence").where("lastSeen", ">", cutoff).onSnapshot(function (snap) {
+          if (badge) badge.textContent = "🟢 अभी ऑनलाइन: " + Math.max(1, snap.size);
+        }, function () { if (badge) badge.textContent = "🟢 अभी ऑनलाइन: 1"; });
+      }
+      function startOnlinePresence() {
+        if (onlinePresenceStarted || !firebaseAvailable || !cloudDb) return;
+        onlinePresenceStarted = true;
+        var pid = localStorage.getItem("passg_presence_id") || makeUniqueId("presence");
+        localStorage.setItem("passg_presence_id", pid);
+        function beat() {
+          if (!navigator.onLine) return;
+          cloudDb.collection("presence").doc(pid).set({ lastSeen: firebase.firestore.FieldValue.serverTimestamp() }).catch(function () {});
+        }
+        beat(); watchOnlineUsers();
+        window.addEventListener("online", beat);
+        setInterval(function () { beat(); watchOnlineUsers(); }, 60000);
+      }
+
+      /* ========= RULE 9: AUTO COUNTRY DETECTION (TIMEZONE / LOCALE + IP API FALLBACK) ========= */
+      function mapCountryKeyFromSignals(code, tz, lang) {
+        var c = String(code || "").toLowerCase();
+        if (c === "in") return "in";
+        if (c === "us") return "us";
+        if (/^(ae|sa|qa|kw|bh|om|eg|jo)$/.test(c)) return "ar";
+        if (c === "gb" || c === "uk") return "uk";
+        if (c === "au") return "au";
+        var t = String(tz || "").toLowerCase();
+        if (t.indexOf("kolkata") !== -1 || t.indexOf("calcutta") !== -1) return "in";
+        if (t.indexOf("america/") === 0) return "us";
+        if (/dubai|riyadh|qatar|kuwait|bahrain|muscat/.test(t)) return "ar";
+        if (t.indexOf("london") !== -1) return "uk";
+        if (t.indexOf("australia/") === 0) return "au";
+        var l = String(lang || "").toLowerCase();
+        if (l.indexOf("-in") !== -1 || l.indexOf("hi") === 0) return "in";
+        if (l.indexOf("-gb") !== -1) return "uk";
+        if (l.indexOf("-au") !== -1) return "au";
+        if (l.indexOf("ar") === 0) return "ar";
+        if (l.indexOf("-us") !== -1) return "us";
+        return "";
+      }
+
+      function applyDetectedCountry(key) {
+        if (!key || hasManualFilter) return;
+        var match = state.countries.find(function (c) { return countryKey(c.id, c.name) === key; });
+        if (!match) return;
+        activeMainFilter = match.id;
+        activeSubFilter = isBharatCountry(match) ? CRIME_HISTORY_SUB : "all";
+        activeStateFilter = "all";
+        renderMainFilterRibbon();
+        renderSubFilterRibbon();
+        renderStateFilterRibbon();
+        renderStoriesGrid();
+      }
+
+      async function autoDetectCountry() {
+        var tz = "";
+        try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+        var initialKey = mapCountryKeyFromSignals("", tz, navigator.language || "");
+        if (initialKey) applyDetectedCountry(initialKey);
+        try {
+          var res = await fetch("https://ipapi.co/json/");
+          if (res.ok) {
+            var data = await res.json();
+            var ipKey = mapCountryKeyFromSignals(data.country_code, data.timezone || tz, navigator.language || "");
+            if (ipKey) applyDetectedCountry(ipKey);
+          }
+        } catch (e) { /* timezone/locale fallback already applied */ }
+      }
+
+      /* ========= NAVIGATION ========= */
+      function showView(viewId, preserveScroll) {
+        document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
+        var target = document.getElementById(viewId);
+        if (target) target.classList.add("active");
+        if (!preserveScroll) window.scrollTo(0, 0);
+      }
+
+      function switchTab(tab) {
+        stopVoiceover();
+        document.querySelectorAll(".bnav-btn").forEach(function (b) { b.classList.remove("active"); });
+        document.getElementById("searchDropdown").style.display = "none";
+        if (tab === "home") { document.getElementById("navHomeBtn").classList.add("active"); showView("viewHome"); renderStoriesGrid(); }
+        else if (tab === "search") { document.getElementById("navSearchBtn").classList.add("active"); showView("viewSearch"); renderSearchTabResults(document.getElementById("searchTabInput").value); document.getElementById("searchTabInput").focus(); }
+        else if (tab === "profile") { document.getElementById("navProfileBtn").classList.add("active"); showView("viewProfile"); renderProfileSettings(); }
+        else if (tab === "saved") { document.getElementById("navSavedBtn").classList.add("active"); showView("viewSavedStories"); renderPassGSavedStories(); }
+      }
+
+      /* ========= RENDER ALL (ZERO SCROLL JUMP!) ========= */
+      function renderAll(preserveScroll) {
+        var prevY = preserveScroll ? window.scrollY : null;
+        setPassGAdminView(isAdmin);
+        renderLogoAndAvatar();
+        renderProfileStoriesBubble();
+        renderMainFilterRibbon();
+        renderSubFilterRibbon();
+        renderStateFilterRibbon();
+        renderStoriesGrid();
+        if (document.getElementById("viewStory").classList.contains("active") && currentStoryId) renderStoryDetail(currentStoryId, true);
+        if (document.getElementById("viewReader").classList.contains("active") && currentStoryId) renderChapterReader();
+        if (document.getElementById("viewProfile").classList.contains("active")) renderProfileSettings();
+        if (document.getElementById("viewSavedStories").classList.contains("active")) renderPassGSavedStories();
+        updateStorageMeter();
+        if (preserveScroll && prevY !== null) window.scrollTo(0, prevY);
+      }
+
+      function renderLogoAndAvatar() {
+        var logoBox = document.getElementById("brandLogoBox");
+        logoBox.replaceChildren();
+        if (state.customLogo) {
+          var im = document.createElement("img"); im.src = state.customLogo; im.alt = "Logo"; logoBox.appendChild(im);
+        } else logoBox.textContent = "PG";
+        var av = document.getElementById("profileAvatarPreview");
+        if (av) av.textContent = (state.profile && state.profile.name ? state.profile.name.trim().charAt(0).toUpperCase() : "A") || "A";
+      }
+
+      /* ========= RULES 2, 3, 4: FILTER STRIPS ========= */
+      function storyMatchesSub(story, subName) {
+        if (subName === "all") return true;
+        return story.subCategory === subName || story.region === subName || story.actor === subName;
+      }
+
+      function getFilteredStories() {
+        return state.stories.filter(function (s) {
+          if (activeMainFilter !== "all" && s.countryId !== activeMainFilter) return false;
+          if (activeSubFilter !== "all" && !storyMatchesSub(s, activeSubFilter)) return false;
+          if (activeStateFilter !== "all" && s.state !== activeStateFilter) return false;
+          return true;
+        });
+      }
+
+      function getActiveCountryObj() {
+        return state.countries.find(function (c) { return c.id === activeMainFilter; }) || null;
+      }
+
+      function renderMainFilterRibbon() {
+        var row = document.getElementById("mainFilterRibbon");
+        row.replaceChildren();
+        if (activeMainFilter !== "all" && !getActiveCountryObj()) activeMainFilter = "all";
+
+        function addPill(id, label, count, deletable) {
+          var wrap = document.createElement("div");
+          wrap.className = "pill-wrap" + (activeMainFilter === id ? " active-main" : "");
+          var btn = document.createElement("button");
+          btn.type = "button"; btn.className = "pill-btn"; btn.textContent = label + " ";
+          var badge = document.createElement("span"); badge.className = "pill-count"; badge.textContent = String(count);
+          btn.appendChild(badge);
+          btn.addEventListener("click", function () {
+            hasManualFilter = true;
+            activeMainFilter = id;
+            activeSubFilter = "all";
+            activeStateFilter = "all";
+            renderMainFilterRibbon(); renderSubFilterRibbon(); renderStateFilterRibbon(); renderStoriesGrid();
+          });
+          wrap.appendChild(btn);
+          if (isAdmin && deletable) {
+            var del = document.createElement("button");
+            del.type = "button"; del.className = "pill-del"; del.textContent = "×";
+            del.addEventListener("click", async function () {
+              if (!confirm('"' + label + '" को हटाएँ?')) return;
+              state.countries = state.countries.filter(function (x) { return x.id !== id; });
+              if (activeMainFilter === id) { activeMainFilter = "all"; activeSubFilter = "all"; activeStateFilter = "all"; }
+              saveState();
+              try { await saveCloudAppConfig(); } catch (e) { cloudWriteFailed(e); }
+              renderAll(true);
+            });
+            wrap.appendChild(del);
+          }
+          row.appendChild(wrap);
+        }
+
+        addPill("all", "All", state.stories.length, false);
+        var activeName = "All";
+        state.countries.forEach(function (c) {
+          var cnt = state.stories.filter(function (s) { return s.countryId === c.id; }).length;
+          if (activeMainFilter === c.id) activeName = c.name;
+          addPill(c.id, c.name, cnt, true);
+        });
+        document.getElementById("activeMainSummary").textContent = activeName;
+      }
+
+      function renderSubFilterRibbon() {
+        var group = document.getElementById("subFilterGroup");
+        var labelEl = document.getElementById("subFilterLabel");
+        var row = document.getElementById("subFilterRibbon");
+        row.replaceChildren();
+        var activeCountry = getActiveCountryObj();
+        if (!activeCountry) {
+          group.style.display = "none";
+          activeSubFilter = "all";
+          return;
+        }
+        group.style.display = "flex";
+        var isHero = isHeroCategory(activeCountry);
+        labelEl.textContent = isBharatCountry(activeCountry)
+          ? "🇮🇳 Bharat Sub-Category"
+          : (isHero ? "⭐ Hero / Actors (" + activeCountry.name + ")" : "📍 Sub-Category / City");
+
+        var items = Array.isArray(activeCountry.regions) ? activeCountry.regions.slice() : [];
+        state.stories.filter(function (s) { return s.countryId === activeCountry.id; }).forEach(function (s) {
+          var val = s.subCategory || s.actor || s.region;
+          if (val && items.indexOf(val) === -1) items.push(val);
+        });
+        if (activeSubFilter !== "all" && items.indexOf(activeSubFilter) === -1) activeSubFilter = "all";
+        var baseStories = state.stories.filter(function (s) { return s.countryId === activeCountry.id; });
+
+        function addPill(val, label, count, deletable) {
+          var wrap = document.createElement("div");
+          wrap.className = "pill-wrap" + (activeSubFilter === val ? " active-sub" : "");
+          var btn = document.createElement("button");
+          btn.type = "button"; btn.className = "pill-btn"; btn.textContent = label + " ";
+          var badge = document.createElement("span"); badge.className = "pill-count"; badge.textContent = String(count);
+          btn.appendChild(badge);
+          btn.addEventListener("click", function () {
+            hasManualFilter = true;
+            activeSubFilter = val;
+            activeStateFilter = "all";
+            renderSubFilterRibbon(); renderStateFilterRibbon(); renderStoriesGrid();
+          });
+          wrap.appendChild(btn);
+          if (isAdmin && deletable) {
+            var del = document.createElement("button");
+            del.type = "button"; del.className = "pill-del"; del.textContent = "×";
+            del.addEventListener("click", async function () {
+              if (!confirm('"' + label + '" को हटाएँ?')) return;
+              activeCountry.regions = (activeCountry.regions || []).filter(function (r) { return r !== val; });
+              if (activeSubFilter === val) activeSubFilter = "all";
+              saveState();
+              try { await saveCloudAppConfig(); } catch (e) { cloudWriteFailed(e); }
+              renderAll(true);
+            });
+            wrap.appendChild(del);
+          }
+          row.appendChild(wrap);
+        }
+
+        addPill("all", "All", baseStories.length, false);
+        var activeSubName = "All";
+        items.forEach(function (name) {
+          var cnt = baseStories.filter(function (s) { return storyMatchesSub(s, name); }).length;
+          if (activeSubFilter === name) activeSubName = name;
+          var inConfig = (activeCountry.regions || []).indexOf(name) !== -1;
+          addPill(name, name, cnt, inConfig);
+        });
+        document.getElementById("activeSubSummary").textContent = activeSubName;
+      }
+
+      function renderStateFilterRibbon() {
+        var group = document.getElementById("stateFilterGroup");
+        var row = document.getElementById("stateFilterRibbon");
+        row.replaceChildren();
+        var activeCountry = getActiveCountryObj();
+        // Rule 3: Show States strip under Bharat -> All India Crime History
+        var showStates = Boolean(activeCountry && isBharatCountry(activeCountry) && activeSubFilter === CRIME_HISTORY_SUB);
+        if (!showStates) {
+          group.style.display = "none";
+          activeStateFilter = "all";
+          return;
+        }
+        group.style.display = "flex";
+        var stateNames = [];
+        (activeCountry.states || []).forEach(function (st) { if (st && st.name && stateNames.indexOf(st.name) === -1) stateNames.push(st.name); });
+        state.stories.filter(function (s) { return s.countryId === activeCountry.id && s.state; }).forEach(function (s) {
+          if (stateNames.indexOf(s.state) === -1) stateNames.push(s.state);
+        });
+        if (activeStateFilter !== "all" && stateNames.indexOf(activeStateFilter) === -1) activeStateFilter = "all";
+        var baseStories = state.stories.filter(function (s) { return s.countryId === activeCountry.id && storyMatchesSub(s, CRIME_HISTORY_SUB); });
+
+        function addPill(val, label, count, deletable) {
+          var wrap = document.createElement("div");
+          wrap.className = "pill-wrap" + (activeStateFilter === val ? " active-state" : "");
+          var btn = document.createElement("button");
+          btn.type = "button"; btn.className = "pill-btn"; btn.textContent = label + " ";
+          var badge = document.createElement("span"); badge.className = "pill-count"; badge.textContent = String(count);
+          btn.appendChild(badge);
+          btn.addEventListener("click", function () {
+            hasManualFilter = true;
+            activeStateFilter = val;
+            renderStateFilterRibbon(); renderStoriesGrid();
+          });
+          wrap.appendChild(btn);
+          if (isAdmin && deletable) {
+            var del = document.createElement("button");
+            del.type = "button"; del.className = "pill-del"; del.textContent = "×";
+            del.addEventListener("click", async function () {
+              if (!confirm('"' + label + '" राज्य को हटाएँ?')) return;
+              activeCountry.states = (activeCountry.states || []).filter(function (st) { return st.name !== val; });
+              if (activeStateFilter === val) activeStateFilter = "all";
+              saveState();
+              try { await saveCloudAppConfig(); } catch (e) { cloudWriteFailed(e); }
+              renderAll(true);
+            });
+            wrap.appendChild(del);
+          }
+          row.appendChild(wrap);
+        }
+
+        addPill("all", "All States", baseStories.length, false);
+        var activeName = "All States";
+        stateNames.forEach(function (stName) {
+          var cnt = baseStories.filter(function (s) { return s.state === stName; }).length;
+          if (activeStateFilter === stName) activeName = stName;
+          addPill(stName, stName, cnt, true);
+        });
+        document.getElementById("activeStateSummary").textContent = activeName;
+      }
+
+      /* ========= STORY CARDS GRID ========= */
+      function renderStoriesGrid() {
+        var grid = document.getElementById("storiesGrid");
+        grid.replaceChildren();
+        var filtered = getFilteredStories();
+        document.getElementById("storiesCountBadge").textContent = "(" + filtered.length + ")";
+        if (!filtered.length) {
+          var empty = document.createElement("div");
+          empty.className = "panel";
+          empty.style.cssText = "grid-column:1/-1; text-align:center; padding:28px 14px;";
+          empty.textContent = activeSubFilter === TIRTH_STHAL_SUB
+            ? "Bharat Tirth Sthal अभी खाली है — जब चाहें ऊपर '+ Add Story Card' से जोड़ें।"
+            : "अभी कोई कहानी कार्ड नहीं है। ऊपर '+ Add Story Card' दबाकर नया कार्ड जोड़ें।";
+          grid.appendChild(empty);
+          return;
+        }
+        filtered.forEach(function (s, idx) {
+          var card = document.createElement("div");
+          card.className = "story-card";
+          var pal = CARD_PALETTES[PALETTE_CYCLE[idx % PALETTE_CYCLE.length]];
+          var coverWrap = document.createElement("div");
+          coverWrap.className = "card-cover-wrap";
+          var covUrl = safeMediaUrl(s.coverUrl);
+          if (covUrl) {
+            var im = document.createElement("img"); im.src = covUrl; im.alt = s.title || "Story"; im.loading = "lazy";
+            coverWrap.appendChild(im);
+          } else coverWrap.innerHTML = makeCoverSVG(s.title || "PassG", s.c1 || pal.c1, s.c2 || pal.c2);
+
+          var tagEl = document.createElement("span"); tagEl.className = "card-tag-overlay"; tagEl.textContent = s.tag || "History";
+          var chapEl = document.createElement("span"); chapEl.className = "card-chap-badge"; chapEl.textContent = (Array.isArray(s.chapters) ? s.chapters.length : 0) + " Ch";
+          coverWrap.append(tagEl, chapEl);
+
+          var body = document.createElement("div"); body.className = "card-body";
+          var top = document.createElement("div");
+          var h3 = document.createElement("h3"); h3.className = "card-title"; h3.textContent = s.title || "";
+          var p = document.createElement("p"); p.className = "card-summary"; p.textContent = s.summary || "";
+          top.append(h3, p);
+
+          var foot = document.createElement("div"); foot.className = "card-footer";
+          var cat = state.countries.find(function (c) { return c.id === s.countryId; });
+          var loc = document.createElement("span");
+          loc.textContent = [s.state || s.actor || "", cat ? cat.name : ""].filter(Boolean).join(" • ") || "General";
+          var likes = document.createElement("span"); likes.textContent = "❤️ " + (s.likes || 0);
+          foot.append(loc, likes);
+
+          body.append(top, foot);
+          card.append(coverWrap, body);
+          card.addEventListener("click", function () { openStory(s.id); });
+          grid.appendChild(card);
+        });
+      }
+
+      /* ========= STORY DETAIL & NO-JUMP INLINE CHAPTERS ========= */
+      function openStory(id) {
+        var s = state.stories.find(function (x) { return x.id === id; });
+        if (!s) return;
+        currentStoryId = id;
+        resetInlineChapterForm(s, false);
+        renderStoryDetail(id, false);
+        showView("viewStory", false);
+      }
+
+      function resetInlineChapterForm(story, keepFocus) {
+        document.getElementById("inlineChapterEditId").value = "";
+        document.getElementById("inlineChapterFormTitle").textContent = "➕ नया अध्याय जोड़ें";
+        document.getElementById("inlineChapterCancelEditBtn").style.display = "none";
+        document.getElementById("inlineChapterSaveBtn").textContent = "✅ Save Chapter";
+        document.getElementById("inlineChapterTitleInput").value = getNextChapterTitle(story);
+        document.getElementById("inlineChapterBodyInput").value = "";
+        document.getElementById("inlineChapterImageUrlInput").value = "";
+        document.getElementById("inlineChapterAudioUrlInput").value = "";
+        if (keepFocus) document.getElementById("inlineChapterBodyInput").focus({ preventScroll: true });
+      }
+
+      function renderStoryDetail(id, skipFormReset) {
+        var s = state.stories.find(function (x) { return x.id === id; });
+        if (!s) return;
+        var hero = document.getElementById("storyDetailHero");
+        hero.replaceChildren();
+        var coverDiv = document.createElement("div"); coverDiv.className = "story-hero-cover";
+        var covUrl = safeMediaUrl(s.coverUrl);
+        if (covUrl) { var im = document.createElement("img"); im.src = covUrl; im.alt = s.title || ""; coverDiv.appendChild(im); }
+        else coverDiv.innerHTML = makeCoverSVG(s.title || "PassG", s.c1 || "#d97706", s.c2 || "#1e1b4b");
+
+        var badge = document.createElement("span"); badge.className = "search-badge story"; badge.textContent = s.tag || "History";
+        var h2 = document.createElement("h2"); h2.style.cssText = "margin:8px 0 6px; font-size:22px;"; h2.textContent = s.title || "";
+        var cat = state.countries.find(function (c) { return c.id === s.countryId; });
+        var locParts = [cat ? cat.name : "", s.subCategory || s.actor || "", s.state || ""].filter(Boolean);
+        hero.append(coverDiv, badge, h2);
+        if (locParts.length) {
+          var loc = document.createElement("div"); loc.className = "muted"; loc.style.marginBottom = "8px";
+          loc.textContent = locParts.join(" • "); hero.appendChild(loc);
+        }
+        var sum = document.createElement("p"); sum.className = "muted"; sum.style.cssText = "margin:0; line-height:1.6;";
+        sum.textContent = s.summary || ""; hero.appendChild(sum);
+
+        document.getElementById("inlineChapterBox").style.display = isAdmin ? "block" : "none";
+        document.getElementById("storyDetailAdminBtns").style.display = isAdmin ? "flex" : "none";
+        if (!skipFormReset && !document.getElementById("inlineChapterEditId").value) resetInlineChapterForm(s, false);
+
+        var chapters = sortChaptersNaturally(s.chapters || []);
+        document.getElementById("storyChaptersCount").textContent = chapters.length + " अध्याय";
+        var list = document.getElementById("storyChaptersList");
+        list.replaceChildren();
+        if (!chapters.length) {
+          var empty = document.createElement("p"); empty.className = "muted"; empty.textContent = "अभी कोई अध्याय नहीं है।"; list.appendChild(empty); return;
+        }
+        chapters.forEach(function (ch) {
+          var row = document.createElement("div"); row.className = "chapter-item";
+          var main = document.createElement("div"); main.className = "chapter-item-main";
+          var titleEl = document.createElement("strong"); titleEl.textContent = ch.title || "";
+          var arrow = document.createElement("span"); arrow.textContent = "→"; arrow.className = "muted";
+          main.append(titleEl, arrow);
+          main.addEventListener("click", function () { openChapter(s.id, ch.id); });
+          row.appendChild(main);
+
+          if (isAdmin) {
+            var actions = document.createElement("div"); actions.className = "chapter-item-actions";
+            var ed = document.createElement("button"); ed.type = "button"; ed.className = "btn btn-blue btn-sm"; ed.textContent = "✏️ Edit";
+            ed.addEventListener("click", function () {
+              document.getElementById("inlineChapterEditId").value = ch.id;
+              document.getElementById("inlineChapterFormTitle").textContent = "✏️ अध्याय एडिट करें";
+              document.getElementById("inlineChapterCancelEditBtn").style.display = "inline-flex";
+              document.getElementById("inlineChapterSaveBtn").textContent = "💾 Update Chapter";
+              document.getElementById("inlineChapterTitleInput").value = ch.title || "";
+              document.getElementById("inlineChapterBodyInput").value = ch.body || "";
+              document.getElementById("inlineChapterImageUrlInput").value = ch.imageUrl || "";
+              document.getElementById("inlineChapterAudioUrlInput").value = ch.audioUrl || "";
+            });
+            var dl = document.createElement("button"); dl.type = "button"; dl.className = "btn btn-danger btn-sm"; dl.textContent = "🗑️";
+            dl.addEventListener("click", async function () {
+              if (!confirm('"' + (ch.title || "") + '" हटाएँ?')) return;
+              var prevY = window.scrollY;
+              try {
+                requireFirebaseAdmin();
+                await cloudDb.collection("stories").doc(s.id).collection("chapters").doc(ch.id).delete();
+                s.chapters = sortChaptersNaturally((s.chapters || []).filter(function (c) { return c.id !== ch.id; }));
+                if (document.getElementById("inlineChapterEditId").value === ch.id) resetInlineChapterForm(s, false);
+                else document.getElementById("inlineChapterTitleInput").value = getNextChapterTitle(s);
+                saveState(); renderStoryDetail(s.id, true); renderStoriesGrid(); window.scrollTo(0, prevY);
+                showToast("अध्याय हटाया गया");
+              } catch (e) { cloudWriteFailed(e); }
+            });
+            actions.append(ed, dl); row.appendChild(actions);
+          }
+          list.appendChild(row);
+        });
+      }
+
+      /* ========= READER VIEW ========= */
+      function openChapter(sid, cid) { currentStoryId = sid; currentChapterId = cid; renderChapterReader(); showView("viewReader", false); }
+      function renderChapterReader() {
+        var s = state.stories.find(function (x) { return x.id === currentStoryId; }); if (!s) return;
+        var chapters = sortChaptersNaturally(s.chapters || []);
+        var ch = chapters.find(function (x) { return x.id === currentChapterId; }) || chapters[0]; if (!ch) return;
+        document.getElementById("readerTitle").textContent = ch.title || "";
+        document.getElementById("readerMeta").textContent = (s.title || "") + " • " + (s.views || 0) + " views";
+        var rc = document.getElementById("readerContent"); rc.replaceChildren();
+        var imgUrl = safeMediaUrl(ch.imageUrl);
+        if (imgUrl) {
+          var im = document.createElement("img"); im.src = imgUrl; im.alt = ch.title || ""; im.loading = "lazy";
+          im.style.cssText = "max-width:100%;max-height:420px;object-fit:contain;display:block;margin:0 auto 14px;border-radius:10px;";
+          rc.appendChild(im);
+        }
+        rc.appendChild(document.createTextNode(ch.body || ""));
+        rc.style.fontSize = (state.settings.fontSize || 19) + "px";
+        rc.classList.toggle("paper-mode", Boolean(state.settings.paperMode));
+        document.getElementById("paperModeBtn").classList.toggle("active", Boolean(state.settings.paperMode));
+        var aud = document.getElementById("readerAudio"); aud.pause();
+        var audUrl = safeMediaUrl(ch.audioUrl);
+        if (audUrl) { aud.src = audUrl; aud.style.display = "block"; } else { aud.removeAttribute("src"); aud.style.display = "none"; }
+        var isSaved = getSavedIds().indexOf(s.id) !== -1;
+        document.getElementById("likeBtn").textContent = (isSaved ? "❤️ " : "🤍 ") + (s.likes || 0);
+        renderComments(s);
+      }
+      function renderComments(story) {
+        var list = document.getElementById("commentsList"); list.replaceChildren();
+        (story.comments || []).forEach(function (c) {
+          var div = document.createElement("div"); div.className = "comment-card";
+          var av = document.createElement("div"); av.className = "comment-avatar"; av.textContent = (c.author || "U").charAt(0).toUpperCase();
+          var box = document.createElement("div");
+          var st = document.createElement("strong"); st.textContent = c.author || "User";
+          var tm = document.createElement("span"); tm.className = "muted"; tm.style.fontSize = "11px"; tm.textContent = " " + (c.time || "");
+          var tx = document.createElement("div"); tx.style.cssText = "font-size:13px; margin-top:2px;"; tx.textContent = c.text || "";
+          box.append(st, tm, tx); div.append(av, box); list.appendChild(div);
+        });
+      }
+
+      /* ========= SAVED STORIES ========= */
+      function getSavedIds() {
+        try { var p = JSON.parse(localStorage.getItem(PASSG_SAVED_KEY) || "[]"); return Array.isArray(p) ? p.map(function (i) { return typeof i === "string" ? i : (i && i.id) || ""; }).filter(Boolean) : []; } catch (e) { return []; }
+      }
+      function toggleLike(sid) {
+        var s = state.stories.find(function (x) { return x.id === sid; }); if (!s) return;
+        var ids = getSavedIds(), i = ids.indexOf(sid), add = i === -1;
+        if (add) ids.push(sid); else ids.splice(i, 1);
+        localStorage.setItem(PASSG_SAVED_KEY, JSON.stringify(ids));
+        s.likes = Math.max(0, (Number(s.likes) || 0) + (add ? 1 : -1));
+        saveState(); renderPassGSavedStories();
+        if (document.getElementById("viewReader").classList.contains("active")) renderChapterReader();
+        showToast(add ? "कहानी सेव हो गई!" : "सेव से हटाई गई");
+      }
+      function renderPassGSavedStories() {
+        var box = document.getElementById("passg-saved-list"); box.replaceChildren();
+        var items = getSavedIds().map(function (id) { return state.stories.find(function (s) { return s.id === id; }); }).filter(Boolean);
+        if (!items.length) { box.textContent = "अभी आपने कोई कहानी सेव नहीं की है।"; return; }
+        items.forEach(function (s) {
+          var row = document.createElement("div"); row.className = "chapter-item";
+          var main = document.createElement("div"); main.className = "chapter-item-main";
+          var t = document.createElement("strong"); t.textContent = s.title || ""; main.appendChild(t);
+          main.addEventListener("click", function () { openStory(s.id); });
+          var rm = document.createElement("button"); rm.type = "button"; rm.className = "btn btn-danger btn-sm"; rm.textContent = "हटाएँ";
+          rm.addEventListener("click", function () { toggleLike(s.id); });
+          row.append(main, rm); box.appendChild(row);
+        });
+      }
+
+      /* ========= RULE 11: STRONG LETTER-BY-LETTER MULTILINGUAL SEARCH (NO PRE-LIST!) ========= */
+      var CHAR_MAP = {
+        "अ": "a", "आ": "a", "ऑ": "a", "ऐ": "a", "इ": "i", "ई": "i", "उ": "u", "ऊ": "u",
+        "ए": "e", "ओ": "o", "क": "k", "ख": "k", "ग": "g", "घ": "g", "च": "c", "छ": "c",
+        "ज": "j", "झ": "j", "ट": "t", "ठ": "t", "ड": "d", "ढ": "d", "त": "t", "थ": "t",
+        "द": "d", "ध": "d", "न": "n", "प": "p", "फ": "f", "फ़": "f", "ब": "b", "भ": "b",
+        "म": "m", "य": "y", "र": "r", "ल": "l", "व": "v", "श": "s", "ष": "s", "स": "s", "ह": "h",
+        "ا": "a", "ب": "b", "ت": "t", "ج": "j", "د": "d", "ر": "r", "س": "s", "ش": "s", "م": "m", "ن": "n", "و": "v", "ہ": "h"
+      };
+      var SEARCH_ALIASES = [
+        ["america", "usa", "अमेरिका"],
+        ["arab", "dubai", "uae", "अरब", "दुबई"],
+        ["australia", "sydney", "ऑस्ट्रेलिया"],
+        ["bharat", "india", "भारत", "इंडिया"],
+        ["bollywood", "बॉलीवुड"],
+        ["hollywood", "हॉलीवुड"],
+        ["amitabh", "bachchan", "अमिताभ"],
+        ["london", "uk", "लंदन", "यूके"],
+        ["uttar pradesh", "up", "उत्तर प्रदेश"],
+        ["bihar", "बिहार"],
+        ["haji mastan", "हाजी मस्तान"],
+        ["dawood", "दाऊद"],
+        ["karim lala", "करीम लाला"],
+        ["varadarajan", "वरदराजन"]
+      ];
+      function normalizeForSearch(s) {
+        return String(s || "").toLowerCase().trim();
+      }
+      function scoreText(rawQ, fields) {
+        var q = normalizeForSearch(rawQ);
+        if (!q) return 0;
+        var qChar = CHAR_MAP[q.charAt(0)] || q.charAt(0);
+        var best = 0;
+        fields.forEach(function (f) {
+          var t = normalizeForSearch(f);
+          if (!t) return;
+          var expanded = [t];
+          SEARCH_ALIASES.forEach(function (group) {
+            if (group.some(function (g) { return t.indexOf(g) !== -1; })) expanded = expanded.concat(group);
+          });
+          expanded.forEach(function (txt) {
+            if (txt.indexOf(q) === 0) best = Math.max(best, 100);
+            else if (txt.split(/[\s\-(),./:]+/).some(function (w) { return w.indexOf(q) === 0 || (q.length === 1 && (CHAR_MAP[w.charAt(0)] || w.charAt(0)) === qChar); })) best = Math.max(best, 85);
+            else if (txt.indexOf(q) !== -1) best = Math.max(best, 50);
+          });
+        });
+        return best;
+      }
+      function collectSearchMatches(rawQ) {
+        var q = normalizeForSearch(rawQ);
+        if (!q) return []; // STRICT: No list before typing!
+        var results = [];
+        state.countries.forEach(function (c) {
+          var sc = scoreText(q, [c.name, c.id]);
+          if (sc > 0) results.push({ type: "country", countryId: c.id, title: c.name, sub: "Country / Category", badge: "Category", cls: "country", score: sc + 20 });
+          (c.regions || []).forEach(function (r) {
+            var rsc = scoreText(q, [r]);
+            if (rsc > 0) results.push({ type: "sub", countryId: c.id, subVal: r, title: r, sub: c.name, badge: isHeroCategory(c) ? "Actor" : "Sub", cls: isHeroCategory(c) ? "actor" : "sub", score: rsc + 14 });
+          });
+          (c.states || []).forEach(function (st) {
+            var ssc = scoreText(q, [st.name]);
+            if (ssc > 0) results.push({ type: "state", countryId: c.id, stateVal: st.name, title: st.name, sub: c.name + " • " + CRIME_HISTORY_SUB, badge: "State", cls: "state", score: ssc + 12 });
+          });
+        });
+        state.stories.forEach(function (s) {
+          var sc = scoreText(q, [s.title, s.summary, s.tag, s.state, s.actor, s.subCategory]);
+          if (sc > 0) results.push({ type: "story", storyId: s.id, title: s.title, sub: [s.state || s.actor || s.subCategory, s.tag].filter(Boolean).join(" • ") || "Story", badge: "Story", cls: "story", score: sc + 6 });
+          sortChaptersNaturally(s.chapters || []).forEach(function (ch) {
+            var csc = scoreText(q, [ch.title, ch.body]);
+            if (csc > 0) results.push({ type: "chapter", storyId: s.id, chapterId: ch.id, title: ch.title, sub: s.title, badge: "Chapter", cls: "chap", score: csc });
+          });
+        });
+        results.sort(function (a, b) { return b.score !== a.score ? b.score - a.score : String(a.title).localeCompare(String(b.title)); });
+        return results;
+      }
+      function handleSearchPick(item) {
+        document.getElementById("searchDropdown").style.display = "none";
+        hasManualFilter = true;
+        if (item.type === "country") { activeMainFilter = item.countryId; activeSubFilter = "all"; activeStateFilter = "all"; switchTab("home"); renderAll(false); }
+        else if (item.type === "sub") { activeMainFilter = item.countryId; activeSubFilter = item.subVal; activeStateFilter = "all"; switchTab("home"); renderAll(false); }
+        else if (item.type === "state") { activeMainFilter = item.countryId; activeSubFilter = CRIME_HISTORY_SUB; activeStateFilter = item.stateVal; switchTab("home"); renderAll(false); }
+        else if (item.type === "chapter") openChapter(item.storyId, item.chapterId);
+        else openStory(item.storyId);
+      }
+      function renderSearchList(container, hits, showEmptyMsg) {
+        container.replaceChildren();
+        if (!hits.length) {
+          if (showEmptyMsg) {
+            var e = document.createElement("div"); e.className = "search-item"; e.textContent = showEmptyMsg; container.appendChild(e);
+          }
+          return;
+        }
+        hits.slice(0, 35).forEach(function (item) {
+          var el = document.createElement("div");
+          el.className = container.id === "searchTabResults" ? "chapter-item" : "search-item";
+          el.style.cursor = "pointer";
+          var meta = document.createElement("div"); meta.className = "search-meta";
+          var t = document.createElement("strong"); t.textContent = item.title;
+          var s = document.createElement("span"); s.className = "search-sub"; s.textContent = item.sub;
+          meta.append(t, s);
+          var b = document.createElement("span"); b.className = "search-badge " + item.cls; b.textContent = item.badge;
+          el.append(meta, b);
+          el.addEventListener("click", function () { handleSearchPick(item); });
+          container.appendChild(el);
+        });
+      }
+      function renderSearchDropdown(q) {
+        var clr = document.getElementById("searchClearBtn");
+        var dd = document.getElementById("searchDropdown");
+        var hasQ = Boolean(String(q || "").trim());
+        clr.style.display = hasQ ? "flex" : "none";
+        if (!hasQ) { dd.style.display = "none"; dd.replaceChildren(); return; }
+        renderSearchList(dd, collectSearchMatches(q), "कोई परिणाम नहीं मिला");
+        dd.style.display = "block";
+      }
+      function renderSearchTabResults(q) {
+        var box = document.getElementById("searchTabResults");
+        var cnt = document.getElementById("searchResultCount");
+        if (!String(q || "").trim()) { cnt.textContent = ""; box.replaceChildren(); return; }
+        var hits = collectSearchMatches(q);
+        cnt.textContent = hits.length + " परिणाम";
+        renderSearchList(box, hits, "कोई परिणाम नहीं मिला");
+      }
+
+      /* ========= PROFILE SETTINGS & 24H STORIES ========= */
+      function renderProfileSettings() {
+        document.getElementById("profileNameInput").value = (state.profile && state.profile.name) || "";
+        document.getElementById("adminLogoUrlInput").value = state.customLogo && state.customLogo.indexOf("http") === 0 ? state.customLogo : "";
+        document.getElementById("adminTopBannerEnabled").checked = Boolean(passgDoubleBannerConfig.topEnabled);
+        document.getElementById("adminTopBannerImageInput").value = passgDoubleBannerConfig.topImage || "";
+        document.getElementById("adminTopBannerLinkInput").value = passgDoubleBannerConfig.topLink || "";
+        document.getElementById("adminBottomBannerEnabled").checked = Boolean(passgDoubleBannerConfig.bottomEnabled);
+        document.getElementById("adminBottomBannerImageInput").value = passgDoubleBannerConfig.bottomImage || "";
+        document.getElementById("adminBottomBannerLinkInput").value = passgDoubleBannerConfig.bottomLink || "";
+        document.getElementById("adminPrivacyInput").value = state.privacyPolicy || "";
+        renderAdminProfileStories();
+        updateStorageMeter();
+      }
+      function getActivePassGStories() {
+        var now = Date.now();
+        return profileStories.filter(function (s) { return timestampMillis(s.expiresAt) > now; })
+          .sort(function (a, b) { return timestampMillis(b.createdAt) - timestampMillis(a.createdAt); });
+      }
+      function renderProfileStoriesBubble() {
+        var rail = document.getElementById("passgStoryRail"), thumb = document.getElementById("passgStoryThumb");
+        var list = getActivePassGStories();
+        rail.style.display = list.length ? "block" : "none";
+        if (!list.length) return;
+        thumb.replaceChildren();
+        var url = safeMediaUrl(list[0].imageUrl) || safeMediaUrl(state.customLogo);
+        if (url) { var im = document.createElement("img"); im.src = url; im.alt = "Story"; thumb.appendChild(im); } else thumb.textContent = "PG";
+      }
+      function renderAdminProfileStories() {
+        var box = document.getElementById("adminProfileStoriesList"); if (!box) return;
+        box.replaceChildren();
+        var list = getActivePassGStories();
+        if (!list.length) { box.textContent = "अभी कोई सक्रिय Story नहीं है।"; return; }
+        list.forEach(function (st) {
+          var row = document.createElement("div"); row.className = "chapter-item";
+          var txt = document.createElement("span"); txt.textContent = st.caption || "Photo Story";
+          var rm = document.createElement("button"); rm.type = "button"; rm.className = "btn btn-danger btn-sm"; rm.textContent = "हटाएँ";
+          rm.addEventListener("click", function () { requireFirebaseAdmin(); cloudDb.collection("profileStories").doc(st.id).delete().catch(cloudWriteFailed); });
+          row.append(txt, rm); box.appendChild(row);
+        });
+      }
+      function renderPassGStoryViewer() {
+        var list = getActivePassGStories();
+        if (!list.length) { closeModal("passgStoryViewerModal"); return; }
+        profileStoryViewerIndex = (profileStoryViewerIndex + list.length) % list.length;
+        var st = list[profileStoryViewerIndex], im = document.getElementById("passgStoryViewerImage");
+        var url = safeMediaUrl(st.imageUrl);
+        im.style.display = url ? "block" : "none"; if (url) im.src = url; else im.removeAttribute("src");
+        document.getElementById("passgStoryViewerCaption").textContent = st.caption || "";
+        document.getElementById("passgStoryViewerHeading").textContent = "#PassG Story " + (profileStoryViewerIndex + 1) + "/" + list.length;
+      }
+
+      /* ========= STORY CARD MODAL (ALL LOCATION FIELDS OPTIONAL) ========= */
+      function fillStorySelects(selMain, selSub, selState) {
+        var mSel = document.getElementById("storyCountrySelect");
+        var sSel = document.getElementById("storySubSelect");
+        var stWrap = document.getElementById("storyStateFieldWrap");
+        var stSel = document.getElementById("storyStateSelect");
+
+        mSel.replaceChildren();
+        var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "-- Optional / None --"; mSel.appendChild(o0);
+        state.countries.forEach(function (c) { var o = document.createElement("option"); o.value = c.id; o.textContent = c.name; mSel.appendChild(o); });
+        mSel.value = selMain && state.countries.some(function (c) { return c.id === selMain; }) ? selMain : "";
+
+        function updateStates() {
+          var c = state.countries.find(function (x) { return x.id === mSel.value; });
+          var show = Boolean(c && isBharatCountry(c) && sSel.value === CRIME_HISTORY_SUB);
+          stWrap.style.display = show ? "block" : "none";
+          stSel.replaceChildren();
+          var os = document.createElement("option"); os.value = ""; os.textContent = "-- Optional / None --"; stSel.appendChild(os);
+          if (show) {
+            (c.states || []).forEach(function (st) { var o = document.createElement("option"); o.value = st.name; o.textContent = st.name; stSel.appendChild(o); });
+            if (selState && Array.from(stSel.options).some(function (o) { return o.value === selState; })) stSel.value = selState;
+          }
+        }
+        function updateSubs() {
+          sSel.replaceChildren();
+          var oNone = document.createElement("option"); oNone.value = ""; oNone.textContent = "-- Optional / None --"; sSel.appendChild(oNone);
+          var c = state.countries.find(function (x) { return x.id === mSel.value; });
+          if (c && Array.isArray(c.regions)) {
+            c.regions.forEach(function (r) { var o = document.createElement("option"); o.value = r; o.textContent = r; sSel.appendChild(o); });
+          }
+          if (selSub && Array.from(sSel.options).some(function (o) { return o.value === selSub; })) sSel.value = selSub;
+          updateStates();
+        }
+        mSel.onchange = function () { selSub = ""; selState = ""; updateSubs(); };
+        sSel.onchange = function () { selState = ""; updateStates(); };
+        updateSubs();
+      }
+      function openStoryModal(id) {
+        var s = id ? state.stories.find(function (x) { return x.id === id; }) : null;
+        document.getElementById("editStoryId").value = s ? s.id : "";
+        document.getElementById("storyModalTitle").textContent = s ? "✏️ Edit Story Card" : "+ Add Story Card";
+        document.getElementById("storyTitleInput").value = s ? (s.title || "") : "";
+        document.getElementById("storySummaryInput").value = s ? (s.summary || "") : "";
+        document.getElementById("storyCoverUrlInput").value = s && s.coverUrl && s.coverUrl.indexOf("http") === 0 ? s.coverUrl : "";
+        document.getElementById("storyCoverFileInput").value = "";
+        pendingStoryCover = "";
+        document.getElementById("storyTagInput").value = s && s.tag ? s.tag : (activeSubFilter === TIRTH_STHAL_SUB ? "Tirth Sthal" : "Crime History");
+        var prev = document.getElementById("storyCoverPreview"); prev.replaceChildren();
+        if (s && safeMediaUrl(s.coverUrl)) {
+          var im = document.createElement("img"); im.src = s.coverUrl; im.alt = "Cover"; im.style.cssText = "max-width:110px;max-height:70px;object-fit:cover;border-radius:8px;";
+          prev.appendChild(im);
+        }
+        var pMain = s ? (s.countryId || "") : (activeMainFilter !== "all" ? activeMainFilter : "");
+        var pSub = s ? (s.subCategory || s.actor || s.region || "") : (activeSubFilter !== "all" ? activeSubFilter : "");
+        var pState = s ? (s.state || "") : (activeStateFilter !== "all" ? activeStateFilter : "");
+        fillStorySelects(pMain, pSub, pState);
+        var ck = "orange";
+        if (s && s.c1) Object.keys(CARD_PALETTES).forEach(function (k) { if (CARD_PALETTES[k].c1 === s.c1) ck = k; });
+        document.getElementById("storyColorSelect").value = ck;
+        openModal("storyModal");
+      }
+
+      /* ========= THEME, LANGUAGE & GOOGLE TRANSLATE (RULE 8 & 10) ========= */
+      function setTheme(theme) {
+        state.settings.theme = theme;
+        document.body.classList.remove("theme-sepia", "theme-light");
+        if (theme === "sepia") document.body.classList.add("theme-sepia");
+        if (theme === "light") document.body.classList.add("theme-light");
+        document.querySelectorAll(".theme-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-theme") === theme); });
+        saveState();
+      }
+      function buildLanguageSelectors() {
+        var sel = document.getElementById("headerLangSelect");
+        var grid = document.getElementById("welcomeLangGrid");
+        sel.replaceChildren(); grid.replaceChildren();
+        LANGUAGES.forEach(function (l) {
+          var o = document.createElement("option"); o.value = l.code; o.textContent = l.native + " (" + l.eng + ")"; sel.appendChild(o);
+          var btn = document.createElement("button");
+          btn.type = "button"; btn.className = "lang-card-btn notranslate"; btn.setAttribute("translate", "no"); btn.style.background = l.grad;
+          btn.innerHTML = '<span class="l-native">' + l.native + '</span><span class="l-eng">' + l.eng + '</span>';
+          btn.addEventListener("click", function () {
+            localStorage.setItem("passg_selected_lang", l.code);
+            closeModal("welcomeModal");
+            changeLanguage(l.code);
+            showToast("Language: " + l.native);
+          });
+          grid.appendChild(btn);
+        });
+      }
+      function changeLanguage(code) {
+        state.settings.lang = code;
+        var sel = document.getElementById("headerLangSelect"); if (sel) sel.value = code;
+        var l = LANGUAGES.find(function (x) { return x.code === code; }) || LANGUAGES[0];
+        document.documentElement.lang = l.code;
+        document.documentElement.dir = l.dir;
+        saveState();
+        if (typeof window.changePassGLanguage === "function") window.changePassGLanguage(code);
+      }
+
+      /* ========= VOICEOVER ========= */
+      function stopVoiceover() {
+        voiceSessionId++; isSpeaking = false;
+        if (window.speechSynthesis) try { window.speechSynthesis.cancel(); } catch (e) {}
+        var btn = document.getElementById("ttsPlayBtn"); if (btn) btn.textContent = "🔊 सुनें";
+      }
+      function toggleVoiceover() {
+        var synth = window.speechSynthesis;
+        if (isSpeaking || (synth && synth.speaking)) { stopVoiceover(); return; }
+        var text = (document.getElementById("readerContent").textContent || "").trim();
+        if (!text || !synth || typeof window.SpeechSynthesisUtterance !== "function") { showToast("वॉइस उपलब्ध नहीं है"); return; }
+        var sId = ++voiceSessionId, utt = new window.SpeechSynthesisUtterance(text);
+        utt.lang = state.settings.lang === "en" ? "en-US" : "hi-IN"; utt.rate = 0.95;
+        isSpeaking = true; document.getElementById("ttsPlayBtn").textContent = "⏹ रोकें";
+        utt.onend = utt.onerror = function () { if (sId === voiceSessionId) stopVoiceover(); };
+        synth.cancel(); synth.speak(utt);
+      }
+
+      /* ========= BIND ALL EVENTS ========= */
+      function bindEvents() {
+        document.getElementById("brandTapBtn").addEventListener("click", function () { switchTab("home"); });
+        document.querySelectorAll(".theme-btn").forEach(function (b) { b.addEventListener("click", function () { setTheme(b.getAttribute("data-theme")); }); });
+        document.getElementById("headerLangSelect").addEventListener("change", function (e) {
+          localStorage.setItem("passg_selected_lang", e.target.value);
+          changeLanguage(e.target.value);
+        });
+
+        // Bottom Nav
+        document.getElementById("navHomeBtn").addEventListener("click", function () { switchTab("home"); });
+        document.getElementById("navSearchBtn").addEventListener("click", function () { switchTab("search"); });
+        document.getElementById("navProfileBtn").addEventListener("click", function () { switchTab("profile"); });
+        document.getElementById("navSavedBtn").addEventListener("click", function () { switchTab("saved"); });
+
+        // Live Search
+        var sInp = document.getElementById("searchInput");
+        sInp.addEventListener("input", function () { renderSearchDropdown(sInp.value); });
+        document.getElementById("searchClearBtn").addEventListener("click", function () { sInp.value = ""; renderSearchDropdown(""); });
+        document.getElementById("searchTabInput").addEventListener("input", function (e) { renderSearchTabResults(e.target.value); });
+        document.addEventListener("click", function (e) { var sw = document.getElementById("searchWrap"); if (sw && !sw.contains(e.target)) document.getElementById("searchDropdown").style.display = "none"; });
+
+        // "+ Add" Filter Buttons
+        document.getElementById("addMainFilterBtn").addEventListener("click", function () {
+          pendingPromptType = "main";
+          document.getElementById("itemPromptTitle").textContent = "+ New Country / Category";
+          document.getElementById("itemPromptHint").textContent = "जैसे: Bharat, Bollywood, Hollywood, Nepal";
+          document.getElementById("itemPromptInput").value = "";
+          openModal("itemPromptModal");
+        });
+        document.getElementById("addSubFilterBtn").addEventListener("click", function () {
+          var c = getActiveCountryObj(); if (!c) return;
+          pendingPromptType = "sub";
+          document.getElementById("itemPromptTitle").textContent = isHeroCategory(c) ? "+ Add Hero / Actor" : "+ Add Sub-Category";
+          document.getElementById("itemPromptHint").textContent = c.name + (isHeroCategory(c) ? " (जैसे: Amitabh Bachchan)" : "");
+          document.getElementById("itemPromptInput").value = "";
+          openModal("itemPromptModal");
+        });
+        document.getElementById("addStateFilterBtn").addEventListener("click", function () {
+          pendingPromptType = "state";
+          document.getElementById("itemPromptTitle").textContent = "+ नया राज्य जोड़ें";
+          document.getElementById("itemPromptHint").textContent = "जैसे: Uttar Pradesh, Bihar, Rajasthan";
+          document.getElementById("itemPromptInput").value = "";
+          openModal("itemPromptModal");
+        });
+        document.getElementById("cancelItemPromptBtn").addEventListener("click", function () { closeModal("itemPromptModal"); });
+        document.getElementById("saveItemPromptBtn").addEventListener("click", async function () {
+          var val = document.getElementById("itemPromptInput").value.trim(); if (!val) return;
+          try { requireFirebaseAdmin(); } catch (e) { cloudWriteFailed(e); return; }
+          var backup = JSON.parse(JSON.stringify(state.countries));
+          if (pendingPromptType === "main") {
+            var newId = makeUniqueId("c");
+            state.countries.push({ id: newId, name: val, regions: [], states: [] });
+            activeMainFilter = newId; activeSubFilter = "all"; activeStateFilter = "all";
+          } else if (pendingPromptType === "sub") {
+            var c = getActiveCountryObj();
+            if (c) {
+              if (!Array.isArray(c.regions)) c.regions = [];
+              if (c.regions.indexOf(val) !== -1) { showToast("पहले से मौजूद है"); return; }
+              c.regions.push(val); activeSubFilter = val; activeStateFilter = "all";
+            }
+          } else if (pendingPromptType === "state") {
+            var b = state.countries.find(isBharatCountry);
+            if (b) {
+              if (!Array.isArray(b.states)) b.states = [];
+              if (b.states.some(function (st) { return st.name.toLowerCase() === val.toLowerCase(); })) { showToast("यह राज्य पहले से मौजूद है"); return; }
+              b.states.push({ name: val, cities: [] }); activeStateFilter = val;
+            }
+          }
+          hasManualFilter = true;
+          try { await saveCloudAppConfig(); closeModal("itemPromptModal"); saveState(); renderAll(true); showToast("✅ जुड़ गया: " + val); }
+          catch (e) { state.countries = backup; cloudWriteFailed(e); }
+        });
+
+        // Story Card Add / Edit / Delete
+        document.getElementById("homeAddCardBtn").addEventListener("click", function () { openStoryModal(); });
+        document.getElementById("cancelStoryBtn").addEventListener("click", function () { closeModal("storyModal"); });
+        document.getElementById("storyCoverFileInput").addEventListener("change", async function () {
+          var f = this.files && this.files[0]; if (!f) return;
+          try {
+            pendingStoryCover = await compressGalleryImage(f);
+            var prev = document.getElementById("storyCoverPreview"); prev.replaceChildren();
+            var im = document.createElement("img"); im.src = pendingStoryCover; im.alt = "Preview"; im.style.cssText = "max-width:110px;max-height:70px;object-fit:cover;border-radius:8px;";
+            prev.appendChild(im);
+          } catch (e) { pendingStoryCover = ""; this.value = ""; showToast(e.message); }
+        });
+        document.getElementById("saveStoryBtn").addEventListener("click", async function () {
+          var id = document.getElementById("editStoryId").value;
+          var title = document.getElementById("storyTitleInput").value.trim();
+          if (!title) { showToast("Card Name / Title लिखें!"); return; }
+          var urlInp = document.getElementById("storyCoverUrlInput").value.trim();
+          var covUrl = pendingStoryCover || (urlInp ? safeMediaUrl(urlInp) : "");
+          if (urlInp && !pendingStoryCover && !covUrl) { showToast("सही Image URL डालें"); return; }
+          var pal = CARD_PALETTES[document.getElementById("storyColorSelect").value] || CARD_PALETTES.orange;
+          var cId = document.getElementById("storyCountrySelect").value || "";
+          var subVal = document.getElementById("storySubSelect").value || "";
+          var stVal = document.getElementById("storyStateSelect").value || "";
+          var cat = state.countries.find(function (x) { return x.id === cId; });
+          var existing = id ? state.stories.find(function (x) { return x.id === id; }) : null;
+          var story = Object.assign({}, existing || { id: makeUniqueId("s"), views: 0, likes: 0, chapters: [], comments: [] }, {
+            countryId: cId, subCategory: subVal, region: subVal, actor: cat && isHeroCategory(cat) ? subVal : "",
+            state: cat && isBharatCountry(cat) && subVal === CRIME_HISTORY_SUB ? stVal : "",
+            tag: document.getElementById("storyTagInput").value || "General",
+            title: title, summary: document.getElementById("storySummaryInput").value.trim(),
+            c1: pal.c1, c2: pal.c2, coverUrl: covUrl || (existing && existing.coverUrl) || ""
+          });
+          var btn = this; btn.disabled = true;
+          try {
+            requireFirebaseAdmin();
+            await saveCloudStory(story);
+            if (existing) Object.assign(existing, story); else state.stories.unshift(story);
+            closeModal("storyModal"); saveState(); renderAll(true);
+            showToast(existing ? "✅ कार्ड अपडेट हुआ!" : "✅ नया Story Card सेव हुआ!");
+          } catch (e) { cloudWriteFailed(e); } finally { btn.disabled = false; }
+        });
+
+        // Story Detail Actions
+        document.getElementById("backToHomeBtn").addEventListener("click", function () { switchTab("home"); });
+        document.getElementById("detailEditStoryBtn").addEventListener("click", function () { if (currentStoryId) openStoryModal(currentStoryId); });
+        document.getElementById("detailDeleteStoryBtn").addEventListener("click", async function () {
+          if (!currentStoryId) return;
+          var s = state.stories.find(function (x) { return x.id === currentStoryId; });
+          if (!confirm('"' + (s ? s.title : "यह कार्ड") + '" और सभी अध्याय हटाएँ?')) return;
+          try {
+            await deleteCloudStory(currentStoryId);
+            state.stories = state.stories.filter(function (x) { return x.id !== currentStoryId; });
+            currentStoryId = null; saveState(); switchTab("home"); renderAll(false); showToast("कार्ड डिलीट हुआ");
+          } catch (e) { cloudWriteFailed(e); }
+        });
+
+        // Inline Chapter Save (NO JUMP + AUTO STORY TITLE + NUMBER!)
+        document.getElementById("inlineChapterCancelEditBtn").addEventListener("click", function () {
+          resetInlineChapterForm(state.stories.find(function (x) { return x.id === currentStoryId; }), false);
+        });
+        document.getElementById("inlineChapterSaveBtn").addEventListener("click", async function () {
+          var s = state.stories.find(function (x) { return x.id === currentStoryId; }); if (!s) return;
+          var editId = document.getElementById("inlineChapterEditId").value;
+          var title = document.getElementById("inlineChapterTitleInput").value.trim();
+          var body = document.getElementById("inlineChapterBodyInput").value.trim();
+          var imgRaw = document.getElementById("inlineChapterImageUrlInput").value.trim();
+          var audRaw = document.getElementById("inlineChapterAudioUrlInput").value.trim();
+          var imageUrl = imgRaw ? safeMediaUrl(imgRaw) : "", audioUrl = audRaw ? safeMediaUrl(audRaw) : "";
+          if (!title || (!body && !imageUrl && !audioUrl)) { showToast("अध्याय का नाम और कहानी या फोटो/ऑडियो डालें!"); return; }
+          var prevY = window.scrollY;
+          var chapter = { id: editId || makeUniqueId("ch"), title: title, body: body, imageUrl: imageUrl, audioUrl: audioUrl };
+          var btn = this; btn.disabled = true;
+          try {
+            requireFirebaseAdmin();
+            await cloudDb.collection("stories").doc(s.id).collection("chapters").doc(chapter.id).set(chapter);
+            if (!Array.isArray(s.chapters)) s.chapters = [];
+            var idx = s.chapters.findIndex(function (c) { return c.id === chapter.id; });
+            if (idx === -1) s.chapters.push(chapter); else s.chapters[idx] = chapter;
+            s.chapters = sortChaptersNaturally(s.chapters);
+            saveState(); resetInlineChapterForm(s, true); renderStoryDetail(s.id, true); renderStoriesGrid(); window.scrollTo(0, prevY);
+            showToast(editId ? "✅ अध्याय अपडेट हुआ!" : "✅ सेव हुआ! अगला: " + getNextChapterTitle(s));
+          } catch (e) { cloudWriteFailed(e); } finally { btn.disabled = false; }
+        });
+
+        // Reader
+        document.getElementById("backToStoryBtn").addEventListener("click", function () { stopVoiceover(); if (currentStoryId) openStory(currentStoryId); else switchTab("home"); });
+        document.getElementById("readerLangToggleBtn").addEventListener("click", function () {
+          var targetLang = state.settings.lang || localStorage.getItem("passg_selected_lang") || "hi";
+          readerTranslated = !readerTranslated;
+          if (typeof window.changePassGLanguage === "function") {
+            window.changePassGLanguage(readerTranslated ? targetLang : "hi");
+          }
+          this.textContent = "🌐 " + (readerTranslated ? "Original Hindi" : "Translated");
+        });
+        document.getElementById("fontMinusBtn").addEventListener("click", function () { state.settings.fontSize = Math.max(14, (state.settings.fontSize || 19) - 2); saveState(); renderChapterReader(); });
+        document.getElementById("fontPlusBtn").addEventListener("click", function () { state.settings.fontSize = Math.min(30, (state.settings.fontSize || 19) + 2); saveState(); renderChapterReader(); });
+        document.getElementById("paperModeBtn").addEventListener("click", function () { state.settings.paperMode = !state.settings.paperMode; saveState(); renderChapterReader(); });
+        document.getElementById("ttsPlayBtn").addEventListener("click", toggleVoiceover);
+        document.getElementById("likeBtn").addEventListener("click", function () { if (currentStoryId) toggleLike(currentStoryId); });
+        document.getElementById("shareBtn").addEventListener("click", function () {
+          var s = state.stories.find(function (x) { return x.id === currentStoryId; });
+          var text = (s ? s.title : "#PassG") + " - " + location.href;
+          if (navigator.share) navigator.share({ title: "#PassG", text: text }).catch(function () {});
+          else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { showToast("लिंक कॉपी हुआ!"); }).catch(function () {});
+        });
+        document.getElementById("postCommentBtn").addEventListener("click", function () {
+          var inp = document.getElementById("commentInput"), txt = inp.value.trim(); if (!txt || !currentStoryId) return;
+          var s = state.stories.find(function (x) { return x.id === currentStoryId; }); if (!s) return;
+          if (!Array.isArray(s.comments)) s.comments = [];
+          s.comments.unshift({ author: state.profile.name || "PassG Admin", text: txt, time: "अभी" });
+          inp.value = ""; saveState(); renderComments(s); showToast("टिप्पणी जुड़ गई!");
+        });
+
+        // 24h Story Viewer
+        document.getElementById("passgStoryButton").addEventListener("click", function () { profileStoryViewerIndex = 0; renderPassGStoryViewer(); openModal("passgStoryViewerModal"); });
+        document.getElementById("passgStoryViewerCloseBtn").addEventListener("click", function () { closeModal("passgStoryViewerModal"); });
+        document.getElementById("passgStoryPreviousBtn").addEventListener("click", function () { profileStoryViewerIndex--; renderPassGStoryViewer(); });
+        document.getElementById("passgStoryNextBtn").addEventListener("click", function () { profileStoryViewerIndex++; renderPassGStoryViewer(); });
+
+        // Profile Settings
+        document.getElementById("saveProfileBtn").addEventListener("click", function () {
+          state.profile.name = document.getElementById("profileNameInput").value.trim() || "PassG Admin";
+          saveState(); renderLogoAndAvatar(); showToast("✅ प्रोफ़ाइल सेव हुई!");
+        });
+        document.getElementById("resetProfileNameBtn").addEventListener("click", function () {
+          state.profile.name = "PassG Admin"; saveState(); renderProfileSettings(); renderLogoAndAvatar(); showToast("नाम रीसेट हुआ");
+        });
+        document.getElementById("adminProfileStoryImage").addEventListener("change", async function () {
+          var f = this.files && this.files[0], prev = document.getElementById("adminProfileStoryPreview");
+          pendingProfileStoryImage = ""; prev.replaceChildren(); if (!f) return;
+          try {
+            pendingProfileStoryImage = await compressGalleryImage(f);
+            var im = document.createElement("img"); im.src = pendingProfileStoryImage; im.style.cssText = "max-width:140px;max-height:140px;border-radius:10px;object-fit:cover;";
+            prev.appendChild(im);
+          } catch (e) { this.value = ""; showToast(e.message); }
+        });
+        document.getElementById("adminProfileStoryPostBtn").addEventListener("click", async function () {
+          var cap = document.getElementById("adminProfileStoryCaption").value.trim();
+          if (!cap && !pendingProfileStoryImage) { showToast("टेक्स्ट या फोटो डालें"); return; }
+          try {
+            requireFirebaseAdmin();
+            await cloudDb.collection("profileStories").doc(makeUniqueId("profile")).set({
+              caption: cap, imageUrl: pendingProfileStoryImage,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+              expiresAt: firebase.firestore.Timestamp.fromMillis(Date.now() + 24 * 60 * 60 * 1000)
+            });
+            document.getElementById("adminProfileStoryCaption").value = "";
+            document.getElementById("adminProfileStoryImage").value = "";
+            document.getElementById("adminProfileStoryPreview").replaceChildren();
+            pendingProfileStoryImage = ""; showToast("✅ Story पोस्ट हो गई!");
+          } catch (e) { cloudWriteFailed(e); }
+        });
+        document.getElementById("adminSaveLogoUrlBtn").addEventListener("click", async function () {
+          var url = safeMediaUrl(document.getElementById("adminLogoUrlInput").value.trim());
+          if (!url) { showToast("सही HTTP/HTTPS Logo URL डालें"); return; }
+          state.customLogo = url;
+          try { await saveCloudAppConfig(); saveState(); renderLogoAndAvatar(); showToast("✅ लोगो सेव हुआ!"); } catch (e) { cloudWriteFailed(e); }
+        });
+        document.getElementById("logoFileInput").addEventListener("change", async function (e) {
+          var f = e.target.files && e.target.files[0]; if (!f) return;
+          try { state.customLogo = await compressGalleryImage(f); await saveCloudAppConfig(); saveState(); renderLogoAndAvatar(); showToast("✅ गैलरी लोगो सेव हुआ!"); }
+          catch (err) { cloudWriteFailed(err); }
+          e.target.value = "";
+        });
+        document.getElementById("resetLogoBtn").addEventListener("click", async function () {
+          state.customLogo = ""; try { await saveCloudAppConfig(); saveState(); renderLogoAndAvatar(); showToast("Default PG सेट हुआ"); } catch (e) { cloudWriteFailed(e); }
+        });
+        document.getElementById("adminSaveBannersBtn").addEventListener("click", async function () {
+          passgDoubleBannerConfig.topEnabled = document.getElementById("adminTopBannerEnabled").checked;
+          passgDoubleBannerConfig.topImage = document.getElementById("adminTopBannerImageInput").value.trim();
+          passgDoubleBannerConfig.topLink = document.getElementById("adminTopBannerLinkInput").value.trim();
+          passgDoubleBannerConfig.bottomEnabled = document.getElementById("adminBottomBannerEnabled").checked;
+          passgDoubleBannerConfig.bottomImage = document.getElementById("adminBottomBannerImageInput").value.trim();
+          passgDoubleBannerConfig.bottomLink = document.getElementById("adminBottomBannerLinkInput").value.trim();
+          try { await saveCloudAppConfig(); showToast("✅ Banner सेटिंग्स सेव हुईं!"); } catch (e) { cloudWriteFailed(e); }
+        });
+        document.getElementById("adminSavePrivacyBtn").addEventListener("click", async function () {
+          state.privacyPolicy = document.getElementById("adminPrivacyInput").value.trim();
+          try { await saveCloudAppConfig(); saveState(); showToast("✅ Privacy Policy सेव हुई!"); } catch (e) { cloudWriteFailed(e); }
+        });
+        document.getElementById("exportBackupBtn").addEventListener("click", function () {
+          if (!isAdmin) return;
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+          a.download = "passg-backup.json"; a.click();
+          showToast("Backup डाउनलोड हुआ!");
+        });
+        document.getElementById("importBackupInput").addEventListener("change", function (e) {
+          var f = e.target.files && e.target.files[0]; if (!f || !isAdmin) return;
+          var r = new FileReader();
+          r.onload = function () {
+            try {
+              var parsed = JSON.parse(r.result);
+              if (parsed && Array.isArray(parsed.stories)) {
+                state = parsed; ensureDefaultStructure(); saveState(); renderAll(true);
+                saveCloudAppConfig().then(function () { return Promise.all(state.stories.map(saveCloudStory)); })
+                  .then(function () { showToast("✅ डेटा रीस्टोर हो गया!"); }).catch(cloudWriteFailed);
+              }
+            } catch (err) { showToast("❌ अमान्य JSON फ़ाइल"); }
+          };
+          r.readAsText(f);
+        });
+
+        // Auth Login / Logout
+        document.getElementById("adminLogoutBtn").addEventListener("click", function () {
+          isAdmin = false; localStorage.removeItem("passg_admin_session"); localStorage.removeItem("passg_is_admin");
+          setPassGAdminView(false);
+          if (firebaseAuth) firebaseAuth.signOut().then(function () { showToast("लॉगआउट हो गया"); }).catch(cloudWriteFailed);
+        });
+        document.getElementById("closeAdminLoginBtn").addEventListener("click", function () { window.location.href = "./"; });
+        document.getElementById("googleAdminLoginBtn").addEventListener("click", async function () {
+          var btn = this, errEl = document.getElementById("adminLoginError"); errEl.textContent = "";
+          if (!firebaseAvailable || !firebaseAuth) { errEl.textContent = "Firebase लोड नहीं हुआ"; return; }
+          btn.disabled = true;
+          try {
+            await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+            var res = await firebaseAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+            if ((res.user.email || "").toLowerCase() !== ADMIN_GOOGLE_EMAIL) {
+              await firebaseAuth.signOut(); errEl.textContent = "इस Google खाते को Admin access नहीं है।"; return;
+            }
+            localStorage.setItem("passg_admin_session", "1"); localStorage.setItem("passg_is_admin", "true");
+            showToast("✅ Admin लॉगिन सफल!");
+          } catch (err) {
+            errEl.textContent = err.code === "auth/unauthorized-domain" ? "Firebase Authorized Domains में domain जोड़ें।" : "लॉगिन त्रुटि: " + (err.code || "");
+          } finally { btn.disabled = false; }
+        });
+      }
+
+      /* ========= INITIALIZATION (IMMEDIATE FIRST PAINT, SAFE ERRORS) ========= */
+      async function init() {
+        try {
+          buildLanguageSelectors();
+          bindEvents();
+          ensureDefaultStructure();
+          setTheme(state.settings.theme || "noir");
+          renderAll(false);
+        } catch (bootErr) {
+          console.error("Initial render error:", bootErr);
+          reportBootIssue(bootErr && bootErr.message ? bootErr.message : "Init failed");
+        }
+
+        try {
+          db = await openDB();
+          var saved = await loadState();
+          if (saved && typeof saved === "object" && Array.isArray(saved.stories)) {
+            state = saved;
+            if (!state.settings) state.settings = JSON.parse(JSON.stringify(DEFAULT_DATA.settings));
+            if (!state.profile) state.profile = { name: "PassG Admin", photo: "" };
+            state.stories = state.stories.filter(function (st) { return st && typeof st === "object"; });
+            state.stories.forEach(function (st) {
+              if (Array.isArray(st.chapters)) st.chapters = sortChaptersNaturally(st.chapters.filter(Boolean));
+            });
+          }
+          ensureDefaultStructure();
+          setTheme(state.settings.theme || "noir");
+          var chosenLang = null;
+          try { chosenLang = localStorage.getItem("passg_selected_lang"); } catch (e) {}
+          if (chosenLang) changeLanguage(chosenLang);
+          else {
+            var hSel = document.getElementById("headerLangSelect");
+            if (hSel) hSel.value = "hi";
+          }
+          renderAll(false);
+        } catch (loadErr) {
+          console.error("State load error:", loadErr);
+        }
+
+        try {
+          startCloudSync();
+          startOnlinePresence();
+          if (firebaseAuth) {
+            firebaseAuth.onAuthStateChanged(function (user) {
+              try {
+                var ok = Boolean(user && typeof user.email === "string" && user.email.toLowerCase() === ADMIN_GOOGLE_EMAIL);
+                isAdmin = ok; watchOnlineUsers();
+                if (isAdmin) {
+                  try {
+                    localStorage.setItem("passg_admin_session", "1");
+                    localStorage.setItem("passg_is_admin", "true");
+                  } catch (e) {}
+                  var em = document.getElementById("adminEmailLabel");
+                  if (em) em.textContent = user.email;
+                  renderAll(true);
+                  seedCloudFromLocalIfEmpty();
+                  var hasLang = false;
+                  try { hasLang = Boolean(localStorage.getItem("passg_selected_lang")); } catch (e) {}
+                  if (!hasLang) openModal("welcomeModal");
+                  autoDetectCountry();
+                } else {
+                  try {
+                    localStorage.removeItem("passg_admin_session");
+                    localStorage.removeItem("passg_is_admin");
+                  } catch (e) {}
+                  renderAll(false);
+                }
+              } catch (authErr) {
+                console.error("Auth state handler error:", authErr);
+                reportBootIssue(authErr && authErr.message ? authErr.message : "Auth error");
+              }
+            });
+          } else {
+            var errEl = document.getElementById("adminLoginError");
+            if (errEl) errEl.textContent = "Firebase लोड नहीं हुआ — इंटरनेट कनेक्शन जाँचें और पेज रिफ्रेश करें।";
+          }
+        } catch (cloudErr) {
+          console.error("Cloud boot error:", cloudErr);
+        }
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+    })();
+  </script>
+
+  <!-- ========= OFFLINE SCREEN ========= -->
+  <div id="passg-offline-screen" style="display:none; position:fixed; inset:0; z-index:999999; background:#0b0e14; color:#fff; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; font-family:sans-serif;">
+    <div style="font-size:48px; margin-bottom:12px;">📶</div>
+    <h2 style="margin:0 0 8px; color:#f59e0b;">इंटरनेट कनेक्शन बंद है</h2>
+    <p style="margin:0 0 20px; color:#cbd5e1; max-width:300px; line-height:1.5;">कृपया <b>#PassG</b> चलाने के लिए मोबाइल डेटा या Wi-Fi चालू करें।</p>
+    <button onclick="checkPassGInternet()" style="background:#f59e0b; color:#0b0e14; border:none; padding:12px 28px; border-radius:10px; font-size:15px; font-weight:bold; cursor:pointer;">Retry</button>
+  </div>
+  <script>
+    function checkPassGInternet() {
+      var el = document.getElementById("passg-offline-screen");
+      if (!el) return;
+      el.style.display = navigator.onLine ? "none" : "flex";
+      document.body.style.overflow = navigator.onLine ? "" : "hidden";
+    }
+    window.addEventListener("load", checkPassGInternet);
+    window.addEventListener("online", checkPassGInternet);
+    window.addEventListener("offline", checkPassGInternet);
+  </script>
+
+  <!-- ========= RULE 10: GOOGLE TRANSLATE (COMPLETE TRANSLATION EXCEPT .notranslate LANGUAGE STRIP!) ========= -->
+  <div id="google_translate_element" class="notranslate" translate="no" style="display:none;"></div>
+  <script>
+    window.passgTranslateTarget = "hi";
+    window.passgTranslateRetry = null;
+    function googleTranslateElementInit() {
+      try {
+        if (!window.google || !google.translate || !google.translate.TranslateElement) return;
+        new google.translate.TranslateElement({
+          pageLanguage: "hi",
+          includedLanguages: "hi,en,ur,ar,mr,gu,bn,pa,ta,te,es,fr",
+          autoDisplay: false
+        }, "google_translate_element");
+        if (window.passgTranslateTarget && window.passgTranslateTarget !== "hi") {
+          changePassGLanguage(window.passgTranslateTarget);
+        }
+      } catch (e) { console.error("Translate init error:", e); }
+    }
+    function clearGoogTransCookie() {
+      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+      if (location.hostname) document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=." + location.hostname + ";";
+    }
+    function changePassGLanguage(langCode) {
+      var code = String(langCode || "hi").toLowerCase();
+      window.passgTranslateTarget = code;
+      document.documentElement.dir = code === "ar" || code === "ur" ? "rtl" : "ltr";
+      if (code === "hi") {
+        clearGoogTransCookie();
+        var restoreBtn = document.querySelector("#google_translate_element select.goog-te-combo");
+        if (restoreBtn) { restoreBtn.value = ""; restoreBtn.dispatchEvent(new Event("change")); }
+        return;
+      }
+      document.cookie = "googtrans=/hi/" + code + "; path=/;";
+      if (window.passgTranslateRetry) return;
+      var attempts = 24;
+      function applyLang() {
+        var selectField = document.querySelector("#google_translate_element select.goog-te-combo");
+        if (selectField) {
+          selectField.value = window.passgTranslateTarget;
+          selectField.dispatchEvent(new Event("change"));
+          window.passgTranslateRetry = null;
+          return;
+        }
+        attempts -= 1;
+        if (attempts > 0) {
+          window.passgTranslateRetry = setTimeout(function () { window.passgTranslateRetry = null; applyLang(); }, 400);
+        }
+      }
+      applyLang();
+    }
+  </script>
+  <script async src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>
