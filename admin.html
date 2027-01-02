@@ -1114,13 +1114,14 @@
   <script>
     function setPassGAdminView(isAdmin) {
       var enabled = Boolean(isAdmin);
+      var wasEnabled = document.body.classList.contains("is-passg-admin");
       document.documentElement.classList.toggle("is-passg-admin", enabled);
       document.body.classList.toggle("is-passg-admin", enabled);
       var panel = document.getElementById("passg-admin-fullscreen-panel");
       if (panel) {
         panel.style.setProperty("display", enabled ? "block" : "none", enabled ? "important" : "");
       }
-      if (enabled) window.scrollTo(0, 0);
+      if (enabled && !wasEnabled) window.scrollTo(0, 0);
     }
   </script>
   <style>
@@ -1185,6 +1186,114 @@
         grid-template-columns: 1fr 1fr !important;
       }
     }
+    .admin-top-country-bar {
+      background: #111827;
+      border: 1.5px solid #f59e0b;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .admin-top-country-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #f59e0b;
+      margin-bottom: 8px;
+    }
+    .admin-top-country-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+      align-items: center;
+      flex-wrap: nowrap;
+    }
+    .admin-top-country-pills::-webkit-scrollbar {
+      display: none;
+    }
+    .admin-top-country-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .admin-top-country-btn:hover {
+      border-color: #f59e0b;
+      color: #ffffff;
+    }
+    .admin-top-country-btn.active {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      border-color: #fde68a;
+      color: #ffffff;
+    }
+    .admin-top-country-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      background: rgba(0, 0, 0, 0.28);
+      color: inherit;
+    }
+    .admin-top-state-row {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid #1e293b;
+    }
+    .admin-top-state-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid #334155;
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .admin-top-state-btn:hover {
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+    .admin-top-state-btn.active {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      border-color: #bfdbfe;
+      color: #ffffff;
+    }
+    .inline-chapter-box {
+      background: #0f172a;
+      border: 1.5px solid #10b981;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 14px;
+    }
+    .inline-chapter-box h3 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: #34d399;
+    }
   </style>
   <style>
     #profileNameInput[readonly] {
@@ -1194,7 +1303,7 @@
       cursor: not-allowed !important;
     }
   </style>
-</head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body class="passg-admin-page">
   <!-- STICKY HEADER -->
   <header class="app-header">
@@ -1255,7 +1364,22 @@
       <span id="onlineUsersStudioBadge" style="font-size:12px; color:#34d399;" aria-live="polite">🟢 अभी ऑनलाइन: —</span>
       <button type="button" class="btn btn-danger btn-sm" id="adminStudioLogoutBtn">Logout</button>
     </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+    <div id="adminTopCountryFilterStrip" class="admin-top-country-bar" role="region" aria-label="Country and State Filter">
+      <div class="admin-top-country-label">
+        <span>🌍 देश फ़िल्टर (Country Filter)</span>
+        <span id="adminTopCountrySummary" class="muted" style="font-size:11px;"></span>
+      </div>
+      <div id="adminTopCountryPills" class="admin-top-country-pills"></div>
+      <div class="admin-top-state-row">
+        <div class="admin-top-country-label" style="color:#60a5fa; margin-bottom:6px;">
+          <span>🗺️ राज्य फ़िल्टर (State Filter)</span>
+          <span id="adminTopStateSummary" class="muted" style="font-size:11px;"></span>
+        </div>
+        <div id="adminTopStatePills" class="admin-top-country-pills"></div>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:16px;">
+      <button type="button" class="btn btn-primary" id="adminFrontAddStoryCardBtn" style="font-size:13px; padding:10px 16px;">➕ नया Story Card जोड़ें</button>
       <button type="button" class="btn btn-blue btn-sm" id="adminStudioAddCountryBtn">🌍 देश जोड़ें</button>
       <button type="button" class="btn btn-blue btn-sm" id="adminStudioAddStateBtn">🗺️ राज्य जोड़ें</button>
       <button type="button" class="btn btn-blue btn-sm" id="adminStudioAddRegionBtn">📍 शहर / क्षेत्र जोड़ें</button>
@@ -1528,13 +1652,17 @@
         <select id="storyTagInput" class="select">
           <option value="Crime History">Crime History</option>
           <option value="History">History</option>
+          <option value="Bollywood">Bollywood</option>
+          <option value="Bollywood History">Bollywood History</option>
+          <option value="General">General</option>
         </select>
+        <input type="text" id="storyCustomTagInput" class="input" style="margin-top:6px;" placeholder="या कोई अपनी कैटेगरी लिखें (Optional, जैसे Bollywood News)..." />
       </div>
       <div class="field"><label>सारांश (Summary)</label><textarea id="storySummaryInput" class="textarea"></textarea></div>
       <div class="field"><label>कवर फोटो (गैलरी से चुनें)</label><input type="file" id="storyCoverFileInput" class="input" accept="image/*" /><div id="storyCoverPreview" class="muted" style="margin-top:6px;"></div></div>
-      <div class="field"><label>देश (Country)</label><select id="storyCountrySelect" class="select"></select></div>
-      <div class="field"><label>राज्य / क्षेत्र</label><select id="storyStateSelect" class="select"></select></div>
-      <div class="field"><label>शहर (City)</label><select id="storyCitySelect" class="select"></select></div>
+      <div class="field"><label>देश (Country — वैकल्पिक / Optional)</label><select id="storyCountrySelect" class="select"></select></div>
+      <div class="field"><label>राज्य / क्षेत्र (वैकल्पिक / Optional)</label><select id="storyStateSelect" class="select"></select></div>
+      <div class="field"><label>शहर (City — वैकल्पिक / Optional)</label><select id="storyCitySelect" class="select"></select></div>
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
         <button type="button" class="btn" id="cancelStoryBtn">रद्द करें</button>
         <button type="button" class="btn btn-primary" id="saveStoryBtn">सेव करें</button>
@@ -1543,10 +1671,25 @@
   </div>
 
   <div class="modal-backdrop" id="chapterManagerModal">
-    <div class="modal">
-      <h2 id="chapterManagerTitle" style="margin:0 0 12px;">कहानी के चैप्टर</h2>
+    <div class="modal" style="max-width:560px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <h2 id="chapterManagerTitle" style="margin:0; font-size:18px;">कहानी के चैप्टर</h2>
+        <button type="button" class="btn btn-sm" id="chapterManagerCloseBtn">✕ बंद करें</button>
+      </div>
       <div id="chapterManagerList"></div>
-      <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+      <div class="inline-chapter-box" id="inlineChapterBox">
+        <h3 id="inlineChapterFormTitle">+ नया अध्याय (यहीं सीधे जोड़ें)</h3>
+        <input type="hidden" id="inlineChapterEditId" />
+        <div class="field"><label>अध्याय का नाम</label><input type="text" id="inlineChapterTitleInput" class="input" placeholder="जैसे: अध्याय 1: शुरुआत / Chapter 2 / Part 3" /></div>
+        <div class="field"><label>कहानी लिखें</label><textarea id="inlineChapterBodyInput" class="textarea" style="min-height:110px;" placeholder="अध्याय की कहानी यहाँ लिखें..."></textarea></div>
+        <div class="field"><label>अध्याय फोटो URL (वैकल्पिक)</label><input type="url" id="inlineChapterImageUrlInput" class="input" placeholder="https://example.com/photo.jpg" /></div>
+        <div class="field"><label>ऑडियो URL (वैकल्पिक)</label><input type="url" id="inlineChapterAudioUrlInput" class="input" placeholder="https://example.com/audio.mp3" /></div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:10px;">
+          <button type="button" class="btn btn-sm" id="inlineChapterCancelEditBtn" style="display:none;">नया मोड</button>
+          <button type="button" class="btn btn-emerald" id="inlineChapterSaveBtn">✅ चैप्टर सेव करें (यहीं रहें)</button>
+        </div>
+      </div>
+      <div style="display:none;">
         <button type="button" class="btn btn-emerald" id="chapterManagerAddBtn">+ चैप्टर जोड़ें</button>
       </div>
     </div>
@@ -1789,6 +1932,191 @@
       var onlinePresenceCount = 0;
       var onlinePresenceWriteFailed = false;
       var onlinePresenceReadFailed = false;
+      var activeAdminCountryFilter = "all";
+      var activeAdminStateFilter = "all";
+      var activeChapterManagerStoryId = null;
+      var ADMIN_COUNTRY_FILTER_ITEMS = [
+        { key: "all", label: "All" },
+        { key: "in", label: "India" },
+        { key: "us", label: "USA" },
+        { key: "ar", label: "Arab Countries" },
+        { key: "uk", label: "London/UK" },
+        { key: "au", label: "Australia" }
+      ];
+
+      function sortChaptersNumerically(chapters) {
+        if (!Array.isArray(chapters)) return [];
+        return chapters.sort((a, b) => {
+          const titleA = a.title || a.name || "";
+          const titleB = b.title || b.name || "";
+
+          const numA = parseInt(titleA.match(/\d+/)?.[0] || "999999", 10);
+          const numB = parseInt(titleB.match(/\d+/)?.[0] || "999999", 10);
+
+          if (numA !== numB) {
+            return numA - numB; // 1, 2, 3... 10 के सही क्रम में
+          }
+          return titleA.localeCompare(titleB, undefined, { numeric: true });
+        });
+      }
+      window.sortChaptersNumerically = sortChaptersNumerically;
+
+      function sortChaptersNaturally(chapters) {
+        if (!Array.isArray(chapters)) return [];
+        return sortChaptersNumerically(chapters.slice());
+      }
+
+      function getCountryFilterKeyFromCountryObj(countryId, countryName) {
+        var id = String(countryId || "").trim().toLowerCase();
+        var name = String(countryName || "").trim().toLowerCase();
+        if (id === "in" || id === "india" || /india|भारत|bharat/i.test(name)) return "in";
+        if (id === "us" || id === "usa" || /usa|united states|america|अमेरिका/i.test(name)) return "us";
+        if (id === "ar" || id === "ae" || id === "uae" || id === "arab" || /arab|uae|dubai|अरब|दुबई/i.test(name)) return "ar";
+        if (id === "uk" || id === "gb" || id === "london" || /\buk\b|united kingdom|london|britain|england|यूके|लंदन/i.test(name)) return "uk";
+        if (id === "au" || id === "australia" || /australia|sydney|ऑस्ट्रेलिया|सिडनी/i.test(name)) return "au";
+        return id || "other";
+      }
+
+      function storyMatchesAdminCountryFilter(story, filterKey) {
+        if (!filterKey || filterKey === "all") return true;
+        var country = state.countries.find(function (c) { return c.id === story.countryId; });
+        var storyKey = getCountryFilterKeyFromCountryObj(story.countryId, country ? country.name : "");
+        return storyKey === filterKey;
+      }
+
+      function findCountryIdForAdminFilterKey(filterKey) {
+        if (!filterKey || filterKey === "all") return "all";
+        var match = state.countries.find(function (c) {
+          return getCountryFilterKeyFromCountryObj(c.id, c.name) === filterKey;
+        });
+        return match ? match.id : "all";
+      }
+
+      function renderAdminTopCountryFilterStrip() {
+        var container = document.getElementById("adminTopCountryPills");
+        var summaryEl = document.getElementById("adminTopCountrySummary");
+        if (!container) return;
+        container.replaceChildren();
+        var totalStories = state.stories.length;
+        var activeCount = 0;
+
+        ADMIN_COUNTRY_FILTER_ITEMS.forEach(function (item) {
+          var count = item.key === "all"
+            ? totalStories
+            : state.stories.filter(function (s) { return storyMatchesAdminCountryFilter(s, item.key); }).length;
+          if (item.key === activeAdminCountryFilter) activeCount = count;
+
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "admin-top-country-btn" + (activeAdminCountryFilter === item.key ? " active" : "");
+          btn.setAttribute("data-country-filter", item.key);
+          btn.setAttribute("aria-pressed", String(activeAdminCountryFilter === item.key));
+          btn.textContent = item.label + " ";
+
+          var badge = document.createElement("span");
+          badge.className = "admin-top-country-count";
+          badge.textContent = String(count);
+          btn.appendChild(badge);
+
+          btn.addEventListener("click", function () {
+            activeAdminCountryFilter = item.key;
+            activeAdminStateFilter = "all";
+            var matchedCountryId = findCountryIdForAdminFilterKey(item.key);
+            renderAdminLocationControls(matchedCountryId, "all", "all");
+            if (matchedCountryId !== "all") {
+              state.settings.countryId = matchedCountryId;
+              var matchedCountry = state.countries.find(function (c) { return c.id === matchedCountryId; });
+              if (matchedCountry && Array.isArray(matchedCountry.regions) && matchedCountry.regions.length) {
+                state.settings.region = matchedCountry.regions[0];
+              }
+            }
+            if (!document.getElementById("viewHome").classList.contains("active")) {
+              switchTab("home");
+            }
+            renderAdminTopCountryFilterStrip();
+            renderCountryRibbon();
+            renderRegionRibbon();
+            renderStoriesGrid();
+          });
+          container.appendChild(btn);
+        });
+
+        if (summaryEl) {
+          var activeItem = ADMIN_COUNTRY_FILTER_ITEMS.find(function (item) { return item.key === activeAdminCountryFilter; });
+          summaryEl.textContent = (activeItem ? activeItem.label : "All") + ": " + activeCount + " कहानियाँ";
+        }
+        renderAdminTopStateFilterStrip();
+      }
+
+      function renderAdminTopStateFilterStrip() {
+        var stateContainer = document.getElementById("adminTopStatePills");
+        var stateSummaryEl = document.getElementById("adminTopStateSummary");
+        if (!stateContainer) return;
+        stateContainer.replaceChildren();
+
+        var relevantCountries = activeAdminCountryFilter === "all"
+          ? state.countries
+          : state.countries.filter(function (c) {
+              return getCountryFilterKeyFromCountryObj(c.id, c.name) === activeAdminCountryFilter;
+            });
+
+        var relevantStories = state.stories.filter(function (s) {
+          return activeAdminCountryFilter === "all" || storyMatchesAdminCountryFilter(s, activeAdminCountryFilter);
+        });
+
+        var stateNames = [];
+        relevantCountries.forEach(function (country) {
+          ensureCountryStates(country).forEach(function (st) {
+            if (st.name && stateNames.indexOf(st.name) === -1) stateNames.push(st.name);
+          });
+        });
+        relevantStories.forEach(function (story) {
+          var stName = story.state || stateForCity(story.countryId, story.region);
+          if (stName && stateNames.indexOf(stName) === -1) stateNames.push(stName);
+        });
+
+        if (activeAdminStateFilter !== "all" && stateNames.indexOf(activeAdminStateFilter) === -1) {
+          activeAdminStateFilter = "all";
+        }
+
+        function addStatePill(key, label, count) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "admin-top-state-btn" + (activeAdminStateFilter === key ? " active" : "");
+          btn.setAttribute("aria-pressed", String(activeAdminStateFilter === key));
+          btn.textContent = label + " ";
+          var badge = document.createElement("span");
+          badge.className = "admin-top-country-count";
+          badge.textContent = String(count);
+          btn.appendChild(badge);
+
+          btn.addEventListener("click", function () {
+            activeAdminStateFilter = key;
+            var currentCountryFilter = document.getElementById("adminCountryFilter").value;
+            renderAdminLocationControls(currentCountryFilter, key, "all");
+            if (!document.getElementById("viewHome").classList.contains("active")) {
+              switchTab("home");
+            }
+            renderAdminTopStateFilterStrip();
+            renderStoriesGrid();
+          });
+          stateContainer.appendChild(btn);
+        }
+
+        addStatePill("all", "All States", relevantStories.length);
+        var activeStateCount = relevantStories.length;
+        stateNames.forEach(function (stName) {
+          var cnt = relevantStories.filter(function (s) {
+            return (s.state || stateForCity(s.countryId, s.region)) === stName;
+          }).length;
+          if (activeAdminStateFilter === stName) activeStateCount = cnt;
+          addStatePill(stName, tText(stName), cnt);
+        });
+
+        if (stateSummaryEl) {
+          stateSummaryEl.textContent = (activeAdminStateFilter === "all" ? "All States" : tText(activeAdminStateFilter)) + ": " + activeStateCount + " कहानियाँ";
+        }
+      }
 
       function makeUniqueId(prefix) {
         var id = window.crypto && typeof window.crypto.randomUUID === "function"
@@ -1902,18 +2230,22 @@
         var stateSelect = document.getElementById("storyStateSelect");
         var citySelect = document.getElementById("storyCitySelect");
         countrySelect.replaceChildren();
+        addSelectOption(countrySelect, "", "-- कोई देश नहीं (Optional / None) --");
         state.countries.forEach(function (country) {
           addSelectOption(countrySelect, country.id, tText(country.name));
         });
-        if (!state.countries.some(function (country) { return country.id === countryId; }) && state.countries.length) {
-          countryId = state.countries[0].id;
+        if (countryId && !state.countries.some(function (country) { return country.id === countryId; })) {
+          countryId = "";
         }
         countrySelect.value = countryId || "";
         function fillStates() {
           var country = state.countries.find(function (item) { return item.id === countrySelect.value; });
           stateSelect.replaceChildren();
-          addSelectOption(stateSelect, "", "राज्य / क्षेत्र चुनें");
-          if (!country) return;
+          addSelectOption(stateSelect, "", "-- कोई राज्य नहीं (Optional / None) --");
+          if (!country) {
+            fillCities();
+            return;
+          }
           ensureCountryStates(country).forEach(function (item) {
             addSelectOption(stateSelect, item.name, tText(item.name));
           });
@@ -1925,7 +2257,7 @@
         function fillCities() {
           var country = state.countries.find(function (item) { return item.id === countrySelect.value; });
           citySelect.replaceChildren();
-          addSelectOption(citySelect, "", "शहर चुनें");
+          addSelectOption(citySelect, "", "-- कोई शहर नहीं (Optional / None) --");
           if (!country) return;
           var matchingState = ensureCountryStates(country).find(function (item) {
             return item.name === stateSelect.value;
@@ -2303,11 +2635,11 @@
         state.stories = Object.keys(cloudStoryRecords).map(function (storyId) {
           var local = state.stories.find(function (item) { return item.id === storyId; });
           return Object.assign({}, cloudStoryRecords[storyId], {
-            chapters: cloudChapterRecords[storyId] || (local && local.chapters) || []
+            chapters: sortChaptersNaturally(cloudChapterRecords[storyId] || (local && local.chapters) || [])
           });
         });
         saveState();
-        renderAll();
+        renderAll(true);
       }
 
       function startCloudSync() {
@@ -2358,9 +2690,9 @@
             if (cloudChapterUnsubscribers[storyId]) return;
             cloudChapterUnsubscribers[storyId] = cloudDb.collection("stories").doc(storyId)
               .collection("chapters").onSnapshot(function (chapterSnapshot) {
-                cloudChapterRecords[storyId] = chapterSnapshot.docs.map(function (chapterDoc) {
+                cloudChapterRecords[storyId] = sortChaptersNaturally(chapterSnapshot.docs.map(function (chapterDoc) {
                   return Object.assign({}, chapterDoc.data(), { id: chapterDoc.id });
-                });
+                }));
                 applyCloudStories();
               }, function (err) {
                 console.error("Firebase chapter listener failed:", err);
@@ -2778,11 +3110,11 @@
       }
 
       /* ========= NAVIGATION ========= */
-      function showView(viewId) {
+      function showView(viewId, preserveScroll) {
         document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
         var target = document.getElementById(viewId);
         if (target) target.classList.add("active");
-        window.scrollTo(0, 0);
+        if (!preserveScroll) window.scrollTo(0, 0);
       }
 
       function switchTab(tab) {
@@ -2810,12 +3142,14 @@
       }
 
       /* ========= RENDER FUNCTIONS ========= */
-      function renderAll() {
+      function renderAll(preserveScroll) {
+        var savedScrollY = preserveScroll ? window.scrollY : null;
         var showAdminShell = isAdmin;
         document.getElementById("adminBar").classList.toggle("active", showAdminShell);
         window.setPassGAdminView(showAdminShell);
         document.getElementById("adminCardFilters").style.display = isAdmin ? "block" : "none";
         renderAdminLocationControls();
+        renderAdminTopCountryFilterStrip();
         renderAdminDashboard();
         renderAdminProfileStories();
         renderPublicProfileStories();
@@ -2837,7 +3171,13 @@
         if (document.getElementById("viewReader").classList.contains("active") && currentChapterId) {
           renderChapterReader();
         }
+        if (activeChapterManagerStoryId && document.getElementById("chapterManagerModal").classList.contains("open")) {
+          renderChapterManagerListOnly(activeChapterManagerStoryId);
+        }
         updateStorageMeter();
+        if (savedScrollY !== null) {
+          window.scrollTo(0, savedScrollY);
+        }
       }
 
       function renderAdminDashboard() {
@@ -3042,9 +3382,14 @@
           var countryFilter = document.getElementById("adminCountryFilter").value;
           var stateFilter = document.getElementById("adminStateFilter").value;
           var cityFilter = document.getElementById("adminCityFilter").value;
-          if (countryFilter !== "all" && s.countryId !== countryFilter) return false;
+          if (activeAdminCountryFilter !== "all") {
+            if (!storyMatchesAdminCountryFilter(s, activeAdminCountryFilter)) return false;
+          } else if (countryFilter !== "all" && s.countryId !== countryFilter) {
+            return false;
+          }
           var storyState = s.state || stateForCity(s.countryId, s.region);
-          if (stateFilter !== "all" && storyState !== stateFilter) return false;
+          var effectiveStateFilter = activeAdminStateFilter !== "all" ? activeAdminStateFilter : stateFilter;
+          if (effectiveStateFilter !== "all" && storyState !== effectiveStateFilter) return false;
           if (cityFilter !== "all" && s.region !== cityFilter) return false;
           return true;
         });
@@ -3152,7 +3497,7 @@
           heroCover.replaceChild(heroImage, heroCover.firstElementChild);
         }
 
-        (s.chapters || []).forEach(function (ch) {
+        sortChaptersNaturally(s.chapters || []).forEach(function (ch) {
           var row = document.createElement("div");
           row.className = "chapter-item";
           row.innerHTML = '<strong>' + tText(ch.title) + '</strong><span>→</span>';
@@ -3261,7 +3606,8 @@
       function renderChapterReader() {
         var s = state.stories.find(function (x) { return x.id === currentStoryId; });
         if (!s) return;
-        var ch = (s.chapters || []).find(function (x) { return x.id === currentChapterId; }) || s.chapters[0];
+        var sortedChapters = sortChaptersNaturally(s.chapters || []);
+        var ch = sortedChapters.find(function (x) { return x.id === currentChapterId; }) || sortedChapters[0];
         if (!ch) return;
         var lang = state.settings.lang || "hi";
         var ui = UI_TEXT[lang] || UI_TEXT.hi;
@@ -3514,23 +3860,33 @@
         var coverFileInput = document.getElementById("storyCoverFileInput");
         coverFileInput.value = "";
         pendingStoryCover = "";
+        var customTagInput = document.getElementById("storyCustomTagInput");
+        if (customTagInput) customTagInput.value = "";
         var currentStory = id ? state.stories.find(function (item) { return item.id === id; }) : null;
-        if (id) {
+        if (id && currentStory) {
           document.getElementById("storyModalTitle").textContent = "कहानी एडिट करें";
           document.getElementById("storyTitleInput").value = currentStory.title || "";
-          document.getElementById("storyTagInput").value = currentStory.tag || "History";
+          var tagSelect = document.getElementById("storyTagInput");
+          var storyTag = currentStory.tag || "History";
+          var hasTagOption = Array.from(tagSelect.options).some(function (opt) { return opt.value === storyTag; });
+          if (hasTagOption) {
+            tagSelect.value = storyTag;
+          } else if (customTagInput) {
+            tagSelect.value = "General";
+            customTagInput.value = storyTag;
+          }
           document.getElementById("storySummaryInput").value = currentStory.summary || "";
-          selectedCountry = currentStory.countryId;
-          selectedState = currentStory.state || stateForCity(currentStory.countryId, currentStory.region);
-          selectedCity = currentStory.region;
+          selectedCountry = currentStory.countryId || "";
+          selectedState = currentStory.state || (currentStory.countryId ? stateForCity(currentStory.countryId, currentStory.region) : "");
+          selectedCity = currentStory.region || "";
         } else {
           document.getElementById("storyModalTitle").textContent = "+ नया कहानी कार्ड";
           document.getElementById("storyTitleInput").value = "";
           document.getElementById("storyTagInput").value = "Crime History";
           document.getElementById("storySummaryInput").value = "";
-          if (!selectedCountry || selectedCountry === "all") selectedCountry = state.settings.countryId;
-          if (selectedState === "all") selectedState = "";
-          if (selectedCity === "all") selectedCity = "";
+          if (!selectedCountry || selectedCountry === "all") selectedCountry = "";
+          if (!selectedState || selectedState === "all") selectedState = activeAdminStateFilter !== "all" ? activeAdminStateFilter : "";
+          if (!selectedCity || selectedCity === "all") selectedCity = "";
         }
         var coverPreview = document.getElementById("storyCoverPreview");
         coverPreview.replaceChildren();
@@ -3548,7 +3904,18 @@
         openModal("storyModal");
       }
 
-      function openChapterManager(storyId) {
+      function resetInlineChapterForm() {
+        document.getElementById("inlineChapterEditId").value = "";
+        document.getElementById("inlineChapterTitleInput").value = "";
+        document.getElementById("inlineChapterBodyInput").value = "";
+        document.getElementById("inlineChapterImageUrlInput").value = "";
+        document.getElementById("inlineChapterAudioUrlInput").value = "";
+        document.getElementById("inlineChapterFormTitle").textContent = "+ नया अध्याय (यहीं सीधे जोड़ें)";
+        document.getElementById("inlineChapterSaveBtn").textContent = "✅ चैप्टर सेव करें (यहीं रहें)";
+        document.getElementById("inlineChapterCancelEditBtn").style.display = "none";
+      }
+
+      function renderChapterManagerListOnly(storyId) {
         var story = state.stories.find(function (item) { return item.id === storyId; });
         if (!story) return;
         var list = document.getElementById("chapterManagerList");
@@ -3556,10 +3923,10 @@
         if (!story.chapters || !story.chapters.length) {
           var empty = document.createElement("p");
           empty.className = "muted";
-          empty.textContent = "अभी कोई चैप्टर नहीं है।";
+          empty.textContent = "अभी कोई चैप्टर नहीं है। नीचे फ़ॉर्म से पहला अध्याय जोड़ें।";
           list.appendChild(empty);
         } else {
-          story.chapters.forEach(function (chapter) {
+          sortChaptersNaturally(story.chapters).forEach(function (chapter) {
             var row = document.createElement("div");
             row.className = "passg-admin-story-row";
             var name = document.createElement("strong");
@@ -3571,8 +3938,15 @@
             edit.className = "btn btn-blue btn-sm";
             edit.textContent = "एडिट";
             edit.addEventListener("click", function () {
-              closeModal("chapterManagerModal");
-              openChapterModal(storyId, chapter.id);
+              document.getElementById("inlineChapterEditId").value = chapter.id;
+              document.getElementById("inlineChapterTitleInput").value = chapter.title || "";
+              document.getElementById("inlineChapterBodyInput").value = chapter.body || "";
+              document.getElementById("inlineChapterImageUrlInput").value = chapter.imageUrl || "";
+              document.getElementById("inlineChapterAudioUrlInput").value = chapter.audioUrl || "";
+              document.getElementById("inlineChapterFormTitle").textContent = "✏️ अध्याय एडिट करें";
+              document.getElementById("inlineChapterSaveBtn").textContent = "💾 बदलाव सेव करें";
+              document.getElementById("inlineChapterCancelEditBtn").style.display = "inline-flex";
+              document.getElementById("inlineChapterTitleInput").focus();
             });
             var remove = document.createElement("button");
             remove.type = "button";
@@ -3584,9 +3958,12 @@
                 requireFirebaseAdmin();
                 await cloudDb.collection("stories").doc(storyId).collection("chapters").doc(chapter.id).delete();
                 story.chapters = story.chapters.filter(function (item) { return item.id !== chapter.id; });
+                if (document.getElementById("inlineChapterEditId").value === chapter.id) {
+                  resetInlineChapterForm();
+                }
                 saveState();
-                renderAll();
-                openChapterManager(storyId);
+                renderAll(true);
+                renderChapterManagerListOnly(storyId);
                 showToast("चैप्टर हटाया गया");
               } catch (err) {
                 cloudWriteFailed(err);
@@ -3597,12 +3974,27 @@
             list.appendChild(row);
           });
         }
-        document.getElementById("chapterManagerTitle").textContent = "📖 " + story.title + " — चैप्टर";
+        document.getElementById("chapterManagerTitle").textContent = "📖 " + story.title + " — चैप्टर (" + ((story.chapters || []).length) + ")";
+      }
+
+      function openChapterManager(storyId, preserveScroll) {
+        var story = state.stories.find(function (item) { return item.id === storyId; });
+        if (!story) return;
+        var modalBackdrop = document.getElementById("chapterManagerModal");
+        var modalBox = modalBackdrop.querySelector(".modal");
+        var prevModalScroll = preserveScroll && modalBox ? modalBox.scrollTop : 0;
+        var switchedStory = activeChapterManagerStoryId !== storyId;
+        activeChapterManagerStoryId = storyId;
+        renderChapterManagerListOnly(storyId);
+        if (switchedStory) resetInlineChapterForm();
         document.getElementById("chapterManagerAddBtn").onclick = function () {
-          closeModal("chapterManagerModal");
-          openChapterModal(storyId);
+          resetInlineChapterForm();
+          document.getElementById("inlineChapterTitleInput").focus();
         };
         openModal("chapterManagerModal");
+        if (preserveScroll && modalBox) {
+          modalBox.scrollTop = prevModalScroll;
+        }
       }
 
       function openChapterModal(storyId, chapterId) {
@@ -3657,15 +4049,88 @@
         });
 
         document.getElementById("adminCountryFilter").addEventListener("change", function () {
+          var selectedCountryObj = state.countries.find(function (c) { return c.id === this.value; }, this);
+          if (this.value === "all") {
+            activeAdminCountryFilter = "all";
+          } else {
+            var matchedKey = getCountryFilterKeyFromCountryObj(this.value, selectedCountryObj ? selectedCountryObj.name : "");
+            var isKnownKey = ADMIN_COUNTRY_FILTER_ITEMS.some(function (item) { return item.key === matchedKey; });
+            activeAdminCountryFilter = isKnownKey ? matchedKey : "all";
+          }
+          activeAdminStateFilter = "all";
           renderAdminLocationControls(this.value, "all", "all");
+          renderAdminTopCountryFilterStrip();
           renderStoriesGrid();
         });
         document.getElementById("adminStateFilter").addEventListener("change", function () {
+          activeAdminStateFilter = this.value || "all";
           renderAdminLocationControls(document.getElementById("adminCountryFilter").value, this.value, "all");
+          renderAdminTopStateFilterStrip();
           renderStoriesGrid();
         });
         document.getElementById("adminCityFilter").addEventListener("change", renderStoriesGrid);
         document.getElementById("adminNewCardFilterBtn").addEventListener("click", function () { openStoryModal(); });
+        var frontAddCardBtn = document.getElementById("adminFrontAddStoryCardBtn");
+        if (frontAddCardBtn) {
+          frontAddCardBtn.addEventListener("click", function () { openStoryModal(); });
+        }
+        document.getElementById("chapterManagerCloseBtn").addEventListener("click", function () {
+          activeChapterManagerStoryId = null;
+          closeModal("chapterManagerModal");
+        });
+        document.getElementById("inlineChapterCancelEditBtn").addEventListener("click", function () {
+          resetInlineChapterForm();
+          document.getElementById("inlineChapterTitleInput").focus();
+        });
+        document.getElementById("inlineChapterSaveBtn").addEventListener("click", async function () {
+          var sid = activeChapterManagerStoryId;
+          var s = state.stories.find(function (x) { return x.id === sid; });
+          if (!s) return;
+          var chapterId = document.getElementById("inlineChapterEditId").value;
+          var title = document.getElementById("inlineChapterTitleInput").value.trim();
+          var body = document.getElementById("inlineChapterBodyInput").value.trim();
+          var imageInput = document.getElementById("inlineChapterImageUrlInput").value.trim();
+          var imageUrl = imageInput ? safeMediaUrl(imageInput) : "";
+          var audioInput = document.getElementById("inlineChapterAudioUrlInput").value.trim();
+          var audioUrl = audioInput ? safeMediaUrl(audioInput) : "";
+          if (!title || (!body && !audioUrl && !imageUrl)) {
+            showToast("अध्याय का नाम और कहानी, फोटो या ऑडियो डालें!");
+            return;
+          }
+          if (imageInput && !imageUrl) { showToast("फोटो के लिए सही HTTP/HTTPS URL डालें"); return; }
+          if (audioInput && !audioUrl) { showToast("ऑडियो के लिए सही HTTP/HTTPS URL डालें"); return; }
+          var chapter = {
+            id: chapterId || makeUniqueId("ch"),
+            title: title,
+            body: body,
+            audioUrl: audioUrl,
+            imageUrl: imageUrl
+          };
+          var saveBtn = document.getElementById("inlineChapterSaveBtn");
+          var modalBox = document.getElementById("chapterManagerModal").querySelector(".modal");
+          var prevModalScroll = modalBox ? modalBox.scrollTop : 0;
+          saveBtn.disabled = true;
+          try {
+            requireFirebaseAdmin();
+            await cloudDb.collection("stories").doc(sid).collection("chapters").doc(chapter.id).set(chapter);
+            if (!Array.isArray(s.chapters)) s.chapters = [];
+            var existingIndex = s.chapters.findIndex(function (item) { return item.id === chapter.id; });
+            if (existingIndex === -1) s.chapters.push(chapter);
+            else s.chapters[existingIndex] = chapter;
+            s.chapters = sortChaptersNaturally(s.chapters);
+            saveState();
+            renderAll(true);
+            renderChapterManagerListOnly(sid);
+            resetInlineChapterForm();
+            if (modalBox) modalBox.scrollTop = prevModalScroll;
+            document.getElementById("inlineChapterTitleInput").focus();
+            showToast(chapterId ? "✅ अध्याय अपडेट हुआ! आप इसी कार्ड में बने हुए हैं।" : "✅ अध्याय जुड़ गया! अगला अध्याय सीधे जोड़ें।");
+          } catch (err) {
+            cloudWriteFailed(err);
+          } finally {
+            saveBtn.disabled = false;
+          }
+        });
         document.getElementById("storyCoverFileInput").addEventListener("change", async function () {
           var file = this.files && this.files[0];
           if (!file) return;
@@ -4049,15 +4514,15 @@
         document.getElementById("saveStoryBtn").addEventListener("click", async function () {
           var id = document.getElementById("editStoryId").value;
           var title = document.getElementById("storyTitleInput").value.trim();
-          var tag = document.getElementById("storyTagInput").value;
+          var customTag = document.getElementById("storyCustomTagInput") ? document.getElementById("storyCustomTagInput").value.trim() : "";
+          var tag = customTag || document.getElementById("storyTagInput").value || "General";
           var summary = document.getElementById("storySummaryInput").value.trim();
-          var countryId = document.getElementById("storyCountrySelect").value;
-          var stateName = document.getElementById("storyStateSelect").value;
-          var cityName = document.getElementById("storyCitySelect").value;
+          var countryId = document.getElementById("storyCountrySelect").value || "";
+          var stateName = document.getElementById("storyStateSelect").value || "";
+          var cityName = document.getElementById("storyCitySelect").value || "";
           var coverFile = document.getElementById("storyCoverFileInput").files[0];
           var existingStory = id ? state.stories.find(function (item) { return item.id === id; }) : null;
           if (!title) { showToast("शीर्षक लिखें!"); return; }
-          if (!countryId || !cityName) { showToast("देश और शहर चुनें; ज़रूरत हो तो पहले जोड़ें"); return; }
           if (coverFile && !pendingStoryCover) {
             try {
               pendingStoryCover = await compressGalleryImage(coverFile);
@@ -4129,10 +4594,18 @@
             var existingIndex = s.chapters.findIndex(function (item) { return item.id === chapter.id; });
             if (existingIndex === -1) s.chapters.push(chapter);
             else s.chapters[existingIndex] = chapter;
-            closeModal("chapterModal");
+            s.chapters = sortChaptersNaturally(s.chapters);
             saveState();
-            renderAll();
-            showToast(chapterId ? "अध्याय अपडेट हुआ!" : "✅ नया अध्याय Firebase में जुड़ गया!");
+            renderAll(true);
+            document.getElementById("chapterEditId").value = "";
+            document.getElementById("chapterTitleInput").value = "";
+            document.getElementById("chapterBodyInput").value = "";
+            document.getElementById("chapterImageUrlInput").value = "";
+            document.getElementById("chapterAudioUrlInput").value = "";
+            document.querySelector("#chapterModal h2").textContent = "+ नया अध्याय (Chapter)";
+            document.getElementById("saveChapterBtn").textContent = "चैप्टर जोड़ें";
+            document.getElementById("chapterTitleInput").focus();
+            showToast(chapterId ? "✅ अध्याय अपडेट हुआ! अगला अध्याय यहीं जोड़ें।" : "✅ नया अध्याय जुड़ गया! अगला अध्याय सीधे जोड़ें।");
           } catch (err) { cloudWriteFailed(err); }
         });
 
@@ -4317,6 +4790,9 @@
           if (!state.profile) state.profile = { name: "PassG Reader", photo: "" };
           if (!Array.isArray(state.countries)) state.countries = JSON.parse(JSON.stringify(DEFAULT_DATA.countries));
           if (!Array.isArray(state.stories)) state.stories = [];
+          state.stories.forEach(function (story) {
+            if (Array.isArray(story.chapters)) story.chapters = sortChaptersNaturally(story.chapters);
+          });
           if (!state.settings) state.settings = JSON.parse(JSON.stringify(DEFAULT_DATA.settings));
         }
         if (state.profile && state.profile.photo) {
